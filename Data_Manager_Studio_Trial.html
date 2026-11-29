@@ -4,354 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#161d3d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Data Manager Studio — Free Browser Trial | Made by Matt</title>
 <meta name="description" content="Try Data Manager Studio free in your browser: calm, local-first tracking for cohorts, unit criteria, evidence coverage and review queues with zero logins or cloud uploads. Built by Made by Matt.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Made by Matt">
 <meta property="og:title" content="Data Manager Studio — Free Browser Trial | Made by Matt">
-<meta property="og:description" content="Manage cohorts, stable learner IDs, unit criteria, evidence coverage and review queues directly in your browser. 100% local-first. Offline Teacher and Centre licensed editions available.">
+<meta property="og:description" content="Manage cohorts, stable identifiers, unit criteria, evidence coverage and review queues directly in your browser. Local-first storage with offline Teacher and Centre licences available.">
 <meta property="og:url" content="https://madebymatt.uk/Matt-s-Apps-/Data_Manager_Studio_Trial.html">
 <meta property="og:image" content="https://madebymatt.uk/Matt-s-Apps-/Data_Manager_Studio_Trial_Preview.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Data Manager Studio — Free Browser Trial | Made by Matt">
-<meta name="twitter:description" content="Calm, local-first cohort, criteria and evidence tracking in your browser. Zero logins, zero automatic uploads. Try the free browser trial from Made by Matt.">
-<meta name="twitter:image" content="https://madebymatt.uk/Matt-s-Apps-/Data_Manager_Studio_Trial_Preview.png">
-<style>
-:root {
-  --navy: #161d3d;
-  --navy2: #232c55;
-  --cream: #f6f1e4;
-  --cream2: #ede5d2;
-  --card: #fffdf6;
-  --ink: #1b2140;
-  --mut: #454d69;
-  --mint: #b9e6cd;
-  --mintd: #21573c;
-  --amber: #e08a2e;
-  --amber-ink: #161d3d;
-  --line: #d4cebf;
-  --shadow: 0 10px 28px rgba(22, 29, 61, .11);
-  --radius: 16px;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-  background: var(--cream);
-  color: var(--ink);
-  line-height: 1.55;
-}
-a:focus-visible, button:focus-visible {
-  outline: 3px solid var(--amber);
-  outline-offset: 3px;
-}
-.skip {
-  position: fixed;
-  left: -9999px;
-  top: 8px;
-  background: var(--amber);
-  color: #111;
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-weight: 800;
-  z-index: 999;
-}
-.skip:focus { left: 8px; }
-header {
-  background: var(--navy);
-  color: #fff;
-  border-bottom: 3px solid var(--mint);
-}
-.topbar {
-  max-width: 1120px;
-  margin: auto;
-  padding: 14px 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  text-decoration: none;
-  color: #fff;
-}
-.mark {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 2px solid var(--mint);
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 20px;
-}
-.brand-title { font-size: 18px; font-weight: 800; display: block; }
-.brand-sub { font-size: 12px; color: var(--mint); font-weight: 700; letter-spacing: .04em; display: block; }
-.grow { flex: 1; }
-.pill-trial {
-  background: var(--amber);
-  color: var(--amber-ink);
-  font-weight: 800;
-  font-size: 13px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  letter-spacing: .03em;
-}
-main {
-  max-width: 1120px;
-  margin: auto;
-  padding: 26px 18px 56px;
-}
-.hero {
-  background: var(--navy);
-  color: #fff;
-  border-radius: 22px;
-  padding: 30px;
-  display: grid;
-  grid-template-columns: 1.35fr .95fr;
-  gap: 24px;
-  align-items: center;
-  box-shadow: var(--shadow);
-}
-.hero h1 {
-  margin: 12px 0 10px;
-  font-size: clamp(1.7rem, 3.6vw, 2.55rem);
-  line-height: 1.15;
-  color: #fff;
-}
-.hero p {
-  margin: 0 0 18px;
-  color: #e9eefc;
-  font-size: 1.05rem;
-}
-.badge-free {
-  display: inline-block;
-  background: var(--mint);
-  color: #102a1e;
-  font-weight: 800;
-  font-size: 13px;
-  padding: 6px 13px;
-  border-radius: 999px;
-}
-.cta-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 8px;
-}
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 12px 22px;
-  border-radius: 12px;
-  font-weight: 800;
-  font-size: 16px;
-  text-decoration: none;
-  border: 2px solid transparent;
-  cursor: pointer;
-  font-family: inherit;
-}
-.btn-primary {
-  background: var(--amber);
-  color: #161d3d;
-}
-.btn-primary:hover { background: #f29d42; }
-.btn-secondary {
-  background: rgba(255, 255, 255, .12);
-  color: #fff;
-  border-color: var(--mint);
-}
-.btn-secondary:hover { background: rgba(255, 255, 255, .2); }
-.btn-light {
-  background: var(--mintd);
-  color: #fff;
-}
-.hero-card {
-  background: var(--card);
-  color: var(--ink);
-  border-radius: 16px;
-  padding: 18px;
-  text-align: center;
-  border: 2px solid var(--mint);
-}
-.hero-card h2 {
-  margin: 0 0 6px;
-  font-size: 17px;
-  color: var(--navy);
-}
-.hero-card p {
-  margin: 0 0 12px;
-  font-size: 13px;
-  color: var(--mut);
-}
-.qr-wrap {
-  display: inline-block;
-  padding: 8px;
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-}
-.qr-wrap svg { display: block; width: 176px; height: 176px; }
-.url-box {
-  margin-top: 12px;
-  background: var(--cream2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 8px 10px;
-  font-family: Consolas, ui-monospace, monospace;
-  font-size: 12px;
-  word-break: break-all;
-  color: var(--navy);
-}
-.section-title {
-  margin: 34px 0 14px;
-  font-size: 1.45rem;
-  color: var(--navy);
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: 18px;
-  box-shadow: var(--shadow);
-}
-.card h3 {
-  margin: 0 0 8px;
-  font-size: 1.08rem;
-  color: var(--navy);
-}
-.card p {
-  margin: 0;
-  color: var(--mut);
-  font-size: 0.96rem;
-}
-.steps {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-.gallery {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.preview-fig {
-  margin: 0;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  overflow: hidden;
-  box-shadow: var(--shadow);
-  display: flex;
-  flex-direction: column;
-}
-.preview-fig img {
-  display: block;
-  width: 100%;
-  height: auto;
-  border-bottom: 1px solid var(--line);
-}
-.preview-fig figcaption {
-  padding: 12px 14px;
-  font-size: 0.92rem;
-  color: var(--mut);
-}
-.preview-fig figcaption strong {
-  display: block;
-  color: var(--navy);
-  margin-bottom: 3px;
-}
-.step-num {
-  display: inline-grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  background: var(--navy);
-  color: #fff;
-  font-weight: 800;
-  margin-right: 8px;
-}
-.editions {
-  margin-top: 30px;
-  background: var(--card);
-  border: 2px solid var(--navy2);
-  border-left: 8px solid var(--mintd);
-  border-radius: var(--radius);
-  padding: 22px;
-  box-shadow: var(--shadow);
-}
-.editions h2 {
-  margin: 0 0 8px;
-  font-size: 1.25rem;
-  color: var(--navy);
-}
-.editions-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  margin-top: 14px;
-}
-.edition-box {
-  background: var(--cream);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 15px;
-}
-.edition-box strong {
-  display: block;
-  color: var(--navy);
-  margin-bottom: 4px;
-  font-size: 1.02rem;
-}
-#toast {
-  position: fixed;
-  left: 50%;
-  bottom: 20px;
-  transform: translateX(-50%);
-  background: var(--navy);
-  color: #fff;
-  border: 2px solid var(--mint);
-  padding: 10px 18px;
-  border-radius: 999px;
-  font-weight: 800;
-  display: none;
-  z-index: 100;
-}
-#toast.show { display: block; }
-footer {
-  margin-top: 36px;
-  text-align: center;
-  color: var(--mut);
-  font-size: 13px;
-  padding: 16px;
-  border-top: 1px solid var(--line);
-}
-footer a { color: var(--navy); font-weight: 700; }
-@media (max-width: 880px) {
-  .hero { grid-template-columns: 1fr; padding: 22px; }
-  .grid, .gallery { grid-template-columns: 1fr 1fr; }
-  .steps, .editions-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 560px) {
-  .grid, .gallery { grid-template-columns: 1fr; }
-  .btn { width: 100%; }
-}
-</style>
+<link rel="stylesheet" href="./Data_Manager_Studio_Pages.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
@@ -372,11 +36,12 @@ footer a { color: var(--navy); font-weight: 700; }
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <div>
-      <span class="badge-free">100% Local-First · Zero Logins · Free Trial Version</span>
+      <span class="badge-free">Local-First · Zero Logins · Free Trial Version</span>
       <h1 id="hero-title">One calm command centre for cohorts, criteria and evidence coverage.</h1>
-      <p>Replace scattered spreadsheets and folders with a privacy-first teacher workspace that runs directly inside your browser. Track learner cohorts, paste unit criteria, log draft evidence, spot coverage gaps instantly and export backups anytime.</p>
+      <p>Replace scattered spreadsheets and folders with a privacy-first teacher workspace that runs directly inside your browser. Track learner cohorts, paste unit criteria, log draft evidence, spot coverage gaps instantly and save local backups anytime.</p>
       <div class="cta-row">
         <a id="launchTrialBtn" class="btn btn-primary" href="./Data_Manager_Studio.html?edition=trial">Launch Free Browser Trial &rarr;</a>
+        <a id="getLicenceBtn" class="btn btn-secondary" href="./Data_Manager_Studio_Licence.html">Get a licence</a>
         <button id="copyLinkBtn" type="button" class="btn btn-secondary">Copy Shareable Trial Link</button>
       </div>
     </div>
@@ -396,20 +61,20 @@ footer a { color: var(--navy); font-weight: 700; }
       <figcaption><strong>1. Teacher Command Centre</strong>See active learners, evidence counts and six-stage pipeline progress at a glance.</figcaption>
     </figure>
     <figure class="preview-fig">
-      <img src="./Data_Manager_Studio_Trial_Coverage.png" alt="Coverage gap matrix and stable learner roster with LRN IDs" width="1600" height="1000" loading="lazy">
-      <figcaption><strong>2. Coverage &amp; Gap Matrix</strong>Spot missing criteria across any cohort immediately and export CSV tables.</figcaption>
+      <img src="./Data_Manager_Studio_Trial_Coverage.png" alt="Coverage gap matrix and learner roster using sample codes" width="1600" height="1000" loading="lazy">
+      <figcaption><strong>2. Coverage &amp; Gap Matrix</strong>Spot missing criteria across any cohort immediately and export spreadsheet tables.</figcaption>
     </figure>
     <figure class="preview-fig">
-      <img src="./Data_Manager_Studio_Trial_Editions.png" alt="Quality review queue, local-first privacy pillars and Browser Trial vs Full Offline Editions" width="1600" height="1000" loading="lazy">
-      <figcaption><strong>3. Privacy, Queue &amp; Editions</strong>Zero logins or cloud uploads—with full offline Teacher and Centre licensed options.</figcaption>
+      <img src="./Data_Manager_Studio_Trial_Editions.png" alt="Quality review queue, local-first privacy pillars and Browser Trial vs offline Teacher and Centre licences" width="1600" height="1000" loading="lazy">
+      <figcaption><strong>3. Privacy, Queue &amp; Licences</strong>Zero logins or uploads—with offline Teacher and Centre licences available.</figcaption>
     </figure>
   </div>
 
   <h2 class="section-title">What you can test in the Free Browser Trial</h2>
   <div class="grid">
     <article class="card">
-      <h3>Learners &amp; Stable IDs</h3>
-      <p>Organise cohorts and paste class lists in seconds. Stable internal IDs keep evidence safely linked even when display names change.</p>
+      <h3>Learners &amp; Stable Identifiers</h3>
+      <p>Organise cohorts and paste class lists in seconds. Stable internal identifiers keep evidence safely linked even when display labels change.</p>
     </article>
     <article class="card">
       <h3>Programmes &amp; Criteria</h3>
@@ -421,7 +86,7 @@ footer a { color: var(--navy); font-weight: 700; }
     </article>
     <article class="card">
       <h3>Coverage &amp; Gap Matrix</h3>
-      <p>See linked evidence across a whole cohort at a glance. Spot missing criteria immediately and print or export CSV coverage tables.</p>
+      <p>See linked evidence across a whole cohort at a glance. Spot missing criteria immediately and print or export spreadsheet coverage tables.</p>
     </article>
     <article class="card">
       <h3>Review &amp; Quality Queue</h3>
@@ -429,7 +94,7 @@ footer a { color: var(--navy); font-weight: 700; }
     </article>
     <article class="card">
       <h3>Local Backups &amp; Exports</h3>
-      <p>Download complete local JSON backups (with attachments) or clean CSV reports for management—stored only where you choose.</p>
+      <p>Download complete local backup files (with attachments) or clean spreadsheet reports for management—stored only where you choose.</p>
     </article>
   </div>
 
@@ -437,7 +102,7 @@ footer a { color: var(--navy); font-weight: 700; }
   <div class="steps">
     <div class="card">
       <h3><span class="step-num">1</span>Add a cohort and paste a sample list</h3>
-      <p>Open <strong>Learners</strong>, create a cohort and paste a handful of first names or learner IDs. Data stays inside your browser only.</p>
+      <p>Open <strong>Learners</strong>, create a cohort and paste a handful of learner codes or made-up sample names (no real pupil names needed to try it). Data stays inside your browser only.</p>
     </div>
     <div class="card">
       <h3><span class="step-num">2</span>Create a unit, log evidence &amp; check gaps</h3>
@@ -446,16 +111,17 @@ footer a { color: var(--navy); font-weight: 700; }
   </div>
 
   <section class="editions" aria-labelledby="editions-heading">
-    <h2 id="editions-heading">About this browser trial &amp; offline licensed editions</h2>
+    <h2 id="editions-heading">About this browser trial &amp; offline licences</h2>
     <p>This browser trial gives you immediate access to Data Manager Studio online via Made by Matt with zero account sign-up and zero automatic server uploads.</p>
     <div class="editions-grid">
       <div class="edition-box">
         <strong>Free Browser Trial (this link)</strong>
-        Runs straight from <code>madebymatt.uk</code> in your browser, storing data locally in browser storage on that device. Ideal for evaluating the workflow or quick personal classroom trials.
+        Runs straight from <code>madebymatt.uk</code> in your browser, storing data locally on that device. Ideal for trying the workflow before choosing a licence.
       </div>
       <div class="edition-box">
-        <strong>Full Offline Teacher &amp; Centre Licensed Editions</strong>
-        Need an air-gapped single-file build for locked-down laptops, shared staff devices, DPIA approval or multi-device rollout? Full offline Teacher and Centre licensed editions—with signed offline licence verification and projector privacy shield—are available via <a href="https://madebymatt.uk/">Made by Matt (madebymatt.uk)</a>.
+        <strong>Offline Teacher &amp; Centre Licences</strong>
+        <p>Need an offline single-file copy for locked-down laptops and shared drives? See Teacher (&pound;29 one-off) and Centre (&pound;149 one-off) licences.</p>
+        <a id="aboutLicenceBtn" class="btn btn-light btn-inline-top" href="./Data_Manager_Studio_Licence.html">Get a Teacher or Centre licence &rarr;</a>
       </div>
     </div>
   </section>
@@ -465,34 +131,6 @@ footer a { color: var(--navy); font-weight: 700; }
   <p>Made by Matt · Local-first classroom tools · <a href="https://madebymatt.uk/">madebymatt.uk</a></p>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
-
-<script>
-(function () {
-  
-      const launchBtn = document.getElementById("launchTrialBtn");
-      if (window.location.protocol === "file:" && launchBtn) {
-        launchBtn.href = "https://madebymatt.uk/Matt-s-Apps-/Data_Manager_Studio.html?edition=trial";
-      }
-  const copyBtn = document.getElementById("copyLinkBtn");
-  const toast = document.getElementById("toast");
-  const shareUrl = "https://madebymatt.uk/Matt-s-Apps-/Data_Manager_Studio_Trial.html";
-  function showToast(msg) {
-    toast.textContent = msg;
-    toast.classList.add("show");
-    clearTimeout(window.__t);
-    window.__t = setTimeout(() => toast.classList.remove("show"), 2600);
-  }
-  if (copyBtn) {
-    copyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(shareUrl);
-        showToast("Trial link copied to clipboard");
-      } catch (err) {
-        showToast("Share link: " + shareUrl);
-      }
-    });
-  }
-})();
-</script>
+<script src="./Data_Manager_Studio_Trial.js" defer></script>
 </body>
 </html>
