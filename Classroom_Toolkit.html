@@ -255,6 +255,10 @@ function rmsDb(samples){
 var used=[],noRepeat=true,lastPick=null;
 var grpMode="size",lastGroups=null;
 var tSec=300,tLeft=300,tRunning=false,tRaf=null,tEnd=0,tPausedAt=0;
+/* keep the screen awake only while a timer runs (no-op where unsupported) */
+var mbmWL=null,mbmWant=false;
+function mbmWake(on){mbmWant=!!on;try{if(on&&!mbmWL&&navigator.wakeLock&&document.visibilityState==="visible"){navigator.wakeLock.request("screen").then(function(w){mbmWL=w;w.addEventListener("release",function(){if(mbmWL===w)mbmWL=null;});if(!mbmWant){mbmWL=null;w.release();}}).catch(function(){});}else if(!on&&mbmWL){var w=mbmWL;mbmWL=null;w.release().catch(function(){});}}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(mbmWant&&document.visibilityState==="visible")mbmWake(true);});
 var noiseOn=false,noiseStream=null,noiseAnal=null,noiseRaf=null,AC=null,noiseLv=0;
 var toastT=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2600);}
@@ -297,7 +301,7 @@ function doPick(){
 
 /* ---- timer ---- */
 function setTimer(sec){
- tSec=sec;tLeft=sec;tRunning=false;
+ tSec=sec;tLeft=sec;tRunning=false;mbmWake(false);
  $("timerStage").classList.remove("done");$("timerMsg").textContent="";
  $("ringT").textContent=fmtMMSS(sec);$("ringC").style.strokeDashoffset=0;
  $("startB").classList.remove("hidden");$("pauseTB").classList.add("hidden");$("pauseTB").textContent="⏸ Pause";
@@ -307,7 +311,7 @@ function timerTick(){
  tRaf=requestAnimationFrame(timerTick);
  tLeft=(tEnd-performance.now())/1000;
  if(tLeft<=0){
-  tLeft=0;tRunning=false;
+  tLeft=0;tRunning=false;mbmWake(false);
   $("ringT").textContent="0:00";$("ringC").style.strokeDashoffset=282.7;
   $("timerStage").classList.add("done");$("timerMsg").textContent="Time's up ✓";
   $("startB").classList.remove("hidden");$("pauseTB").classList.add("hidden");
@@ -323,14 +327,14 @@ function pulseDone(){
 }
 function startTimer(){
  if(tRunning||tLeft<=0)return;
- tRunning=true;tEnd=performance.now()+tLeft*1000;
+ tRunning=true;mbmWake(true);tEnd=performance.now()+tLeft*1000;
  $("startB").classList.add("hidden");$("pauseTB").classList.remove("hidden");
  $("timerStage").classList.remove("done");$("timerMsg").textContent="";
  timerTick();
 }
 function pauseTimer(){
  if(!tRunning)return;
- tRunning=false;if(tRaf)cancelAnimationFrame(tRaf);
+ tRunning=false;mbmWake(false);if(tRaf)cancelAnimationFrame(tRaf);
  $("startB").classList.remove("hidden");$("pauseTB").classList.add("hidden");
 }
 

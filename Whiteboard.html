@@ -806,22 +806,26 @@
   $('wPicker').addEventListener('click',()=>{showWidget('picker',$('wPicker'));if(!$('roster').value)$('roster').value=loadRoster();});
 
   /* ---------- timer ---------- */
+  /* keep the screen awake only while a timer runs (no-op where unsupported) */
+  var mbmWL=null,mbmWant=false;
+  function mbmWake(on){mbmWant=!!on;try{if(on&&!mbmWL&&navigator.wakeLock&&document.visibilityState==="visible"){navigator.wakeLock.request("screen").then(function(w){mbmWL=w;w.addEventListener("release",function(){if(mbmWL===w)mbmWL=null;});if(!mbmWant){mbmWL=null;w.release();}}).catch(function(){});}else if(!on&&mbmWL){var w=mbmWL;mbmWL=null;w.release().catch(function(){});}}catch(e){}}
+  document.addEventListener("visibilitychange",function(){if(mbmWant&&document.visibilityState==="visible")mbmWake(true);});
   let tRemain=300,tTotal=300,tRunning=false,tInt=0,tStop=false,tElapsed=0;
   const ringFg=$('ringFg'),CIRC=2*Math.PI*64;ringFg.setAttribute('stroke-dasharray',CIRC);
   [1,2,5,10,15].forEach(m=>{const b=document.createElement('button');b.className='chip';b.textContent=m+'m';
-    b.addEventListener('click',()=>{tStop=false;$('tMode').textContent='Stopwatch';tTotal=tRemain=m*60;tRunning=false;clearInterval(tInt);$('tStart').textContent='Start';drawTimer();});
+    b.addEventListener('click',()=>{tStop=false;$('tMode').textContent='Stopwatch';tTotal=tRemain=m*60;tRunning=false;mbmWake(false);clearInterval(tInt);$('tStart').textContent='Start';drawTimer();});
     $('timerPresets').appendChild(b);});
   function fmt(s){s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
   function drawTimer(){const v=tStop?tElapsed:tRemain;$('timeText').textContent=fmt(v);
     let frac=tStop?(tElapsed%60)/60:(tTotal?tRemain/tTotal:0);ringFg.setAttribute('stroke-dashoffset',CIRC*(1-frac));
     ringFg.setAttribute('stroke',getComputedStyle(document.documentElement).getPropertyValue('--accent').trim());}
-  $('tStart').addEventListener('click',()=>{if(tRunning){tRunning=false;clearInterval(tInt);$('tStart').textContent='Start';return;}
-    ensureAudio();tRunning=true;$('tStart').textContent='Pause';const t0=performance.now(),base=tStop?tElapsed:tRemain;
+  $('tStart').addEventListener('click',()=>{if(tRunning){tRunning=false;mbmWake(false);clearInterval(tInt);$('tStart').textContent='Start';return;}
+    ensureAudio();tRunning=true;mbmWake(true);$('tStart').textContent='Pause';const t0=performance.now(),base=tStop?tElapsed:tRemain;
     tInt=setInterval(()=>{const el=(performance.now()-t0)/1000;
-      if(tStop){tElapsed=base+el;}else{tRemain=base-el;if(tRemain<=0){tRemain=0;tRunning=false;clearInterval(tInt);$('tStart').textContent='Start';timerDone();}}
+      if(tStop){tElapsed=base+el;}else{tRemain=base-el;if(tRemain<=0){tRemain=0;tRunning=false;mbmWake(false);clearInterval(tInt);$('tStart').textContent='Start';timerDone();}}
       drawTimer();},200);});
-  $('tReset').addEventListener('click',()=>{tRunning=false;clearInterval(tInt);$('tStart').textContent='Start';if(tStop)tElapsed=0;else tRemain=tTotal;drawTimer();});
-  $('tMode').addEventListener('click',()=>{tStop=!tStop;tRunning=false;clearInterval(tInt);$('tStart').textContent='Start';
+  $('tReset').addEventListener('click',()=>{tRunning=false;mbmWake(false);clearInterval(tInt);$('tStart').textContent='Start';if(tStop)tElapsed=0;else tRemain=tTotal;drawTimer();});
+  $('tMode').addEventListener('click',()=>{tStop=!tStop;tRunning=false;mbmWake(false);clearInterval(tInt);$('tStart').textContent='Start';
     $('tMode').textContent=tStop?'Timer':'Stopwatch';tElapsed=0;tRemain=tTotal;drawTimer();});
   function timerDone(){playChime();burstConfetti();toast("Time's up");}
   drawTimer();
