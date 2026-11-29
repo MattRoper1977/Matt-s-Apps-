@@ -42,7 +42,9 @@ jobs:
     # Moved 2026-11-24 (Apps BASE v4, ruling thread 06:32Z): the Apps publisher pin 2ab15141 ->
     # e88fc6de5791403c028d254453e83aa03baff642, the merge of Site #778 (admits this Apps card title and the five Site files that carry it). SHA read with git rev-parse, never typed.
     # Moved 2026-11-24 (Apps card wording version 2, ruling thread): the Apps publisher pin e88fc6de ->
-    # c4ccd8145b3d1ea4167812633845a8e797731730, the merge of Site #779 (admits this card wording and the five Site files that carry it). SHA read with git rev-parse, never typed.
-    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@c4ccd8145b3d1ea4167812633845a8e797731730
+    # 6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873, the merge of Site #779 (admits this card wording and the five Site files that carry it). SHA read with git rev-parse, never typed.
+    # Moved 2026-11-28 (Data Manager Studio trial page): the Apps publisher pin c4ccd814 ->
+    # 6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873, the squash merge of Site #831 (admits Data_Manager_Studio_Trial.html and 4 preview PNGs).
+    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873
     with:
-      builder_ref: c4ccd8145b3d1ea4167812633845a8e797731730
+      builder_ref: 6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873
