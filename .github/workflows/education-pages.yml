@@ -45,6 +45,8 @@ jobs:
     # 6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873, the merge of Site #779 (admits this card wording and the five Site files that carry it). SHA read with git rev-parse, never typed.
     # Moved 2026-11-28 (Data Manager Studio trial page): the Apps publisher pin c4ccd814 ->
     # 6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873, the squash merge of Site #831 (admits Data_Manager_Studio_Trial.html and 4 preview PNGs).
-    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873
+    # Moved 2026-11-29 (Data Manager Studio trial LF digest): the Apps publisher pin 6447fbe4 ->
+    # 75821fc6c7b6b6937b0d13649c686dd8174dafb9, the squash merge of Site #833 (admits LF sha256 for Data_Manager_Studio_Trial.html).
+    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@75821fc6c7b6b6937b0d13649c686dd8174dafb9
     with:
-      builder_ref: 6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873
+      builder_ref: 75821fc6c7b6b6937b0d13649c686dd8174dafb9
