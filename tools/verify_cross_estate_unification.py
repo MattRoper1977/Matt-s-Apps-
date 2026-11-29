@@ -3710,7 +3710,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # the squash merge of Site #533. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-14: the Apps repository moves its own publisher pin e25aa76a -> 2f12d3cf, the merge of Site #642. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-22 (names flight N1-Apps, ruling thread): the Apps repository moves its own publisher pin 2f12d3cf -> 0ca70533, the merge of Site #733. Digest derived with sha256 over the edited file, never transcribed.
-    "apps": "a45cb563082a264192de486c9f0fdd82f8d15776a2537e5eb816b5c4aff02ba5"
+# Re-cut 2026-11-28 (Data Manager Studio trial page): the Apps repository moves its own publisher pin c4ccd814 -> 6447fbe4, the squash merge of Site #831. Digest derived with sha256 over the edited file, never transcribed.
+    "apps": "09dc70030d2d82863e20a52828ccf7a085c161da04a5eccbc43fefda19361af6"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
