@@ -47,6 +47,8 @@ jobs:
     # 6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873, the squash merge of Site #831 (admits Data_Manager_Studio_Trial.html and 4 preview PNGs).
     # Moved 2026-11-29 (Data Manager Studio trial LF digest): the Apps publisher pin 6447fbe4 ->
     # 75821fc6c7b6b6937b0d13649c686dd8174dafb9, the squash merge of Site #833 (admits LF sha256 for Data_Manager_Studio_Trial.html).
-    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@75821fc6c7b6b6937b0d13649c686dd8174dafb9
+    # Moved 2026-11-29 (Data Manager Studio Phase 1 licence route): the Apps publisher pin 75821fc6 ->
+    # a594d8d36d19b7191cf221e24739132a2975b284, the squash merge of Site #838 (admits Data_Manager_Studio_Licence.html, shared CSS/JS, and updated trial assets).
+    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@a594d8d36d19b7191cf221e24739132a2975b284
     with:
-      builder_ref: 75821fc6c7b6b6937b0d13649c686dd8174dafb9
+      builder_ref: a594d8d36d19b7191cf221e24739132a2975b284
