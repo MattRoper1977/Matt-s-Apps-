@@ -15,7 +15,7 @@ var script=document.currentScript,app=(script&&script.dataset&&script.dataset.mb
    load the bridge and keep their hand-off buttons; the launcher now appears
    there only via ?teacher=1 or MBMTeacher.enable(). Reverting is this one
    regex. */
-var staffApps=/Evidence Binder|Rubric|Exit Ticket|Classroom Toolkit|Seating|Choreo|Data Manager/i;
+var staffApps=/Evidence Binder|Rubric|Exit Ticket|Classroom Toolkit|Seating|Sightline|Data Manager/i;
 var excluded=/Feelings Check|Regulation Station/i;
 /* mbm-wellbeing-firewall:v2 — belt and braces.
    The name check above tests an app name derived from document.title, and
