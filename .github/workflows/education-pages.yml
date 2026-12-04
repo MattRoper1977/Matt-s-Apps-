@@ -51,6 +51,7 @@ jobs:
     # a594d8d36d19b7191cf221e24739132a2975b284, the squash merge of Site #838 (admits Data_Manager_Studio_Licence.html, shared CSS/JS, and updated trial assets).
     # Moved 2026-11-30 (PDF Studio fix and Data Manager backups): the pin a594d8d3 -> 59f2448fbad25cf41b20e4686d80ff8efaeffc1b, the merge of Site #855 (admits Apps main 967b0608: PDF Studio, Classroom Toolkit, Whiteboard, Data Manager Studio).
     # Moved 2026-12-04 (Stage & Sightline Studio rename): the pin 59f2448f -> b22f78f1e38c4b9ec950484869038f4106949e14, the merge of Site #882 (admits StageSightlineStudio.html, the forwarder at ChoreoStudio.html, apps.json, index.html and teacher-workflow.js at their renamed digests).
-    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@b22f78f1e38c4b9ec950484869038f4106949e14
+    # Moved 2026-12-04 (Apps hub section mark): the pin b22f78f1 -> 077cc5d5429cbb6a6c8ba12aa9be18a065467f4c, the merge of Site #888 (on the Apps hub the shared menu marks Tools aria-current="true"; admits education-apps/index.html at its new digest).
+    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@077cc5d5429cbb6a6c8ba12aa9be18a065467f4c
     with:
-      builder_ref: b22f78f1e38c4b9ec950484869038f4106949e14
+      builder_ref: 077cc5d5429cbb6a6c8ba12aa9be18a065467f4c
