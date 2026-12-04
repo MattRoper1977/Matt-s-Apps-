@@ -97,11 +97,13 @@ try{
           cards:document.querySelectorAll('.card').length,
           overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth,
           headerCount:document.querySelectorAll('[data-mbm-navigation="education"]').length,
-          active:[...document.querySelectorAll(educationNavigation?'#mbm-navigation-panel a[aria-current="page"]':'.mbm-primary-links a[aria-current="page"]')].map(anchor=>anchor.getAttribute('href')),
+          active:educationNavigation
+            ?[...document.querySelectorAll('#mbm-navigation-panel a[aria-current]')].map(anchor=>[anchor.getAttribute('href'),anchor.getAttribute('aria-current')])
+            :[...document.querySelectorAll('.mbm-primary-links a[aria-current="page"]')].map(anchor=>anchor.getAttribute('href')),
           menu:box(q(educationNavigation?'.mbm-unified-menu>summary':'#menu')),
           nav:box(q(educationNavigation?'#mbm-navigation-panel':'#nav')),
           quick:box(q('.mbm-unified-quick')),
-          quickActive:[...document.querySelectorAll('.mbm-unified-quick a[aria-current="page"]')].map(anchor=>anchor.getAttribute('href')),
+          quickActive:[...document.querySelectorAll('.mbm-unified-quick a[aria-current]')].map(anchor=>[anchor.getAttribute('href'),anchor.getAttribute('aria-current')]),
           themeButtons:document.querySelectorAll('[data-mbm-theme-slot] .mbm-sw').length,
           bodyClass:document.body.className,
           readyState:document.readyState,
@@ -113,7 +115,11 @@ try{
       check(!/^Couldn't load/.test(metrics.count),`${kind} ${width}: catalogue reported '${metrics.count}'`);
       check(metrics.overflow<=1,`${kind} ${width}: horizontal page overflow ${metrics.overflow}px`);
       check(metrics.cards>0,`${kind} ${width}: no catalogue cards rendered`);
-      check(metrics.active.length===1&&metrics.active[0]===(kind==='lessons'?'/Lessons/':'/Matt-s-Apps-/'),`${kind} ${width}: incorrect active navigation ${JSON.stringify(metrics.active)}`);
+      // Site #525 (D4, merge 5b92a600, 31 Oct 2026): the published Education menu has one Tools hub at /tools/ and the Apps
+      // catalogue is one of its shelves, so on the published Apps hub exactly one link is current: Tools, marked as the
+      // section (aria-current="true", Site #888), never as the page. The Apps page's own navigation (local mode) still marks itself.
+      const expectedActive=educationNavigation?[kind==='lessons'?['/Lessons/','page']:['/tools/','true']]:[kind==='lessons'?'/Lessons/':'/Matt-s-Apps-/'];
+      check(JSON.stringify(metrics.active)===JSON.stringify(expectedActive),`${kind} ${width}: incorrect active navigation ${JSON.stringify(metrics.active)}`);
       check(pageErrors.length===0,`${kind} ${width}: page errors ${pageErrors.join(' | ')}`);
       check(consoleErrors.length===0,`${kind} ${width}: console errors ${consoleErrors.join(' | ')}`);
       check(failed.length===0,`${kind} ${width}: failed first-party requests ${JSON.stringify(failed)}`);
@@ -125,7 +131,7 @@ try{
         check(!metrics.nav.visible,`${kind} ${width}: published menu should begin closed`);
         if(!metrics.quick.missing){
           check(metrics.quick.visible===(width>1000),`${kind} ${width}: published quick navigation visibility`);
-          check(metrics.quickActive.length===1&&metrics.quickActive[0]===(kind==='lessons'?'/Lessons/':'/Matt-s-Apps-/'),`${kind} ${width}: incorrect published quick navigation`);
+          check(JSON.stringify(metrics.quickActive)===JSON.stringify(expectedActive),`${kind} ${width}: incorrect published quick navigation ${JSON.stringify(metrics.quickActive)}`);
         }
         const summary=page.locator('.mbm-unified-menu>summary');
         await summary.click();
