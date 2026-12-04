@@ -99,7 +99,7 @@ MORE_ROUTES = ["/stats/", "/members/", "/#about", "/privacy/"]
 #
 # resources.json keeps the blanket rule. Only apps.json was ruled on.
 MANIFEST_PINS = {
-    "apps.json": "cdd7516c4b02f343ab86b2297b29f6bf0e25db5af07b1c07d5e387614bf97b57",
+    "apps.json": "bf2b9813c812f43847cc1b731766242fc316144b93592957e7cef0324b3b31fb",
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
@@ -3714,7 +3714,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-29 (Data Manager Studio trial LF digest): the Apps repository moves its own publisher pin 6447fbe4 -> 75821fc6, the squash merge of Site #833. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-29 (Data Manager Studio Phase 1 licence route): the Apps repository moves its own publisher pin 75821fc6 -> a594d8d3, the squash merge of Site #838. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-11-30 (PDF Studio fix and Data Manager backups): the Apps repository moves its own publisher pin a594d8d3 -> 59f2448f, the merge of Site #855. Digest derived with sha256 over the edited file, never transcribed.
-    "apps": "86d41f676e74b930ae797098f13bd0e1887d257fed66ec14372300d6578d54ee"
+# Re-cut 2026-12-04 (Stage & Sightline Studio rename): the Apps repository moves its own publisher pin 59f2448f -> b22f78f1, the merge of Site #882. Digest derived with sha256 over the edited caller file, never typed.
+    "apps": "f9f31976d9e4a12f025e8bfd6f65957b04f8d94955cf8cdbb1619c780fb2d857"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
@@ -4096,9 +4097,18 @@ WA3_EXACT_SHA256 = {
     "build_dt_upcycling.html": "3091a2e84328bef46aa9ecb532dbb5f64e46bd037037ed8f7daee5a41037d876"
 }
 
+# 30 Nov 2026 (owner approved): ChoreoStudio renamed Stage & Sightline Studio while in beta, because the
+# old name clashes with an existing product. The studio moved to StageSightlineStudio.html (an addition);
+# the old path is now a noindex forwarding page and the staff-app pattern names the new title. Both are
+# admitted at these exact bytes, digests taken from the edited files, never typed.
+STAGE_SIGHTLINE_RENAME_EXACT_SHA256 = {
+    "ChoreoStudio.html": "d2d2baae5df6303e6477a2c9d0ccdb86cc228c3a04597647f43de93924c93595",
+    "teacher-workflow.js": "427a21317968f35a8cf750e1c7001720bcd97b67a2076f6d9a79cbcc1e96e13a"
+}
+
 
 def exact_byte_admitted(root: Path, changed: set[str]) -> set[str]:
-    exact = {**SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256}
+    exact = {**SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256, **STAGE_SIGHTLINE_RENAME_EXACT_SHA256}
     return {rel for rel in changed if rel in exact and (root / rel).is_file()
             and digest(root / rel) == exact[rel]}
 
