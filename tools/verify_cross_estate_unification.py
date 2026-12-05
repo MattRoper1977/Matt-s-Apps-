@@ -3716,7 +3716,8 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-11-30 (PDF Studio fix and Data Manager backups): the Apps repository moves its own publisher pin a594d8d3 -> 59f2448f, the merge of Site #855. Digest derived with sha256 over the edited file, never transcribed.
 # Re-cut 2026-12-04 (Stage & Sightline Studio rename): the Apps repository moves its own publisher pin 59f2448f -> b22f78f1, the merge of Site #882. Digest derived with sha256 over the edited caller file, never typed.
 # Re-cut 2026-12-04 (Apps hub section mark): the Apps repository moves its own publisher pin b22f78f1 -> 077cc5d5, the merge of Site #888. Digest derived with sha256 over the edited caller, never transcribed.
-    "apps": "38f2334af0e78a27c0f8b2aca96490700099191699aee993fcd5997ea4df51cd"
+# Re-cut 2026-12-05 (Apps hub row re-measured): the Apps repository moves its own publisher pin 077cc5d5 -> af680975, the merge of Site #892. Digest derived with sha256 over the edited caller, never transcribed.
+    "apps": "eb4659b3c8b06eff397481b67bec99a4841510c6a3f77eb53bd2fecace9e3897"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
