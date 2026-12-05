@@ -3738,7 +3738,12 @@ LUNDYLOOP_CI_PINS = {
     # Site bfe2e1cf admission registry (lessons "" 1612c51d, subject.html 50cff51a, apps "" dc2cb381), each equal to the live page
     # measured the same hour; the live-proof job had been red on every Apps push since 23 Nov. Digest taken from the edited file,
     # never typed.
-    "tools/sw2/check_tokens_inert.cjs": "4e52b917e475ff4de2bca91ace010e437f3d1738c86610367dfb4867bbfa90af",
+    # Re-cut 2026-12-05 (Upgrade older Play games thread, Apps (a)): PUBLISHED re-derived by
+    # tools/sw2/pin_published_digests.py --write from the Site af680975 admission registry (#892, the builder Apps main
+    # 80d125a5 publishes with): lessons "" fa2735a9, subject.html d6ad63b0, apps "" 68d110f0, each the CURRENT half of its
+    # pair, each reproduced by a local build at af680975 and equal to the live page the same hour. Digest taken from the
+    # edited file, never typed.
+    "tools/sw2/check_tokens_inert.cjs": "2e2e3b51fe6f908076f4c43ebff0b4a4387b77cb87ff05a6a710c474a4b302f7",
     ".github/workflows/verify-lundyloop-professional-os.yml": "db2f0404944884869d84349a68b80858f81af8dbfb7eb64ddec71151f7928256",
     "tools/lundyloop/verify_live_bytes.py": "a27f791633260e7e2d8ba7ca2abe5a35db105b9ccbf96d26205628dcc1e636ad",
     "tools/lundyloop/test_live_bytes.py": "972ca2ae06da44722bfd011fda03a361c6011c699f95bb6ce78bca95b71f2e77"
