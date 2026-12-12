@@ -74,6 +74,22 @@ input[type=range]{accent-color:var(--acc);width:100%;height:30px}
 .layops{display:flex;gap:5px;margin-top:9px}
 .layops button{flex:1;background:#f1f3f8;min-width:0;padding:0;min-height:38px;font-size:15px}
 .layops button.warn{background:#fde7e9;color:#a31621}
+@media(max-width:510px){
+ #top{gap:3px;padding:6px 4px}
+ #top button{min-width:36px;padding:0 5px}
+ #brand .wm{display:none}
+}
+@media(max-width:340px){#brand{display:none}}
+#expModal [hidden]{display:none}
+#expModal .acts{margin-top:10px;flex-wrap:wrap}
+#expModal .acts button{min-width:105px;padding:8px}
+#expModal .primary{background:#5240cd}
+#expModal h4{margin:13px 0 6px}
+#expModal .art-preview{display:flex;gap:14px;align-items:center}
+#projectPreview{width:78px;height:auto;max-height:86px;object-fit:contain;border-radius:5px;box-shadow:var(--shadow)}
+#projectInfo{font-size:14px;font-weight:600;line-height:1.45}
+#expModal hr{border:0;border-top:1px solid var(--line);margin:18px 0 0}
+#expModal p{margin:0;font-size:14px;line-height:1.4}
 /* segmented bg */
 .seg{display:flex;background:#f1f3f8;border-radius:11px;padding:3px;gap:3px}
 .seg button{flex:1;background:transparent;min-height:34px;border-radius:8px;font-size:13px;min-width:0;padding:0}
@@ -125,7 +141,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
   <div class="sp"></div>
   <button id="undoB" title="Undo" aria-label="Undo" disabled>↩<span class="lbl2"> Undo</span></button>
   <button id="redoB" title="Redo" aria-label="Redo" disabled>↪</button>
-  <button id="exportB" class="primary" title="Save picture">⬇<span class="lbl2"> Save</span></button>
+  <button id="exportB" class="primary" title="Save or open a project" aria-label="Save or open a project">⬇<span class="lbl2"> Save / open</span></button>
   <button id="calmB" title="Calm mode" aria-label="Calm mode">🌙</button>
   <button id="helpB" title="Help" aria-label="Help">?</button>
   <button id="panelToggle" title="Tools panel" aria-label="Open tools panel">☰</button>
@@ -199,11 +215,31 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
   </div>
 </div>
 
-<div class="modal" id="expModal">
+<div class="modal" id="expModal" role="dialog" aria-modal="true" aria-labelledby="expTitle">
   <div class="sheet">
-    <h3>Save picture</h3>
+    <h3 tabindex="-1" id="expTitle">Save or open a project</h3>
+    <div class="art-preview">
+      <canvas width="1" height="1" id="projectPreview" role="img" aria-label="Visible layers on the project paper"></canvas>
+      <div id="projectInfo" role="status" aria-live="polite"></div>
+    </div>
+    <div id="projectConfirm" hidden>
+      <div id="projectCaution" class="tips" hidden>Replace the current picture? Undo brings it back once. Earlier undo history will be cleared.</div>
+      <div class="acts"><button class="quiet" id="projectBack">Go back</button><button id="projectApply" class="primary" disabled>Open this project</button></div>
+    </div>
+    <div id="saveOptions">
     <label for="expName">File name</label>
     <input type="text" id="expName" value="my-artwork.png">
+    <h4>Keep editing later</h4>
+    <p>Reorder your layers and change the paper. Text stays painted on its layer.</p>
+    <div class="tips">Keep this file private. It includes hidden layers and photos. Open the .mbm-art.json file in Art Studio on another laptop. Up to 24 MB and 24 million pixels across layers.</div>
+    <div class="acts">
+      <button class="primary" id="projectSave" disabled>Save project</button>
+      <button class="quiet" id="projectOpen">Open project…</button>
+      <input id="projectInput" type="file" accept=".json,application/json" hidden>
+    </div>
+    <hr>
+    <h4>Hand in a finished copy</h4>
+    <p>Save the visible layers as one picture.</p>
     <label>Background</label>
     <div class="seg" id="expBgSeg">
       <button data-bg="paper" class="on">Paper</button>
@@ -215,20 +251,22 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       <button data-t="png" class="on">PNG</button>
       <button data-t="jpg">JPG</button>
     </div>
-    <div class="acts"><button class="quiet" id="expCancel">Cancel</button><button class="primary" id="expGo">Save ⬇</button></div>
+    <div class="acts"><button class="quiet" id="expCancel">Cancel</button><button class="primary" id="expGo">Save picture ⬇</button></div>
+    </div>
   </div>
 </div>
 
 <div class="modal" id="helpModal">
   <div class="sheet">
     <h3>How to use Art Studio</h3>
+    <p><a href="Open_Studio.html" target="_blank" rel="noopener noreferrer">Try an Open Studio brief in a new tab</a>. Test a poster, a silent cue or a view from a seat.</p>
     <ol>
       <li>Pick a tool on the left — <b>Brush</b>, <b>Pencil</b>, <b>Marker</b>, <b>Spray</b>, <b>Fill</b>, <b>Shapes</b>, <b>Stamp</b> or <b>Text</b>.</li>
       <li>Choose your <b>colour</b>, <b>size</b> and <b>opacity</b> on the right.</li>
       <li>Turn on <b>Symmetry</b> for mirror or kaleidoscope patterns.</li>
       <li><b>Layers</b> let you build a picture in parts — add, hide 👁, lock 🔒 or reorder them.</li>
-      <li><b>Trace photo</b> drops a picture on a locked layer to draw over. Hide it before saving, or lower its opacity.</li>
-      <li>Made a mistake? <b>Undo ↩</b> or use the <b>Eraser</b>. <b>Save ⬇</b> exports your picture.</li>
+      <li><b>Trace photo</b> drops a picture on a locked layer to draw over. Hide it to leave it out of the finished picture. A project still includes it.</li>
+      <li>Made a mistake? <b>Undo ↩</b> or use the <b>Eraser</b>. Choose <b>Save / open</b> to keep your layers in a project or download a finished picture.</li>
     </ol>
     <div class="tips"><b>Eyedropper:</b> the <b>Pick</b> tool copies any colour already on your canvas. <b>Pan</b> tool (or two fingers) moves the view when zoomed in.</div>
     <div class="acts"><button class="primary" id="helpClose">Got it</button></div>
@@ -725,7 +763,11 @@ function mergeDown(){
 
 /* ===================== photo trace ===================== */
 function importPhoto(file){
+ if($("expModal").classList.contains("open"))return;
+ var generation=photoGeneration,url=URL.createObjectURL(file);photosLoading++;
+ function complete(){URL.revokeObjectURL(url);if(generation!==photoGeneration)return false;photosLoading--;return true;}
  var img=new Image();img.onload=function(){
+  if(!complete())return;
   var L=makeLayer("Photo");L.locked=true;L.opacity=0.55;
   var s=Math.min(DOC.w/img.width,DOC.h/img.height),w=img.width*s,h=img.height*s;
   L.ctx.drawImage(img,(DOC.w-w)/2,(DOC.h-h)/2,w,h);
@@ -734,8 +776,8 @@ function importPhoto(file){
              function(){layers.splice(at,0,L);compDirty=true;renderLayers();render();});
   compDirty=true;renderLayers();render();
   toast("Photo added on a locked layer — draw on the layers below, lower its opacity to trace");
- };img.onerror=function(){toast("Couldn't load that image");};
- img.src=URL.createObjectURL(file);
+ };img.onerror=function(){if(complete())toast("Couldn't load that image");};
+ img.src=url;
 }
 
 /* ===================== background ===================== */
@@ -772,9 +814,182 @@ function buildRail(){
 
 /* ===================== modals ===================== */
 var expBg="paper",expType="png";
+/* Keep the standalone status and export controls usable without the site HUD. */
+var artToastTimer;
+function toast(message){
+ var t=$("toast");t.textContent=message;t.style.display="block";
+ clearTimeout(artToastTimer);artToastTimer=setTimeout(function(){t.style.display="none";},3600);
+}
+function busy(message){
+ if(message)$("busyMsg").textContent=message;
+ $("busy").classList.toggle("open",!!message);
+}
+/* Local Art Studio projects. A decoded project stays separate until confirmed. */
+var ART_BYTES=24*1024*1024,ART_PIXELS=24000000;
+var projectGeneration=0,projectFile=null,projectChoice=null,photoGeneration=0,photosLoading=0;
+var artCRCTable=Array.from({length:256},function(_,i){
+ for(var k=0;k<8;k++)i=i&1?0xedb88320^(i>>>1):i>>>1;
+ return i;
+});
+function artCRC(data){
+ var c=-1;
+ for(var i=0;i<data.length;i++)c=artCRCTable[(c^data[i])&255]^(c>>>8);
+ return (c^-1)>>>0;
+}
+function projectChecksum(project){
+ return artCRC(new TextEncoder().encode(JSON.stringify(project))).toString(16).padStart(8,"0");
+}
+function artCheck(ok){if(!ok)throw Error("Invalid Art Studio file");}
+function artFields(o,fields){
+ artCheck(o && typeof o==="object" && !Array.isArray(o) && Object.keys(o).length===fields.length &&
+   fields.every(function(f){return Object.prototype.hasOwnProperty.call(o,f);}));
+}
+function artDimensions(d,count){
+ artFields(d,["w","h"]);
+ artCheck(SIZES.some(function(s){return s[1]===d.w && s[2]===d.h;}) && count>0 && count*d.w*d.h<=ART_PIXELS);
+}
+/* Accept one static canvas PNG with the exact page dimensions. */
+function artPNG(src,w,h){
+ var prefix="data:image/png;base64,";
+ artCheck(typeof src==="string" && src.startsWith(prefix) && src.length<=ART_BYTES && !/[^A-Za-z0-9+/=]/.test(src.slice(prefix.length)));
+ var raw=atob(src.slice(prefix.length)),bytes=new Uint8Array(raw.length);
+ for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ var view=new DataView(bytes.buffer);
+ artCheck(view.getUint32(0)===0x89504e47 && view.getUint32(4)===0x0d0a1a0a);
+ var pos=8,hasPixels=false;
+ while(pos<bytes.length){
+  var size=view.getUint32(pos),name=raw.slice(pos+4,pos+8),end=pos+8+size;
+  artCheck(end+4<=bytes.length && artCRC(bytes.subarray(pos+4,end))===view.getUint32(end));
+  if(pos===8)artCheck(name==="IHDR" && size===13 && view.getUint32(16)===w && view.getUint32(20)===h &&
+   bytes[24]===8 && (bytes[25]===6 || bytes[25]===2));
+  else if(name==="IDAT")hasPixels=true;
+  else if(name==="IEND"){artCheck(hasPixels && !size && end+4===bytes.length);return;}
+  else artCheck(["sRGB","pHYs","gAMA","cHRM","iCCP","sBIT","tEXt"].indexOf(name)!==-1);
+  pos=end+4;
+ }
+ artCheck(false);
+}
+function checkArtLayer(l){
+ artFields(l,["name","visible","locked","opacity","png"]);
+ artCheck(typeof l.name==="string" && l.name.length>0 && l.name.length<=256 && typeof l.visible==="boolean" &&
+  typeof l.locked==="boolean" && Number.isFinite(l.opacity) && l.opacity>=0 && l.opacity<=1);
+}
+function artState(){return {document:DOC,background:bg,layers:layers,active:active,touched:touched};}
+function freshProject(g){return g===projectGeneration && $("expModal").classList.contains("open");}
+function projectSummary(state,bytes){
+ var d=state.document,n=state.layers.length;
+ return d.w+" × "+d.h+" · "+n+(n===1?" layer":" layers")+(bytes?" · "+(bytes.toLocaleString()+" bytes"):"");
+}
+function artPreview(state){
+ var c=$("projectPreview"),x=c.getContext("2d"),d=state.document,b=state.background;
+ var s=Math.min(168/d.w,168/d.h);
+ c.width=Math.round(d.w*s);c.height=Math.round(d.h*s);
+ if(b.mode!=="transparent"){x.fillStyle=b.mode==="color"?b.color:"#fff";x.fillRect(0,0,c.width,c.height);}
+ else paintChecker(x,c.width,c.height);
+ state.layers.forEach(function(l){if(l.visible){x.globalAlpha=l.opacity;x.drawImage(l.canvas,0,0,c.width,c.height);}});
+ x.globalAlpha=1;
+}
+async function prepareProject(){
+ var g=++projectGeneration,info=$("projectInfo"),state=artState();
+ projectChoice=null;projectFile=null;
+ $("projectSave").disabled=true;
+ $("saveOptions").hidden=false;$("projectConfirm").hidden=true;
+ artPreview(state);info.textContent=projectSummary(state)+" · Preparing file…";
+ try{
+  var p={format:"mbm-art",version:1,document:DOC,background:bg,active:active,layers:[]},total=0;
+  artDimensions(DOC,layers.length);
+  for(var i=0;i<layers.length;i++){
+   await new Promise(function(done){setTimeout(done,0);});
+   if(!freshProject(g))return;
+   var l=layers[i],png=l.canvas.toDataURL("image/png");
+   total+=png.length;artCheck(total<=ART_BYTES);
+   artPNG(png,DOC.w,DOC.h);
+   var record={name:l.name,visible:l.visible,locked:l.locked,opacity:l.opacity,png:png};
+   checkArtLayer(record);p.layers.push(record);
+  }
+  p.checksum=projectChecksum(p);
+  var file=new Blob([JSON.stringify(p)],{type:"application/json"});
+  artCheck(file.size<=ART_BYTES);
+  projectFile=file;info.textContent=projectSummary(state,file.size);$("projectSave").disabled=false;
+ }catch(err){
+  info.textContent="Couldn’t prepare a project. Check layer names (256 characters), layer count and file size. You can still save a finished picture.";
+ }
+}
+function downloadProject(){
+ if(!projectFile)return;
+ var name=$("expName").value.trim().replace(/\.(mbm-art\.json|png|jpe?g)$/i,"")||"my-artwork";
+ var a=document.createElement("a");a.download=name+".mbm-art.json";a.href=URL.createObjectURL(projectFile);
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+ closeExport();toast("Check your downloads for the project file.");
+}
+async function readProject(file){
+ if(!file || !$("expModal").classList.contains("open"))return;
+ var g=++projectGeneration,info=$("projectInfo");
+ projectChoice=null;projectFile=null;
+ $("saveOptions").hidden=true;$("projectConfirm").hidden=false;
+ $("projectApply").disabled=true;$("projectCaution").hidden=true;$("projectBack").focus();
+ $("projectPreview").hidden=true;info.textContent="Checking your project…";
+ try{
+  artCheck(file.size>0 && file.size<=ART_BYTES);
+  var raw=await file.text();if(!freshProject(g))return;
+  var p=JSON.parse(raw);
+  artFields(p,["format","version","document","background","active","layers","checksum"]);
+  artCheck(p.format==="mbm-art" && p.version===1 && Array.isArray(p.layers));
+  var d=p.document,b=p.background;
+  artDimensions(d,p.layers.length);artFields(b,["mode","color"]);
+  artCheck(["white","color","transparent"].includes(b.mode) && typeof b.color==="string" && /^#[0-9a-f]{6}$/i.test(b.color));
+  artCheck(Number.isInteger(p.active) && p.active>=0 && p.active<p.layers.length);
+  p.layers.forEach(checkArtLayer);
+  var checksum=p.checksum;delete p.checksum;artCheck(projectChecksum(p)===checksum);
+  var staged={document:d,background:b,layers:[],active:p.active,touched:true};
+  for(var i=0;i<p.layers.length;i++){
+   var l=p.layers[i];artPNG(l.png,d.w,d.h);
+   var img=new Image();img.src=l.png;await img.decode();if(!freshProject(g))return;
+   artCheck(img.naturalWidth===d.w && img.naturalHeight===d.h);
+   var c=document.createElement("canvas");c.width=d.w;c.height=d.h;
+   var x=c.getContext("2d");x.drawImage(img,0,0);
+   staged.layers.push({id:uid(),name:l.name,visible:l.visible,locked:l.locked,opacity:l.opacity,canvas:c,ctx:x});
+  }
+  artPreview(staged);$("projectPreview").hidden=false;
+  info.textContent=projectSummary(staged,file.size);projectChoice=staged;
+  $("projectApply").disabled=false;$("projectCaution").hidden=false;
+ }catch(err){
+  if(freshProject(g))info.textContent="Couldn’t open this file. Choose an intact Art Studio project up to 24 MB. Your picture is unchanged.";
+ }
+}
+function showArtState(state){
+ photoGeneration++;photosLoading=0;
+ DOC=state.document;bg=state.background;layers=state.layers;active=state.active;touched=state.touched;
+ $("bgColor").value=bg.color;fitView();setBg(bg.mode);renderLayers();
+}
+function applyProject(){
+ if(!projectChoice)return;
+ var before=artState(),after=projectChoice;
+ try{showArtState(after);}
+ catch(err){showArtState(before);$("projectInfo").textContent="Couldn’t display this project. Your picture is unchanged.";return;}
+ undoStack.length=0;
+ pushUndo({undo:function(){showArtState(before);},redo:function(){showArtState(after);}});
+ closeExport();toast("Project opened. Undo returns to your previous picture.");
+}
+function backToPicture(){
+ $("projectPreview").hidden=false;prepareProject();$("projectOpen").focus();
+}
+function closeExport(){
+ projectGeneration++;projectFile=null;projectChoice=null;
+ $("projectPreview").width=1;$("projectPreview").hidden=false;
+ $("projectInput").value="";$("expModal").classList.remove("open");$("exportB").focus();
+}
 function openExport(){
- commitText();
- $("expModal").classList.add("open");
+ if(G || pinch || photosLoading){toast("Finish your stroke or wait for the photo to load first.");return;}
+ commitText();$("expModal").classList.add("open");prepareProject();$("expTitle").focus();
+}
+function exportKey(e){
+ if(e.key==="Escape"){e.preventDefault();closeExport();return;}
+ if(e.key!=="Tab")return;
+ var els=Array.from($("expModal").querySelectorAll("button:enabled,input:enabled")).filter(function(el){return !el.closest("[hidden]");});
+ if(!els.length)return;
+ var first=els[0],last=els[els.length-1];
+ if(!els.includes(e.target) || e.target===(e.shiftKey?first:last)){e.preventDefault();(e.shiftKey?last:first).focus();}
 }
 function flatten(bgChoice){
  var c=newLayerCanvas(),x=c.getContext("2d");
@@ -787,7 +1002,7 @@ function doExport(){
  var name=($("expName").value||"my-artwork").trim().replace(/\.(png|jpg|jpeg)$/i,"");
  var c=flatten(expBg);
  if(expType==="jpg"&&expBg==="transparent"){var c2=newLayerCanvas(),x2=c2.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,DOC.w,DOC.h);x2.drawImage(c,0,0);c=c2;}
- $("expModal").classList.remove("open");busy("Saving…");
+ closeExport();busy("Saving…");
  var mime=expType==="jpg"?"image/jpeg":"image/png";
  c.toBlob(function(b){
   if(!b){busy(false);toast("Save failed");return;}
@@ -803,6 +1018,7 @@ function buildSizeChips(){
  box.dataset.sel=0;
 }
 function newCanvas(){
+ photoGeneration++;photosLoading=0;
  var i=+($("sizeChips").dataset.sel||0),d=SIZES[i];
  DOC.w=d[1];DOC.h=d[2];
  layers=[];active=0;undoStack=[];redoStack=[];touched=false;_id=0;
@@ -813,6 +1029,7 @@ function newCanvas(){
 
 /* ===================== keyboard ===================== */
 function onKey(e){
+ if($("expModal").classList.contains("open")){exportKey(e);return;}
  var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
  var k=(e.key||"").toLowerCase();
  if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();if(e.shiftKey)doRedo();else doUndo();return;}
@@ -868,9 +1085,15 @@ function init(){
  /* export modal */
  Array.prototype.forEach.call($("expBgSeg").children,function(b){b.onclick=function(){expBg=b.dataset.bg;Array.prototype.forEach.call($("expBgSeg").children,function(x){x.classList.toggle("on",x===b);});};});
  Array.prototype.forEach.call($("expTypeSeg").children,function(b){b.onclick=function(){expType=b.dataset.t;Array.prototype.forEach.call($("expTypeSeg").children,function(x){x.classList.toggle("on",x===b);});};});
- $("expCancel").onclick=function(){$("expModal").classList.remove("open");};
+ $("expCancel").onclick=closeExport;
+ $("projectOpen").onclick=function(){$("projectInput").click();};
+ $("projectInput").onchange=function(){var file=this.files[0];this.value="";readProject(file);};
+ $("projectBack").onclick=backToPicture;
+ $("projectApply").onclick=applyProject;
+ $("projectSave").onclick=downloadProject;
+ $("expModal").addEventListener("click",function(e){if(e.target===$("expModal"))closeExport();});
  $("expGo").onclick=doExport;
- ["newModal","expModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
+ ["newModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
  /* misc */
  try{if(localStorage.getItem("artstudio_calm")==="1"){document.body.classList.add("calm");$("calmB").textContent="☀️";}}catch(e){}
  document.addEventListener("keydown",onKey);

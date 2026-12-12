@@ -90,6 +90,16 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
  #rail{order:2;width:auto;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:7px 8px}
  .tool{min-width:60px;min-height:50px}
 }
+#projectDialog{border:0;color:var(--ink);max-width:min(440px,94vw);overflow-wrap:anywhere}
+#projectDialog::backdrop{background:rgba(15,23,42,.6)}
+.projectPreview{display:flex;align-items:center;gap:14px;margin:10px 0;font-size:14px;line-height:1.5}
+.projectPreview canvas{width:auto;max-width:42%;max-height:96px;object-fit:contain;border:1px solid var(--line);box-shadow:var(--shadow)}
+.projectSave{background:var(--acc);color:white;width:100%;margin:8px 0 16px}
+.projectHeading{font-size:15px;margin:12px 0 4px}
+#expModal .sheet,#newModal .sheet,#projectDialog{touch-action:pan-y pinch-zoom}
+#openDesign,#openTemplate{background:var(--accSoft);color:var(--ink)}
+@media(max-width:540px){#top{gap:4px;padding:6px 4px}#top button{padding:0 5px}#brand .wm{display:none}}
+@media(max-width:350px){#brand{display:none}}
 </style>
 </head>
 <body>
@@ -106,7 +116,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
   <div class="sp"></div>
   <button id="undoB" title="Undo" aria-label="Undo" disabled>↩<span class="lbl2"> Undo</span></button>
   <button id="redoB" title="Redo" aria-label="Redo" disabled>↪</button>
-  <button id="exportB" class="primary" title="Save design">⬇<span class="lbl2"> Save</span></button>
+  <button id="exportB" class="primary" title="Save design" aria-label="Save design">⬇<span class="lbl2"> Save</span></button>
   <button id="calmB" title="Calm mode" aria-label="Calm mode">🌙</button>
   <button id="helpB" title="Help" aria-label="Help">?</button>
   <button id="panelToggle" title="Tools panel" aria-label="Open tools panel">☰</button>
@@ -163,6 +173,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
     </div>
     <div class="sec">
       <h4>Canvas</h4>
+      <button class="wideB" id="openDesign" style="margin:0 0 10px">Open a project…</button>
       <div class="row"><span class="lbl">Paper</span><input type="color" id="bgC" class="cpick" value="#ffffff" aria-label="Paper colour"></div>
       <div class="chips" style="margin-top:9px"><button class="chip on" id="snapChip">🧲 Snap guides</button></div>
       <div class="layops">
@@ -176,6 +187,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 <div class="modal" id="newModal">
   <div class="sheet">
     <h3>New design</h3>
+    <button class="wideB" id="openTemplate">Open an editable project…</button>
     <label>Start from</label>
     <div class="chips" id="tplChips"></div>
     <label>Size <span id="sizeNote" style="text-transform:none;font-weight:600"></span></label>
@@ -185,12 +197,16 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
   </div>
 </div>
 
-<div class="modal" id="expModal">
+<div class="modal" id="expModal" role="dialog" aria-modal="true" aria-labelledby="saveHeading">
   <div class="sheet">
-    <h3>Save design</h3>
+    <h3 id="saveHeading" tabindex="-1">Save design</h3>
     <label for="expName">File name</label>
     <input type="text" id="expName" value="my-design">
-    <label>Type</label>
+    <h4 class="projectHeading">Keep editing later</h4>
+    <div class="projectPreview"><canvas id="saveThumb" aria-label="Current design preview"></canvas><span id="saveInfo" role="status"></span></div>
+    <div class="tips">Reopen the file in Design Studio to edit text, shapes, pictures and their order. Keep your draft private.</div>
+    <button id="saveProject" class="projectSave">Save editable project</button>
+    <h4 class="projectHeading">Hand in a finished copy</h4>
     <div class="seg" id="expTypeSeg">
       <button data-t="png" class="on">PNG picture</button>
       <button data-t="pdf">PDF (print)</button>
@@ -206,18 +222,20 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
         <textarea id="namesTa" rows="5" placeholder="Pupil A&#10;Pupil B&#10;…"></textarea>
       </div>
     </div>
-    <div class="acts"><button class="quiet" id="expCancel">Cancel</button><button class="primary" id="expGo">Save ⬇</button></div>
+    <div class="acts"><button class="quiet" id="expCancel">Cancel</button><button class="primary" id="expGo">Save copy ⬇</button></div>
   </div>
 </div>
 
 <div class="modal" id="helpModal">
   <div class="sheet">
     <h3>How to use Design Studio</h3>
+    <p><a href="Open_Studio.html" target="_blank" rel="noopener noreferrer">Try an Open Studio brief in a new tab</a>. Test a poster, a silent cue or a view from a seat.</p>
     <ol>
       <li><b>✦ New</b> gives you templates — Certificate, Poster, Worksheet header — or a blank page.</li>
       <li>Tap things to select them: drag to move, corner ◼ to resize, side handles to stretch, ⟳ to rotate. Magenta <b>snap guides</b> appear when things line up.</li>
       <li><b>Text</b>: tap the canvas to type. Pick fonts, alignment, bold/italic on the right. <b>Shapes</b>: pick one, tap to place, then set fill and outline.</li>
       <li>Keep <b>{{name}}</b> in a certificate and Save ⬇ can print <b>one per pupil</b> — paste your class list and it builds a multi-page PDF.</li>
+      <li>Choose Save editable project to keep working later. On another device, open Design Studio, choose Open a project and select your .mbm-design.json file.</li>
       <li>Save as PNG for screens and displays, or PDF for printing.</li>
     </ol>
     <div class="tips"><b>Tip:</b> arrow keys nudge the selected item into place. Everything stays on this device.</div>
@@ -227,6 +245,14 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+<dialog id="projectDialog" class="sheet" aria-labelledby="openHeading" aria-describedby="openInfo">
+  <h3 id="openHeading">Open this project?</h3>
+  <strong id="projectTitle"></strong>
+  <div class="projectPreview"><canvas id="openThumb" hidden aria-label="Design preview"></canvas><span id="openInfo" role="status"></span></div>
+  <p id="replaceNote" class="tips" hidden>Opening replaces the design on screen. Choose Undo to bring it back, or cancel to save it first.<span id="batchNote" hidden> The certificate name list will be cleared.</span></p>
+  <div class="acts"><button class="quiet" id="cancelProject" autofocus>Cancel</button><button class="primary" id="useProject" disabled>Open project</button></div>
+</dialog>
 <input type="file" id="imgFile" accept="image/*" multiple hidden>
 
 <script id="app">
@@ -347,11 +373,11 @@ function drawShape(ctx,o){
  if(o.fill&&o.fill!=="none"){ctx.fillStyle=o.fill;ctx.fill();}
  if(o.sw>0&&o.stroke&&o.stroke!=="none"){ctx.strokeStyle=o.stroke;ctx.lineWidth=o.sw;ctx.stroke();}
 }
-function drawObject(ctx,o){
+function drawObject(ctx,o,media){
  ctx.save();ctx.translate(o.x,o.y);ctx.rotate(o.rot);
  if(o.type==="shape")drawShape(ctx,o);
  else if(o.type==="image"){
-  var m=MEDIA[o.mediaId];
+  var m=(media||MEDIA)[o.mediaId];
   if(m)ctx.drawImage(m.img,-o.w/2,-o.h/2,o.w,o.h);
  }else if(o.type==="text"){
   var txt=subName(o.text,curName),lines=txt.split("\n"),lh=o.size*1.22,tot=lines.length*lh;
@@ -485,8 +511,8 @@ var TEMPLATES=[["blank","Blank"],["cert","🏅 Certificate"],["poster","📣 Pos
 /* ===================== undo (closures) ===================== */
 function updUndoBtns(){$("undoB").disabled=!undoStack.length;$("redoB").disabled=!redoStack.length;}
 function pushUndo(e){undoStack.push(e);if(undoStack.length>30)undoStack.shift();redoStack.length=0;touched=true;updUndoBtns();}
-function doUndo(){if(!undoStack.length)return;commitText();var e=undoStack.pop();e.undo();redoStack.push(e);updUndoBtns();syncPanel();render();}
-function doRedo(){if(!redoStack.length)return;commitText();var e=redoStack.pop();e.redo();undoStack.push(e);updUndoBtns();syncPanel();render();}
+function doUndo(){flushNudge();if(!undoStack.length)return;commitText();var e=undoStack.pop();e.undo();redoStack.push(e);updUndoBtns();syncPanel();render();}
+function doRedo(){flushNudge();if(!redoStack.length)return;commitText();var e=redoStack.pop();e.redo();undoStack.push(e);updUndoBtns();syncPanel();render();}
 function select(o){sel=o;syncPanel();}
 function addObj(o,at){
  if(at==null)at=objs.length;
@@ -657,14 +683,15 @@ function addShape(x,y){
 }
 function pickImages(){$("imgFile").click();}
 function importImage(file){
- var url=URL.createObjectURL(file),img=new Image(),mid=uid();
+ var url=URL.createObjectURL(file),img=new Image(),mid=uid(),target=MEDIA;
  img.onload=function(){
+  URL.revokeObjectURL(url);if(target!==MEDIA)return;
   MEDIA[mid]={img:img,w:img.width,h:img.height};
   var f=Math.min(DOC.w*0.42/img.width,DOC.h*0.6/img.height);
   addObj({id:uid(),type:"image",mediaId:mid,x:DOC.w/2,y:DOC.h/2,w:img.width*f,h:img.height*f,rot:0});
   render();
  };
- img.onerror=function(){toast("Couldn't load "+file.name+" (HEIC photos need converting to JPG first)");};
+ img.onerror=function(){URL.revokeObjectURL(url);toast("Couldn't load "+file.name+" (HEIC photos need converting to JPG first)");};
  img.src=url;
 }
 var T={open:false,obj:null,x:0,y:0};
@@ -786,6 +813,7 @@ function buildSizeChips(){
  });
 }
 function applyNew(){
+ flushNudge();MEDIA={};$("namesTa").value="";expCopy="one";
  var d=newTpl==="cert"?tplCertificate():newTpl==="poster"?tplPoster():newTpl==="header"?tplHeader():tplBlank(SIZES[newSize]);
  DOC.w=d.w;DOC.h=d.h;DOC.ptW=d.ptW;DOC.ptH=d.ptH;DOC.bg=d.bg;
  objs=d.objs;sel=null;
@@ -795,6 +823,209 @@ function applyNew(){
  $("bgC").value=DOC.bg;
  $("newModal").classList.remove("open");
  fitView();syncPanel();updUndoBtns();render();
+}
+
+/* Editable projects. Only canvas objects and the PNGs they use travel with the file. */
+var MAX_PROJECT=24*1024*1024,MAX_PIXELS=24000000;
+var readTicket=0,pendingDesign=null,saveFile=null,openFrom=null;
+function checkProject(ok,message){
+ if(!ok)throw new Error(message||"This project is damaged or incomplete.");
+}
+function projectKeys(value,list){
+ var keys=list.split(" ");
+ checkProject(value&&typeof value==="object"&&!Array.isArray(value)&&
+  Object.keys(value).length===keys.length&&keys.every(function(k){return Object.hasOwn(value,k);}));
+}
+var crcTable=Uint32Array.from({length:256},function(_,c){
+ for(var j=0;j<8;j++)c=(c>>>1)^((c&1)?0xedb88320:0);
+ return c;
+});
+function projectCRC(value){
+ // Detect accidental changes to a file. This is not a signature.
+ var bytes=new TextEncoder().encode(JSON.stringify(value)),crc=-1;
+ for(var i=0;i<bytes.length;i++)crc=(crc>>>8)^crcTable[(crc^bytes[i])&255];
+ return ((~crc)>>>0).toString(16).padStart(8,"0");
+}
+function pngSize(url){
+ var prefix="data:image/png;base64,";
+ checkProject(typeof url==="string"&&url.startsWith(prefix));
+ var data=url.slice(prefix.length);
+ checkProject(data.length>=60&&data.length%4===0&&/^[A-Za-z0-9+/]+=*$/.test(data)&&!data.endsWith("==="));
+ checkProject(atob(data.slice(-20)).endsWith("\x00\x00\x00\x00IEND\xae\x42\x60\x82"));
+ var h=new DataView(b64ToBytes(data.slice(0,32)).buffer);
+ checkProject(h.getUint32(0)===0x89504e47&&h.getUint32(4)===0x0d0a1a0a&&
+  h.getUint32(8)===13&&h.getUint32(12)===0x49484452);
+ return [h.getUint32(16),h.getUint32(20)];
+}
+function imageBudget(w,h,total){
+ checkProject(w>0&&h>0&&w<=8192&&h<=8192&&total+w*h<=MAX_PIXELS,
+  "Too many image pixels. Try using smaller pictures.");
+ return total+w*h;
+}
+function validateDesign(data){
+ projectKeys(data,"format version document objects media");
+ checkProject(data.format==="mbm-design"&&data.version===1,"Choose a version 1 Design Studio project.");
+ var doc=data.document,seen=new Set(),needed=new Set(),pixels=0,characters=0;
+ var fonts=Array.from($("fontSel").options,function(opt){return opt.value;});
+ function colour(c){return typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c);}
+ function identifier(id){return typeof id==="string"&&/^D[1-9][0-9]{0,8}$/.test(id);}
+ function unique(id){checkProject(identifier(id)&&!seen.has(id));seen.add(id);}
+ projectKeys(doc,"w h ptW ptH bg");
+ checkProject(colour(doc.bg)&&SIZES.some(function(s){
+   return s[1]===doc.w&&s[2]===doc.h&&s[3]===doc.ptW&&s[4]===doc.ptH;
+ }));
+ checkProject(Array.isArray(data.objects)&&data.objects.length<=1000&&Array.isArray(data.media)&&data.media.length<=100,
+  "A project can have up to 1,000 objects and 100 pictures.");
+ data.objects.forEach(function(o){
+  var common="id type x y rot w h ";
+  checkProject(o&&typeof o==="object");unique(o.id);
+  checkProject([o.x,o.y,o.rot,o.w,o.h].every(function(n){return Number.isFinite(n)&&Math.abs(n)<=1000000;})&&o.w>0&&o.h>0);
+  if(o.type==="text"){
+   projectKeys(o,common+"text size color font bold italic align");
+   checkProject(typeof o.text==="string"&&o.text.length<=10000&&(characters+=o.text.length)<=100000&&
+    Number.isFinite(o.size)&&o.size>=10&&o.size<=500&&colour(o.color)&&fonts.includes(o.font)&&
+    typeof o.bold==="boolean"&&typeof o.italic==="boolean"&&["left","center","right"].includes(o.align));
+  }else if(o.type==="shape"){
+   projectKeys(o,common+"kind fill stroke sw");
+   checkProject(SHAPEKINDS.some(function(s){return s[0]===o.kind;})&&
+    (o.fill==="none"||colour(o.fill))&&(o.stroke==="none"||colour(o.stroke))&&
+    Number.isInteger(o.sw)&&o.sw>=0&&o.sw<=30);
+  }else{
+   projectKeys(o,common+"mediaId");
+   checkProject(o.type==="image"&&identifier(o.mediaId));needed.add(o.mediaId);
+  }
+ });
+ data.media.forEach(function(m){
+  projectKeys(m,"id png");unique(m.id);checkProject(needed.delete(m.id));
+  var size=pngSize(m.png);pixels=imageBudget(size[0],size[1],pixels);
+ });
+ checkProject(!needed.size,"This project is missing a picture.");
+}
+function asProject(){
+ var data={format:"mbm-design",version:1,document:DOC,objects:objs,media:[]};
+ var seen=new Set(),pixels=0,bytes=0;
+ objs.forEach(function(o){
+  if(o.type!=="image"||seen.has(o.mediaId))return;
+  var m=MEDIA[o.mediaId];checkProject(m&&m.img,"Please finish adding your pictures first.");
+  seen.add(o.mediaId);
+  pixels=imageBudget(m.w,m.h,pixels);
+  var c=document.createElement("canvas");c.width=m.w;c.height=m.h;
+  c.getContext("2d").drawImage(m.img,0,0,m.w,m.h);
+  var png=c.toDataURL("image/png");c.width=c.height=1;
+  bytes+=png.length;checkProject(bytes<=MAX_PROJECT,"Project over 24 MiB. Try using smaller pictures.");
+  data.media.push({id:o.mediaId,png:png});
+ });
+ validateDesign(data);
+ data.checksum=projectCRC(data);
+ var blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+ checkProject(blob.size<=MAX_PROJECT,"Project over 24 MiB. Try using smaller pictures.");
+ return blob;
+}
+function designPreview(canvas,doc,objects,media,bytes,info){
+ var scale=Math.min(320/doc.w,206/doc.h);
+ canvas.width=Math.round(doc.w*scale);canvas.height=Math.round(doc.h*scale);
+ var ctx=canvas.getContext("2d");ctx.scale(scale,scale);
+ ctx.fillStyle=doc.bg;ctx.fillRect(0,0,doc.w,doc.h);
+ objects.forEach(function(o){drawObject(ctx,o,media);});
+ info.textContent=doc.w+" × "+doc.h+" px · "+objects.length+" object"+(objects.length===1?"":"s")+" · "+bytes.toLocaleString()+" bytes";
+}
+function designState(){return JSON.stringify([DOC,objs]);}
+function prepareSave(){
+ commitText();flushNudge();syncExpUI();
+ $("expModal").classList.add("open");
+ $("top").inert=$("body").inert=true;
+ $("saveHeading").focus();saveFile=null;
+ $("saveProject").disabled=true;$("saveThumb").hidden=true;
+ try{
+  var blob=asProject();
+  designPreview($("saveThumb"),DOC,objs,MEDIA,blob.size,$("saveInfo"));
+  $("saveThumb").hidden=false;
+  saveFile={blob:blob,state:designState()};$("saveProject").disabled=false;
+ }catch(err){$("saveInfo").textContent="Editable copy unavailable. "+err.message;}
+}
+function saveProject(){
+ if(!saveFile||saveFile.state!==designState()){prepareSave();toast("Design updated. Please check the new preview.");return;}
+ var name=$("expName").value.trim().replace(/(\.mbm-design\.json|\.png|\.pdf)$/i,"")||"my-design";
+ downloadBlob(saveFile.blob,name+".mbm-design.json");
+ closeSave();toast("Check Downloads for your editable project.");
+}
+function closeSave(){
+ saveFile=null;$("expModal").classList.remove("open");
+ $("top").inert=$("body").inert=false;
+ $("exportB").focus();
+}
+function decodeProjectImage(m){
+ return new Promise(function(resolve,reject){
+  var img=new Image(),size=pngSize(m.png);
+  img.onerror=function(){reject(new Error("A picture could not be opened."));};
+  img.onload=function(){
+   if(img.naturalWidth!==size[0]||img.naturalHeight!==size[1])return img.onerror();
+   resolve({img:img,w:size[0],h:size[1]});
+  };
+  img.src=m.png;
+ });
+}
+async function previewProject(file){
+ var ticket=++readTicket,dialog=$("projectDialog"),info=$("openInfo"),baseline=designState();
+ pendingDesign=null;
+ $("useProject").disabled=true;$("openThumb").hidden=true;$("replaceNote").hidden=true;
+ $("projectTitle").textContent=file.name;
+ info.textContent="Checking the project…";
+ if(!dialog.open)dialog.showModal();
+ try{
+  checkProject(file.size>0&&file.size<=MAX_PROJECT,"Choose a project up to 24 MiB.");
+  var raw=new TextDecoder("utf-8",{fatal:true}).decode(await file.arrayBuffer());
+  if(ticket!==readTicket)return;
+  var data=JSON.parse(raw);
+  // The writer emits compact JSON. Ambiguous duplicate keys cannot round-trip.
+  checkProject(JSON.stringify(data)===raw.trim(),"Try the original project download.");
+  projectKeys(data,"format version document objects media checksum");
+  var checksum=data.checksum;delete data.checksum;
+  validateDesign(data);
+  checkProject(projectCRC(data)===checksum,"The file has changed or was damaged. Try the original download.");
+  var media={};
+  for(var i=0;i<data.media.length;i++){
+   var m=data.media[i];media[m.id]=await decodeProjectImage(m);
+   if(ticket!==readTicket)return;
+  }
+  data.objects.forEach(function(o){if(o.type==="text")measureTextObj(o);});
+  designPreview($("openThumb"),data.document,data.objects,media,file.size,info);
+  checkProject(baseline===designState(),"Your design changed. Choose the project again.");
+  pendingDesign={doc:data.document,objects:data.objects,media:media,selection:null,state:baseline};
+  $("replaceNote").hidden=false;$("batchNote").hidden=!$("namesTa").value.trim();
+  $("openThumb").hidden=false;$("useProject").disabled=false;
+ }catch(err){
+  if(ticket===readTicket)info.textContent="Could not open this project. "+(err.name==="Error"?err.message:"Choose a valid .mbm-design.json file.")+" Your current design is unchanged.";
+ }
+}
+function cancelProject(){
+ ++readTicket;pendingDesign=null;
+ if($("projectDialog").open)$("projectDialog").close();
+ if(openFrom)openFrom.focus();
+}
+function switchDesign(d){
+ DOC=d.doc;objs=d.objects;MEDIA=d.media;sel=d.selection;curName="";
+ $("namesTa").value="";expCopy="one";$("bgC").value=DOC.bg;
+ S.tool="select";buildRail();fitView();syncPanel();render();
+}
+function useProject(){
+ var next=pendingDesign;
+ if(!next||!$("projectDialog").open||next.state!==designState()){cancelProject();toast("Please choose the file again.");return;}
+ var previous={doc:DOC,objects:objs,media:MEDIA,selection:sel};
+ delete next.state;
+ next.objects.forEach(function(o){_id=Math.max(_id,Number(o.id.slice(1)));});
+ Object.keys(next.media).forEach(function(k){_id=Math.max(_id,Number(k.slice(1)));});
+ cancelProject();$("newModal").classList.remove("open");document.body.classList.remove("panelopen");
+ // Keep at most one previous design in memory, while retaining its recent edits.
+ var previousOpen=undoStack.findIndex(function(e){return e.project;});
+ if(previousOpen>=0)undoStack.splice(0,previousOpen+1);
+ switchDesign(next);
+ pushUndo({project:true,undo:function(){switchDesign(previous);},redo:function(){switchDesign(next);}});
+ $("undoB").focus();toast("Project opened. Undo brings back your previous design.");
+}
+function chooseProject(){
+ commitText();flushNudge();
+ openFrom=this;$("projectFile").value="";$("projectFile").click();
 }
 
 /* ===================== export ===================== */
@@ -834,7 +1065,7 @@ function doExport(){
   names=$("namesTa").value.split("\n").map(function(s){return s.trim();}).filter(Boolean).slice(0,80);
   if(!names.length){toast("Paste at least one name (one per line)");return;}
  }
- $("expModal").classList.remove("open");
+ closeSave();
  busy(expType==="pdf"&&names.length>1?"Building "+names.length+" pages…":"Saving…");
  setTimeout(function(){
   try{
@@ -861,7 +1092,7 @@ function doExport(){
    busy(false);
    downloadBlob(new Blob([pdf],{type:"application/pdf"}),name+".pdf");
    toast(pages.length>1?"Saved "+pages.length+" certificates ✓":"Saved ✓");
-  }catch(err){busy(false);toast("Save failed");}
+  }catch(err){curName="";objs.forEach(function(o){if(o.type==="text")measureTextObj(o);});busy(false);toast("Save failed");}
  },60);
 }
 
@@ -871,7 +1102,7 @@ var toastT=null;
 function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2900);}
 var NUD=null;
 function flushNudge(){
- if(!NUD)return;
+ if(!NUD)return;clearTimeout(NUD.timer);
  var o=NUD.o,b=NUD.before,a=snapT(o);
  if(changedT(b,a))pushUndo({undo:function(){applyT(o,b);},redo:function(){applyT(o,a);}});
  NUD=null;
@@ -885,6 +1116,11 @@ function nudge(dx,dy){
  render();
 }
 function onKey(e){
+ if($("projectDialog").open||$("busy").classList.contains("open"))return;
+ if($("expModal").classList.contains("open")){
+  if(e.key==="Escape")closeSave();
+  return;
+ }
  var t=e.target;
  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
  var k=(e.key||"").toLowerCase();
@@ -940,14 +1176,20 @@ function init(){
  $("newB").onclick=function(){commitText();$("newModal").classList.add("open");};
  $("newCancel").onclick=function(){$("newModal").classList.remove("open");};
  $("newGo").onclick=applyNew;
- $("exportB").onclick=function(){commitText();syncExpUI();$("expModal").classList.add("open");};
+ $("exportB").onclick=prepareSave;
+ $("openDesign").onclick=$("openTemplate").onclick=chooseProject;
+ $("saveProject").onclick=saveProject;
+ $("cancelProject").onclick=cancelProject;
+ $("useProject").onclick=useProject;
+ $("projectDialog").addEventListener("cancel",function(e){e.preventDefault();cancelProject();});
+ $("projectFile").onchange=function(){if(this.files[0])previewProject(this.files[0]);};
  Array.prototype.forEach.call($("expTypeSeg").children,function(b){b.onclick=function(){expType=b.dataset.t;syncExpUI();};});
  Array.prototype.forEach.call($("copySeg").children,function(b){b.onclick=function(){expCopy=b.dataset.c;syncExpUI();};});
- $("expCancel").onclick=function(){$("expModal").classList.remove("open");};
+ $("expCancel").onclick=closeSave;
  $("expGo").onclick=doExport;
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
- ["newModal","expModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
+ ["newModal","expModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this){if(id==="expModal")closeSave();else this.classList.remove("open");}});});
  $("undoB").onclick=doUndo;$("redoB").onclick=doRedo;
  $("calmB").onclick=function(){var on=!document.body.classList.contains("calm");document.body.classList.toggle("calm",on);$("calmB").textContent=on?"☀️":"🌙";try{localStorage.setItem("designstudio_calm",on?"1":"0");}catch(e){}render();};
  try{if(localStorage.getItem("designstudio_calm")==="1"){document.body.classList.add("calm");$("calmB").textContent="☀️";}}catch(e){}
@@ -966,7 +1208,7 @@ function init(){
  ["dragover","drop"].forEach(function(ev){
   document.addEventListener(ev,function(e){
    e.preventDefault();
-   if(ev==="drop"&&e.dataTransfer&&e.dataTransfer.files.length)
+   if(ev==="drop"&&!$("projectDialog").open&&!$("expModal").classList.contains("open")&&e.dataTransfer&&e.dataTransfer.files.length)
     for(var i=0;i<e.dataTransfer.files.length;i++)if(/^image\//.test(e.dataTransfer.files[i].type))importImage(e.dataTransfer.files[i]);
   });
  });

@@ -3,6 +3,7 @@
 <head>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMTYxRDNEIi8+PHBhdGggZD0iTTI2IDc2IEwyNiAzMCBMNTAgNTUgTDc0IDMwIEw3NCA3NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFMkQ0IiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=">
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Feelings Check-in — Made by Matt</title>
 <style>
@@ -28,14 +29,14 @@ button:focus-visible{outline:3px solid #2f7fe8;outline-offset:2px}
 .headline{font-size:clamp(22px,5vw,32px);font-weight:900;text-align:center;margin:6px 0 2px}
 .sub{text-align:center;color:var(--mut);font-size:15px;margin:0 0 6px}
 /* zone grid */
-#zoneGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;flex:1;min-height:0}
+#zoneGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;flex:1 0 auto}
+@media(max-width:400px){#zoneGrid .zone{padding:10px 6px}}
 .zone{border-radius:22px;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:18px;min-height:140px;box-shadow:var(--shadow);transition:transform .12s}
 .zone:active{transform:scale(.98)}
 .zone .face{font-size:clamp(44px,11vw,80px);line-height:1}
 .zone .zname{font-size:clamp(18px,4vw,24px);font-weight:900}
 .zone .zdesc{font-size:13px;font-weight:600;opacity:.85;text-align:center;line-height:1.3}
-.zblue-c{background:var(--blueS);border-color:var(--blue);
-.zblue-c{color:#1f4a72}
+.zblue-c{background:var(--blueS);border-color:var(--blue);color:#1f4a72}
 .zgreen-c{background:var(--greenS);border-color:var(--green);color:#1c5e3a}
 .zyellow-c{background:var(--yellowS);border-color:var(--yellow);color:#7a5a12}
 .zred-c{background:var(--redS);border-color:var(--red);color:#8a2f29}
@@ -71,6 +72,31 @@ button:focus-visible{outline:3px solid #2f7fe8;outline-offset:2px}
 .sheet .tips{background:#f1f4f8;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;color:var(--mut);margin-top:10px}
 .acts{display:flex;gap:8px;margin-top:16px}.acts button{flex:1}.acts .primary{background:#2f7fe8;color:#fff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#breathCircle{transition:none!important}}
+
+/* These controls remain available without making a choice. */
+[hidden]{display:none!important}
+#top{flex-wrap:wrap}
+#returns{display:flex;gap:10px;justify-content:center;padding:6px 14px 10px;flex:none}
+#returns button,#quiet button{min-height:48px;min-width:0;padding:8px 14px;font-size:16px;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line)}
+#returns button{flex:1;max-width:250px}
+#returns .rejoin,#quiet .rejoin{background:#253e59;color:#fff;border-color:#253e59}
+#quiet{display:flex;align-items:center;flex:1;min-height:0;overflow:auto;text-align:center;padding:24px}
+#quiet div{margin:auto;max-width:24rem}
+#quiet h1{margin:0 0 12px;font-size:clamp(24px,5vw,32px)}
+#quiet p{font-size:18px;line-height:1.55;margin:0 0 20px}
+#quiet button{display:block;width:100%;margin:12px 0;box-shadow:none;transition:none;transform:none}
+#quiet button:focus-visible,#returns button:focus-visible,.sheet a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sheet a{color:inherit}
+body.quiet,body.quiet *{transition:none!important;animation:none!important}
+body.dusk #returns .rejoin,body.dusk #quiet .rejoin{background:#dce7fb;color:#171c2e}
+@media(max-width:520px),(max-height:440px){
+ #top{padding:6px 10px;gap:6px}
+ #brand .wm span,#brand svg{display:none}
+ #top button{padding:0 9px;min-width:42px}
+ #returns{padding:4px 10px 8px}
+ #returns button{padding:6px 8px;font-size:15px}
+}
+@media(max-height:350px){#brand{display:none}}
 </style>
 </head>
 <body>
@@ -87,6 +113,18 @@ button:focus-visible{outline:3px solid #2f7fe8;outline-offset:2px}
   <button id="fsB" title="Full screen">⛶</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
+<div id="returns" role="group" aria-label="Any time">
+  <button id="pauseB">Still screen</button>
+  <button class="rejoin">Back to task</button>
+</div>
+<section id="quiet" hidden aria-labelledby="quietTitle">
+  <div>
+    <h1 id="quietTitle" tabindex="-1">Take your time</h1>
+    <p>Go back when you’re ready. You don’t need to explain.</p>
+    <button class="rejoin">Back to task</button>
+    <button id="freshB">Start again</button>
+  </div>
+</section>
 <div id="main">
 
  <!-- step 1: zone -->
@@ -167,6 +205,9 @@ button:focus-visible{outline:3px solid #2f7fe8;outline-offset:2px}
       <li>You'll get some <b>things to try</b> that might help. You can <b>breathe</b> with the circle, or <b>show your teacher</b> what you chose.</li>
     </ol>
     <div class="tips">This is a private space. <b>Nothing is ever saved or recorded</b> — when you start again, it's gone. It's a tool to help you notice and manage feelings, not a replacement for talking to a trusted adult when you need one.</div>
+    <p>Choose <b>Still screen</b> for a quiet page. This clears your choices, as does switching tabs. <b>Back to task</b> opens Now / Next without sharing your answers.</p>
+    <button class="rejoin">Back to task</button>
+    <p><a href="./index.html" rel="noreferrer">All studios</a></p>
     <div class="acts"><button class="primary" id="helpClose">Got it</button></div>
   </div>
 </div>
@@ -204,8 +245,8 @@ function doneMessage(z){
  return "You did something really strong by stopping to check in.";
 }
 /* ===================== state (all ephemeral — nothing persisted) ===================== */
-var curZone=null,curFeel=null,breathTimer=null,breathStep=0;
-function setBodyZone(z){document.body.className="";if(z)document.body.classList.add("z"+z);}
+var curZone=null,curFeel=null,breathTimer=null,breathStep=0,feelTimer=null;
+function setBodyZone(z){ZONE_ORDER.forEach(function(key){document.body.classList.remove("z"+key);});if(z)document.body.classList.add("z"+z);}
 function show(view){
  ["zoneView","feelView","stratView","showView","doneView","breathView"].forEach(function(v){$(v).classList.toggle("hidden",v!==view);});
  $("restartB").classList.toggle("hidden",view==="zoneView");
@@ -216,7 +257,7 @@ function buildZones(){
  var grid=$("zoneGrid");grid.innerHTML="";
  ZONE_ORDER.forEach(function(z){
   var Z=ZONES[z];
-  var b=document.createElement("button");b.className="zone "+z+"-c";
+  var b=document.createElement("button");b.className="zone "+zoneClass(z)+"-c";
   b.innerHTML='<span class="face">'+Z.face+'</span><span class="zname">'+Z.name+'</span><span class="zdesc">'+Z.desc+'</span>';
   b.onclick=function(){pickZone(z);};
   grid.appendChild(b);
@@ -230,7 +271,7 @@ function pickZone(z){
  Z.feelings.forEach(function(f){
   var b=document.createElement("button");b.className="feel";
   b.innerHTML='<span class="fe">'+f[0]+'</span>'+f[1];
-  b.onclick=function(){curFeel=f;wrap.querySelectorAll(".feel").forEach(function(x){x.classList.remove("on");});b.classList.add("on");setTimeout(gotoStrats,180);};
+  b.onclick=function(){curFeel=f;wrap.querySelectorAll(".feel").forEach(function(x){x.classList.remove("on");});b.classList.add("on");clearTimeout(feelTimer);feelTimer=setTimeout(gotoStrats,180);};
   wrap.appendChild(b);
  });
  show("feelView");
@@ -238,6 +279,7 @@ function pickZone(z){
 
 /* step 3 — strategies */
 function gotoStrats(){
+ clearTimeout(feelTimer);feelTimer=null;
  var Z=ZONES[curZone];
  $("stratHeadline").textContent=curFeel?("Feeling "+curFeel[1].toLowerCase()+"? Let's try…"):"Some things that might help";
  $("stratSub").textContent=Z.sub;
@@ -286,13 +328,54 @@ function gotoDone(){
  show("doneView");
 }
 function restart(){
- stopBreath();curZone=null;curFeel=null;setBodyZone(null);show("zoneView");
+ clearTimeout(feelTimer);feelTimer=null;
+ stopBreath();breathStep=0;curZone=null;curFeel=null;setBodyZone(null);
+ ["feelHeadline","feelWrap","stratHeadline","stratSub","stratList","showFace","showZone","showFeel","doneMsg"].forEach(function(id){$(id).textContent="";});
+ $("showZone").style.color="";$("distressCard").style.display="none";
+ $("breatheB").className="bigBtn zoneTint blue";
+ $("breathCircle").textContent="Breathe";$("breathCircle").style.transitionDuration="";
+ $("breathLabel").textContent="Get comfy…";
+ show("zoneView");$("main").scrollTop=0;
+}
+
+
+/* A private exit. Clear local state before leaving or entering the back/forward cache. */
+function quietScreen(){
+ document.body.classList.add("quiet");
+ $("helpModal").classList.remove("open");
+ $("top").hidden=$("returns").hidden=$("main").hidden=true;
+ restart();
+ $("quiet").hidden=false;
+ if(!document.hidden)$("quietTitle").focus();
+}
+function startFresh(){
+ $("quiet").hidden=true;
+ document.body.classList.remove("quiet");
+ $("top").hidden=$("returns").hidden=$("main").hidden=false;
+ var title=$("main").querySelector("h1");
+ title.tabIndex=-1;title.focus();
+}
+function initReturn(){
+ $("pauseB").onclick=quietScreen;
+ $("freshB").onclick=startFresh;
+ document.querySelectorAll(".rejoin").forEach(function(button){
+  button.onclick=function(){
+   quietScreen();
+   window.location.replace("./NowNext_Board.html");
+  };
+ });
+ window.addEventListener("pagehide",quietScreen);
+ document.addEventListener("visibilitychange",function(){
+  if(document.hidden)quietScreen();
+  else if(!$("quiet").hidden)$("quietTitle").focus();
+ });
 }
 
 function init(){
+ initReturn();
  buildZones();
  $("feelSkipB").onclick=gotoStrats;
- $("feelBackB").onclick=function(){setBodyZone(null);show("zoneView");};
+ $("feelBackB").onclick=restart;
  $("stratBackB").onclick=function(){show("feelView");};
  $("breatheB").onclick=startBreath;
  $("breathDoneB").onclick=function(){stopBreath();show("stratView");};
@@ -305,11 +388,16 @@ function init(){
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
  $("helpModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});
- document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("breathView").classList.contains("hidden")){stopBreath();show("stratView");}else restart();}});
+ document.addEventListener("keydown",function(e){
+  if(!$("quiet").hidden)return;
+  if(e.key==="Escape"&&$("helpModal").classList.contains("open")){
+   $("helpModal").classList.remove("open");$("helpB").focus();return;
+  }
+  if(e.key==="Escape"){if(!$("breathView").classList.contains("hidden")){stopBreath();show("stratView");}else restart();}});
  show("zoneView");
 }
 init();
 
 </script>
-<script defer src="/hud.js"></script></body>
+</body>
 </html>

@@ -85,6 +85,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
     <button class="chip" data-lvl="words">Easy words</button>
     <button class="chip" data-lvl="sentence">Sentences</button>
     <button class="chip" data-lvl="caps">Capitals</button>
+    <button class="chip" data-lvl="job">Job enquiry</button>
+    <button class="chip on" aria-pressed="true" id="quietB">Accuracy only</button>
     <span class="sp" style="flex:1"></span>
     <button id="newLineB">↻ New line</button>
    </div>
@@ -116,7 +118,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <div class="stat"><div class="v" id="dAcc">100%</div><div class="k">Accuracy</div></div>
     </div>
     <p id="doneMsg" style="font-size:15px;color:var(--mut)"></p>
-    <div class="acts"><button id="doneNext" class="primary">Next line →</button></div>
+    <div class="acts" id="retryArea" aria-label="Choose one part to practise"></div>
+    <div class="acts"><button id="retryLine">Same line</button><button id="doneNext" class="primary">Next line →</button></div>
   </div>
 </div>
 
@@ -127,7 +130,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
       <li>Pick a <b>level</b> — start with the <b>home row</b> (the keys your fingers rest on).</li>
       <li>Type what you see. Correct letters turn <span style="color:var(--good);font-weight:800">green</span>, mistakes turn <span style="color:var(--bad);font-weight:800">red</span>.</li>
       <li>The on-screen keyboard lights up the next key, colour-coded by which hand to use. Turn it off once you're confident.</li>
-      <li>Finish the line to see your <b>words-per-minute</b> and <b>accuracy</b>.</li>
+      <li>Start with accuracy only. Switch the button to see speed and streak. Retry a word privately.</li>
     </ol>
     <div class="tips">No pressure and no leaderboard — just your own progress. Practise a few lines a day and watch your speed climb.</div>
     <div class="acts"><button class="primary" id="helpClose">Got it</button></div>
@@ -163,6 +166,7 @@ function randHome(){var keys="asdfjkl;",n=28,s="";for(var i=0;i<n;i++){if(i&&i%4
 function randRow(set){var n=28,s="";for(var i=0;i<n;i++){if(i&&i%4===0)s+=" ";s+=set[Math.floor(Math.random()*set.length)];}return s.trim();}
 function randWords(pool,count){var out=[];for(var i=0;i<count;i++)out.push(pool[Math.floor(Math.random()*pool.length)]);return out.join(" ");}
 function makeLine(lvl){
+ if(lvl==="job")return "Please could you tell me the hours for this role?";
  if(lvl==="home")return randHome();
  if(lvl==="top")return randRow("qwertyuiop");
  if(lvl==="bottom")return randRow("zxcvbnm");
@@ -187,8 +191,24 @@ var ROWS=[["1","2","3","4","5","6","7","8","9","0"],["q","w","e","r","t","y","u"
 var lvl="home",target="",pos=0,typed=0,correct=0,errs=0,streak=0,bestStreak=0,started=0,finished=false,kbOn=true;
 function persist(){try{localStorage.setItem("typing_lvl",lvl);localStorage.setItem("typing_kb",kbOn?"1":"0");}catch(e){}}
 
-function newLine(){
- target=makeLine(lvl);pos=0;typed=0;correct=0;errs=0;streak=0;bestStreak=0;started=0;finished=false;
+var quiet=true;
+function showQuiet(){
+ ["wpm","streak","errs","dWpm"].forEach(function(id){$(id).parentElement.classList.toggle("hidden",quiet);});
+ $("quietB").setAttribute("aria-pressed",String(quiet));$("quietB").classList.toggle("on",quiet);
+ $("quietB").textContent=quiet?"Accuracy only":"Show all stats";
+}
+function retryOptions(text,wrong){
+ var words=[],m,pattern=/\S+/g;
+ while((m=pattern.exec(text))){
+  var hit=false;
+  for(var i=m.index;i<m.index+m[0].length;i++)if(wrong[i])hit=true;
+  if(hit&&words.indexOf(m[0])===-1)words.push(m[0]);
+ }
+ return words;
+}
+function newLine(retry){
+ typedWrong={};
+ target=typeof retry==="string"&&retry?retry:makeLine(lvl);pos=0;typed=0;correct=0;errs=0;streak=0;bestStreak=0;started=0;finished=false;
  renderPrompt();updStats();lightKeys();
  $("hidden-input").value="";$("hidden-input").focus();
 }
@@ -243,7 +263,12 @@ function finishLine(){
  var ms=performance.now()-started,wpm=grossWPM(correct,ms),acc=accuracy(correct,typed);
  $("dWpm").textContent=wpm;$("dAcc").textContent=acc+"%";
  var msg=acc>=98?"Brilliant accuracy! Try a tricky level next.":acc>=90?"Great going — smooth and steady.":"Good effort! Slow down a touch for accuracy — speed follows.";
- $("doneMsg").textContent=msg;
+ var choices=retryOptions(target,typedWrong),host=$("retryArea");host.textContent="";
+ $("doneMsg").textContent=quiet?(choices.length?"Choose a word to practise, or try a new line.":"Take your time. Repeat this line or choose a new one."):msg;
+ choices.forEach(function(word){
+  var b=document.createElement("button");b.textContent="Practise "+word;
+  b.onclick=function(){$("doneModal").classList.remove("open");newLine(word);};host.appendChild(b);
+ });
  $("doneModal").classList.add("open");
 }
 function lightKeys(){
@@ -273,6 +298,9 @@ function buildKeyboard(){
 }
 
 function init(){
+ showQuiet();
+ $("quietB").onclick=function(){quiet=!quiet;showQuiet();};
+ $("retryLine").onclick=function(){$("doneModal").classList.remove("open");newLine(target);};
  buildKeyboard();
  document.querySelectorAll("[data-lvl]").forEach(function(b){
   b.onclick=function(){lvl=b.dataset.lvl;document.querySelectorAll("[data-lvl]").forEach(function(x){x.classList.toggle("on",x===b);});persist();newLine();};
@@ -297,7 +325,7 @@ function init(){
   if(v.length){for(var i=0;i<v.length;i++)handleChar(v[i]);hi.value="";}
  });
  document.addEventListener("keydown",function(e){
-  if(document.activeElement!==hi&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!$("helpModal").classList.contains("open")&&!$("doneModal").classList.contains("open")){
+  if(!e.target.closest("button,input,select,textarea")&&document.activeElement!==hi&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!$("helpModal").classList.contains("open")&&!$("doneModal").classList.contains("open")){
    hi.focus();handleChar(e.key);e.preventDefault();
   }
  });

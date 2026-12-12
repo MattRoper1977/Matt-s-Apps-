@@ -57,6 +57,7 @@ button:disabled{opacity:.4;cursor:default}
 .sheet .tips{background:#f1f3f8;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.5;color:var(--mut);margin-top:8px}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;box-shadow:var(--shadow)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#boxes.noPrompts .starters,#boxes.noPrompts .wordbank{display:none}#outlineList{overflow-wrap:anywhere}#outlineInput{display:block;width:100%;margin:8px 0}
 </style>
 
 <!-- mbm-teacher-workflow:v1 -->
@@ -85,6 +86,14 @@ button:disabled{opacity:.4;cursor:default}
    <span id="frameTitle"></span>
    <button class="chip" id="changeFrameB">↺ Change frame</button>
   </div>
+  <div class="acts"><button class="chip" id="togglePrompts" aria-pressed="false">Hide starters</button></div>
+  <details class="box"><summary>Use my three ideas</summary>
+   <label for="outlineInput">Paste three lines from Mind-map or type your own. These prompts stay out of your final writing.</label>
+   <textarea id="outlineInput" rows="3" maxlength="500"></textarea>
+   <button class="chip" id="useOutline">Show my prompts</button>
+   <button class="chip" id="clearOutline">Clear prompts</button>
+   <ol id="outlineList" aria-live="polite"></ol>
+  </details>
   <div id="boxes"></div>
   <div class="box">
    <div class="bhead"><h3>✍ Your finished writing</h3></div>
@@ -190,6 +199,7 @@ function frameById(id){for(var i=0;i<FRAMES.length;i++)if(FRAMES[i].id===id)retu
 function persist(){try{localStorage.setItem("wframes",JSON.stringify({curFrame:curFrame,texts:texts}));}catch(e){}}
 
 function showChooser(){
+ $("outlineInput").value="";$("outlineList").textContent="";
  $("chooser").classList.remove("hidden");$("editor").classList.add("hidden");$("homeB").classList.add("hidden");
  var box=$("frameList");box.innerHTML="";
  FRAMES.forEach(function(f){
@@ -214,7 +224,7 @@ function buildBoxes(){
   var head='<div class="bhead"><span class="bnum">'+(i+1)+'</span><h3>'+b.h+'</h3></div>';
   card.innerHTML=head+'<p class="prompt">'+b.prompt+'</p>';
   var ta=document.createElement("textarea");ta.value=texts[curFrame][i]||"";ta.placeholder="Write here…";
-  ta.dataset.i=i;
+  ta.dataset.i=i;ta.setAttribute("aria-label",b.h);
   ta.addEventListener("input",function(){texts[curFrame][i]=ta.value;refreshPreview();persist();});
   card.appendChild(ta);
   if(b.starters&&b.starters.length){
@@ -255,6 +265,18 @@ function refreshPreview(){
 }
 
 function init(){
+ $("togglePrompts").onclick=function(){
+  var hide=this.getAttribute("aria-pressed")!=="true";
+  this.setAttribute("aria-pressed",String(hide));this.textContent=hide?"Show starters":"Hide starters";
+  $("boxes").classList.toggle("noPrompts",hide);
+ };
+ $("useOutline").onclick=function(){
+  var ideas=$("outlineInput").value.split(/\r?\n/).map(function(t){return t.trim();}).filter(Boolean);
+  if(ideas.length!==3){toast("Add three ideas, one per line.");return;}
+  $("outlineList").textContent="";
+  ideas.forEach(function(t,i){var li=document.createElement("li");li.textContent=["Introduce","Explain","Finish"][i]+" · "+t;$("outlineList").appendChild(li);});
+ };
+ $("clearOutline").onclick=function(){$("outlineInput").value="";$("outlineList").textContent="";};
  $("homeB").onclick=showChooser;
  $("changeFrameB").onclick=showChooser;
  $("copyB").onclick=function(){

@@ -60,6 +60,19 @@ button:disabled{opacity:.4;cursor:default}
 #toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 @media (max-width:720px){#board{flex-direction:column;padding:12px;gap:12px}.slot .emoji{font-size:64px}.slot .body{flex-direction:row;gap:18px}.slot .label{font-size:24px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+#board{overflow:auto;align-content:start}
+.slot{min-width:0}
+.slot button.body{width:100%;background:white;border-radius:10px;box-shadow:none;overflow:auto}
+.slot button.body:focus-visible{outline-offset:-4px}
+.slot .label{overflow-wrap:anywhere;font-size:clamp(18px,3.6vw,32px)}
+.slot .ph{color:#52617a}
+.slot .cap{color:#13203a}
+.slot.now .cap{background:#8bc3ff}
+.slot .done{pointer-events:none;background:#176959}
+#doneNowB,#top .primary,.acts .primary{background:#a7e4d6}
+#controls{overflow:auto;max-height:30vh}
+@media(max-width:720px),(max-height:570px){.slot{flex:1 0 166px;max-width:none}.slot .cap{padding:5px}.slot .emoji{font-size:36px}.slot .body{justify-content:flex-start;padding:12px}.slot .label{font-size:19px}#board{justify-content:flex-start;padding:6px;gap:8px}}
+@media(max-width:720px){.slot{flex:1 0 auto;min-height:126px}.slot .body{flex:none;min-height:90px}}
 </style>
 </head>
 <body>
@@ -72,16 +85,20 @@ button:disabled{opacity:.4;cursor:default}
     <div class="wm"><b>Now / Next Board</b><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
+  <a href="./" style="color:white;font-weight:700;font-size:14px">Studios</a>
   <button id="twoB" class="primary" title="Show Now + Next">2</button>
   <button id="threeB" title="Show Now, Next + Then">3</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
 
-<div id="board"></div>
+<div id="board" aria-label="Shared task" role="region"></div>
 
 <div id="controls">
   <button id="doneNowB">✓ Now is done →</button>
+  <button id="undoMove" disabled>Undo</button>
   <button id="editB">✎ Edit cards</button>
+  <button id="saveTask">Save on device</button>
+  <button id="loadTask" hidden>Open saved cards</button>
   <button id="resetB">↺ Reset</button>
   <button id="fsB">⛶ Full screen</button>
 </div>
@@ -92,7 +109,7 @@ button:disabled{opacity:.4;cursor:default}
     <label>Quick pick</label>
     <div id="presetList"></div>
     <label for="cardLabel">Or type your own</label>
-    <input type="text" id="cardLabel" maxlength="40" placeholder="e.g. Maths, Reading, Break">
+    <input type="text" id="cardLabel" maxlength="120" autocomplete="off" placeholder="e.g. Maths, Reading, Break">
     <label>Pick a picture</label>
     <div class="emojiGrid" id="emojiList"></div>
     <div class="acts"><button id="editCancel">Cancel</button><button class="primary" id="editSave">Save card</button></div>
@@ -108,8 +125,8 @@ button:disabled{opacity:.4;cursor:default}
       <li>When the current activity finishes, tap <b>✓ Now is done</b> — everything shuffles along and a tick celebrates.</li>
       <li><b>⛶ Full screen</b> is great on a class display or a pupil's desk.</li>
     </ol>
-    <div class="tips">Clear, predictable structure helps reduce anxiety around transitions. The board remembers its cards on this device.</div>
-    <div class="acts"><button class="primary" id="helpClose">Got it</button></div>
+    <div class="tips">Clear, predictable structure helps reduce anxiety around transitions. Only put shared tasks on this board. It keeps this tab’s cards for two hours after the last change. Save on device keeps a copy until you delete it. Reset clears this tab.</div>
+    <div class="acts"><button id="forgetTask">Delete saved cards</button><button class="primary" id="helpClose">Got it</button></div>
   </div>
 </div>
 
@@ -136,42 +153,88 @@ var cards={now:null,next:null,then:null};
 var mode=2,editKey=null,pendEmoji=null;
 var toastT=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2400);}
-function persist(){try{localStorage.setItem("nownext",JSON.stringify({cards:cards,mode:mode}));}catch(e){}}
-
-function render(){
- var board=$("board");board.innerHTML="";
- var shown=SLOTS.slice(0,mode);
- shown.forEach(function(sl){
-  var c=cards[sl.key];
-  var el=document.createElement("div");el.className="slot "+sl.key;
-  var cap=document.createElement("div");cap.className="cap";cap.textContent=sl.cap;el.appendChild(cap);
-  var body=document.createElement("div");body.className="body";
-  if(c){
-   body.innerHTML='<div class="emoji">'+c.emoji+'</div><div class="label">'+escapeHtml(c.label)+'</div>';
-  }else{
-   body.innerHTML='<div class="emoji" style="opacity:.25">➕</div><div class="ph">Tap to choose</div>';
+/* The current, intentionally shared task travels within this tab only. */
+var taskKey="mbm.public-board.v1",pending=null,previous=null;
+function readCards(data){
+ if(!data||![2,3].includes(data.mode)||!data.cards)return null;
+ var copy={mode:data.mode,cards:{now:null,next:null,then:null}};
+ for(var i=0;i<data.mode;i++){
+  var key=SLOTS[i].key,c=data.cards[key];
+  if(c==null)continue;
+  if(typeof c.label!=="string"||!c.label.trim()||c.label.length>120 || !EMOJI.includes(c.emoji))return null;
+  copy.cards[key]={label:c.label.trim(),emoji:c.emoji};
+ }
+ return copy;
+}
+function storedBoard(saved){
+ try{
+  var value=JSON.parse(saved?localStorage.getItem("nownext"):sessionStorage.getItem(taskKey));
+  if(!saved&&(!value||!Number.isFinite(value.expires)||Date.now()>value.expires)){
+   if(value)sessionStorage.removeItem(taskKey);return null;
   }
-  body.onclick=function(){openEdit(sl.key);};
-  el.appendChild(body);
-  var done=document.createElement("div");done.className="done";done.innerHTML='<div class="doneTick">✓</div><div>All done!</div>';el.appendChild(done);
-  board.appendChild(el);
+  return readCards(value);
+ }catch(_){return null;}
+}
+function persist(){
+ try{
+  if(cards.now||cards.next||cards.then)sessionStorage.setItem(taskKey,JSON.stringify({cards:cards,mode:mode,expires:Date.now()+7200000}));
+  else sessionStorage.removeItem(taskKey);
+ }catch(_){toast("Cards only available while this screen stays open.");}
+}
+function stopMove(){
+ if(pending!==null)clearTimeout(pending);
+ pending=null;$("board").removeAttribute("aria-busy");
+}
+function focusCard(key){
+ var active=document.querySelector(".slot."+key+" button");
+ if(active)active.focus();
+}
+function render(){
+ var board=$("board");board.replaceChildren();
+ $("twoB").classList.toggle("primary",mode===2);$("threeB").classList.toggle("primary",mode===3);
+ $("twoB").setAttribute("aria-pressed",String(mode===2));$("threeB").setAttribute("aria-pressed",String(mode===3));
+ $("undoMove").disabled=!previous;$("doneNowB").disabled=!cards.now;
+ SLOTS.slice(0,mode).forEach(function(sl){
+  var c=cards[sl.key],el=document.createElement("div");el.className="slot "+sl.key;
+  var cap=document.createElement("div");cap.className="cap";cap.textContent=sl.cap;el.appendChild(cap);
+  var body=document.createElement("button");body.className="body";
+  body.setAttribute("aria-label",sl.cap+". "+(c?c.label:"Choose activity")+". Edit card");
+  var icon=document.createElement("span");icon.className="emoji";icon.setAttribute("aria-hidden","true");icon.textContent=c?c.emoji:"＋";
+  var label=document.createElement("span");label.className=c?"label":"ph";label.textContent=c?c.label:sl.key==="now"?"Check the shared task or tap to choose":"Tap to choose";
+  body.append(icon,label);body.onclick=function(){openEdit(sl.key);};el.appendChild(body);
+  var done=document.createElement("div");done.className="done";done.setAttribute("aria-hidden","true");done.textContent="✓ All done!";
+  el.appendChild(done);board.appendChild(el);
  });
 }
-function escapeHtml(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
-
 function doneNow(){
- var slot=document.querySelector(".slot.now");
- if(slot)slot.classList.add("complete");
- setTimeout(function(){
-  /* shuffle along */
-  cards.now=cards.next;
-  cards.next=mode===3?cards.then:null;
-  cards.then=null;
-  persist();render();
+ if(pending!==null||!cards.now||document.querySelector(".modal.open"))return;
+ previous={cards:cards,mode:mode};
+ $("board").setAttribute("aria-busy","true");$("doneNowB").disabled=true;$("undoMove").disabled=false;
+ document.querySelector(".slot.now").classList.add("complete");
+ pending=setTimeout(function(){
+  stopMove();
+  cards={now:cards.next,next:mode===3?cards.then:null,then:null};
+  persist();render();focusCard("now");
  },900);
 }
-
+function undoMove(){
+ if(!previous)return;
+ stopMove();cards=previous.cards;mode=previous.mode;previous=null;persist();render();focusCard("now");
+}
+function changeMode(n){
+ if(mode===3&&n===2&&cards.then){
+  if(!confirm("Remove the Then card and show just Now and Next?"))return;
+  cards.then=null;
+ }
+ stopMove();previous=null;mode=n;persist();render();
+}
+function openTask(saved){
+ var board=storedBoard(saved);if(!board)return;
+ stopMove();previous=null;cards=board.cards;mode=board.mode;render();
+ if(saved){persist();focusCard("now");}
+}
 function openEdit(key){
+ if(pending!==null){stopMove();previous=null;render();}
  editKey=key;pendEmoji=cards[key]?cards[key].emoji:null;
  $("editTitle").textContent="Edit “"+SLOTS.find(function(s){return s.key===key;}).cap+"” card";
  $("cardLabel").value=cards[key]?cards[key].label:"";
@@ -189,7 +252,7 @@ function openEdit(key){
   el.appendChild(b);
  });
  markEmoji();
- $("editModal").classList.add("open");
+ $("editModal").classList.add("open");$("cardLabel").focus();
 }
 function markEmoji(){
  $("emojiList").querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.textContent===pendEmoji);});
@@ -198,32 +261,49 @@ function saveEdit(){
  var label=($("cardLabel").value||"").trim();
  if(!label&&!pendEmoji){cards[editKey]=null;}
  else cards[editKey]={emoji:pendEmoji||"📋",label:label||"Activity"};
- $("editModal").classList.remove("open");persist();render();
+ previous=null;$("editModal").classList.remove("open");persist();render();focusCard(editKey);
 }
 
 function init(){
- $("twoB").onclick=function(){mode=2;$("twoB").classList.add("primary");$("threeB").classList.remove("primary");persist();render();};
- $("threeB").onclick=function(){mode=3;$("threeB").classList.add("primary");$("twoB").classList.remove("primary");persist();render();};
+ $("twoB").onclick=function(){changeMode(2);};
+ $("threeB").onclick=function(){changeMode(3);};
+ $("undoMove").onclick=undoMove;
+ $("saveTask").onclick=function(){
+  if(pending!==null||!cards.now){toast("Choose a task first.");return;}
+  if(!confirm("Save these public cards on this device? This replaces any saved cards. Leave out names and private details."))return;
+  try{localStorage.setItem("nownext",JSON.stringify({cards:cards,mode:mode}));$("loadTask").hidden=false;toast("Saved on this device.");}
+  catch(_){toast("Could not save on this device.");}
+ };
+ $("loadTask").hidden=!storedBoard(true);
+ $("loadTask").onclick=function(){if(confirm("Show the last cards saved on this device? Check who can see the board."))openTask(true);};
+ $("forgetTask").onclick=function(){
+  if(confirm("Delete the saved cards from this device?"))try{localStorage.removeItem("nownext");$("loadTask").hidden=true;toast("Saved cards deleted.");}catch(_){toast("Could not delete saved cards.");}
+ };
  $("doneNowB").onclick=doneNow;
  $("editB").onclick=function(){openEdit("now");};
- $("resetB").onclick=function(){if(confirm("Clear all cards?")){cards={now:null,next:null,then:null};persist();render();}};
+ $("resetB").onclick=function(){if(confirm("Clear this tab’s cards?")){stopMove();previous=null;cards={now:null,next:null,then:null};persist();render();}};
  $("fsB").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
  $("editSave").onclick=saveEdit;
  $("editCancel").onclick=function(){$("editModal").classList.remove("open");};
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
- ["editModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
+ ["editModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===$(id))$(id).classList.remove("open");});});
  document.addEventListener("keydown",function(e){
-  var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;
-  if(e.key==="Enter"&&!$("editModal").classList.contains("open"))doneNow();
-  if(e.key==="Escape"){$("editModal").classList.remove("open");}
+  if(e.key==="Escape"){$("editModal").classList.remove("open");$("helpModal").classList.remove("open");return;}
+  if(e.key==="Enter"&&!e.repeat&&e.target===document.body){e.preventDefault();doneNow();}
  });
- try{var s=JSON.parse(localStorage.getItem("nownext")||"null");if(s){cards=s.cards||cards;mode=s.mode||2;}}catch(e){}
- if(mode===3){$("threeB").classList.add("primary");$("twoB").classList.remove("primary");}
+ window.addEventListener("pagehide",function(){
+  stopMove();previous=null;$("cardLabel").value="";
+  $("editModal").classList.remove("open");$("helpModal").classList.remove("open");
+ });
+ window.addEventListener("pageshow",function(e){
+  if(e.persisted){cards={now:null,next:null,then:null};mode=2;openTask(false);render();}
+ });
+ openTask(false);
  render();
 }
 init();
 
 </script>
-<script defer src="/hud.js"></script></body>
+</body>
 </html>

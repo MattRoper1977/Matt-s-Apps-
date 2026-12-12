@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#12203a">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Open Studio · Made by Matt</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#142039;--paper:#f8f7f2;--mint:#bce7d3;--green:#075648;--amber:#ffbf60;--rule:#d3d9dc;--shade:#46546b;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{margin:0;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
+h1,h2,h3,p,figure,fieldset{margin:0}
+h1,h2,h3{line-height:1.17;letter-spacing:-.028em}
+h1{font-size:clamp(1.7rem,3.7vw,2.5rem)}
+h2{font-size:1.3rem}
+p{max-width:65ch}
+button,select,input,textarea{font:inherit;color:inherit}
+button,select,.file{display:inline-flex;align-items:center;justify-content:center;gap:.4em;background:white;border:1px solid #a9b4c3;padding:.6em .94em;border-radius:12px;cursor:pointer;min-height:46px;font-weight:650;line-height:1.25;text-align:center}
+button:hover,summary:hover{border-color:var(--green);background:#e6f6ee;color:var(--ink)}
+button:disabled{opacity:.58;cursor:default}
+button[aria-pressed=true],button[aria-current=step]{background:var(--ink);color:white;border-color:var(--ink)}
+button.main{background:var(--green);border-color:var(--green);color:white}
+button.main:hover{background:#023f35}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:4px solid #2255cb;outline-offset:4px;box-shadow:0 0 0 5px white}
+input:not([type=range]),textarea{background:white;border:1px solid #8191a7;border-radius:10px;min-height:48px;padding:.62em .7em;width:100%}
+input,textarea,select{max-width:100%;min-width:0}
+textarea{resize:vertical;min-height:6em;line-height:1.4}
+input[type=range]{width:100%;min-width:0;min-height:44px;accent-color:var(--green);margin:0}
+label,legend{font-weight:670}
+label{display:grid;gap:6px}
+label input,label textarea{font-weight:450}
+footer,.hint,small,figcaption{color:var(--shade);font-size:.92rem}
+header{background:var(--ink);color:white}
+.wrap{max-width:1240px;margin:auto;padding-inline:clamp(16px,4.2vw,58px)}
+header .wrap{padding-block:14px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;font-size:1.26rem;font-weight:780;line-height:1.16;letter-spacing:-.03em}
+.brand svg{width:40px;height:40px}
+.brand span{font-size:.66rem;letter-spacing:.18em;font-weight:700;color:var(--mint);display:block;margin-top:4px}
+header button{background:#243454;border-color:#5c6b83;font-size:.94rem}
+header button.primary{color:var(--ink);background:var(--mint);border-color:transparent}
+main{padding-block:22px}
+.stack{display:grid;gap:15px;align-content:start;min-width:0}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
+.between{justify-content:space-between}
+.row>*,.split>*,.pair>*{min-width:0}
+.pill{font-size:.82rem;font-weight:700;background:#e1f3e9;color:#185745;border-radius:8px;padding:6px 10px}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.77rem;font-weight:740;color:var(--green)}
+.challenge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.challenge button{justify-content:flex-start;gap:13px;text-align:left;padding:14px}
+.challenge svg{width:42px;height:42px;flex-shrink:0}
+.challenge small{display:block;font-size:.85rem;font-weight:450;margin-top:3px}
+.challenge [aria-pressed=true] small{color:#dfe8ee}
+.panel{background:white;border:1px solid var(--rule);border-radius:18px;padding:clamp(15px,2vw,24px)}
+.brief{background:#e4f2e9;border:1px solid #c5e5d2;border-radius:14px;padding:14px 18px;display:flex;gap:15px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brief p{flex:1 1 320px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.steps button{font-size:.97rem;padding:.65em .3em;background:transparent;border-color:transparent}
+.steps button[aria-current=step]{background:#e3e7ef;color:var(--ink);border-color:#acb9cd}
+.steps b{display:inline-grid;place-content:center;width:1.6em;height:1.6em;border-radius:50%;background:white;border:1px solid #b1bbcb}
+.split{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(290px,1fr);align-items:start;gap:18px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.board{border-radius:18px;background:#e7ebef;background-image:radial-gradient(#bac5cf 1px,transparent 1px);background-size:17px 17px;padding:clamp(12px,2.2vw,28px);display:grid;gap:15px}
+.board .hint,.board figcaption{color:var(--ink)}
+.board button{font-size:.94rem}
+.board .pill,.board figcaption{background:#fff;justify-self:start;padding:5px 10px;border-radius:8px}
+.edit{font-size:1.08rem}
+details{border-top:1px solid var(--rule);padding-top:8px}
+summary{cursor:pointer;font-weight:650;padding:10px 5px;border-radius:8px;min-height:44px}
+details[open]>summary{margin-bottom:8px}
+.notice{border-left:4px solid #d0871a;background:#fff6e6;border-radius:5px;padding:12px 15px}
+.good{background:#e3f5ed;border-left-color:var(--green)}
+.danger{color:#8e2a20}
+.role{font-size:.92rem}
+.role select{font-weight:650;padding:.6rem}
+#status{padding:11px 15px;border-radius:12px;background:#fef1cf;color:var(--ink);max-width:none;margin-bottom:12px}
+#status:empty{display:none}
+footer{padding-block:0 26px}
+footer p{padding-top:13px;border-top:1px solid var(--rule)}
+.skip{position:absolute;top:-200px;left:10px;z-index:2}
+.skip:focus{top:10px;padding:10px;background:white}
+#paper{display:none}
+[hidden]{display:none!important}
+.cold{max-width:850px;margin:auto}
+dialog{border:1px solid var(--rule);color:var(--ink);border-radius:20px;max-width:min(92vw,530px);padding:24px}
+dialog::backdrop{background:#111d34b5}
+@media(max-width:840px){.split{grid-template-columns:minmax(0,1fr)}.challenge button{padding:10px}.challenge small{display:none}.challenge svg{width:30px}.board{padding:14px}}
+@media(max-width:620px){.pair{grid-template-columns:1fr}.steps button{flex-direction:column;gap:4px;font-size:.88rem}.challenge button{flex-direction:column;gap:4px;justify-content:center;text-align:center;font-size:.87rem}.challenge{gap:5px}.challenge svg{height:32px}.brief{gap:9px}.wrap{padding-inline:14px}header .row{width:100%;gap:6px}header button{flex:1;font-size:.88rem;padding-inline:7px}.row{gap:7px}.panel{border-radius:14px}.role{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+@media(forced-colors:active){[aria-pressed=true],[aria-current=step]{outline:3px solid ButtonText}svg{forced-color-adjust:none}}
+@media print{body{background:#fff}header,main,footer,.skip,dialog{display:none!important}#paper{display:block;margin:0 auto}.pair{display:grid;grid-template-columns:1fr 1fr}figure{break-inside:avoid}}
+</style>
+<style id="art-style">
+*{box-sizing:border-box}
+.art{--ground:#162442;--tone:#bce9cf;--pop:#ffbf60;--text:#fffef4;position:relative;overflow:hidden;border-radius:13px;isolation:isolate;container-type:inline-size;background:var(--ground);color:var(--text);overflow-wrap:anywhere;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.art.sun{--ground:#ffe4a9;--text:#16314c;--tone:#164f47;--pop:#b13e30}
+.art.berry{--ground:#4d214e;--tone:#ffd2e7;--pop:#ffc974}
+.art svg{display:block;width:100%;height:auto}
+.poster{min-height:230px;display:grid;align-content:space-between;gap:1rem;padding:7%;aspect-ratio:auto}
+.poster .stamp{letter-spacing:.11em;text-transform:uppercase;font-size:.82rem;font-size:clamp(.76rem,3.3cqw,1.2rem);font-weight:740}
+.poster h2{font:800 2.45rem/.99 system-ui;font-size:clamp(1.6rem,11cqw,5rem);margin:4% 0 3%;letter-spacing:-.055em;text-transform:uppercase;max-width:86%}
+.poster .big{font-size:1.5rem;font-size:clamp(1.14rem,6.6cqw,2.85rem);letter-spacing:-.035em;color:var(--tone);font-weight:780;line-height:1.12}
+.poster .small{font-size:1rem;font-size:clamp(.95rem,4cqw,1.55rem);line-height:1.25;font-weight:560}
+.poster .ornament{position:absolute;top:0;right:0;width:31%;z-index:-1;opacity:.76}
+.poster .dash{margin-top:6%;background:var(--pop);height:8px;width:14%}
+.poster.loud .big{color:var(--ground);background:var(--tone);padding:.22em;border-radius:6px}
+.frame{min-height:230px;display:grid;align-content:start}
+.frame .cap{min-height:3.6em;padding:.5em .8em;background:#101928;color:white;text-align:center;font-size:clamp(1.2rem,4.3cqw,2rem);font-weight:740;line-height:1.25}
+.frame .info{padding:.7em 1em}
+.sight .info{background:#14243d;color:white;font-size:.98rem;padding:.8em 1em}
+.story{border:3px solid #152238;display:grid;grid-template-columns:1fr 1fr;background:#152238;gap:3px}
+.story section{background:#fff9ea;padding:6%;color:#111d36;display:grid;align-content:space-between;gap:10px;font-weight:700;font-size:1.1rem}
+.story strong{font-size:.82rem;letter-spacing:.11em}
+.story p{padding:12px;border:2px solid;border-radius:18px;background:white;margin:0}
+.webcard,.script{padding:7%;display:grid;gap:18px}
+.webcard h2,.script h2{color:var(--tone);font-size:clamp(1.3rem,8cqw,2.8rem);line-height:1.16;margin:0}
+.webcard p,.script p{font-size:clamp(1.05rem,5cqw,2rem);margin:0}
+.webcard .tag,.script .tag{font-size:.85rem;font-weight:700;color:var(--pop);letter-spacing:.09em}
+@media(max-width:450px){.story{grid-template-columns:1fr}.story svg{max-width:125px}}
+</style>
+</head>
+<body>
+<a href="#workspace" class="skip">Skip to task</a>
+<header><div class="wrap">
+<div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="7" fill="#4f46e5"/><rect x="11" y="11" width="11" height="11" rx="2" fill="#fff"/><circle cx="27.5" cy="27.5" r="5" fill="#ffd166"/><path d="M11 27.5h7M27.5 11v7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg><div>Open Studio<span>Made by Matt</span></div></div>
+<div id="tools" class="row">
+<button data-action="open">Open file</button><button data-action="restart">Restart</button>
+<button data-action="save-project" class="primary">Save project</button></div>
+<input type="file" accept=".json,application/json" id="inputFile" hidden>
+</div></header>
+<main class="wrap"><p id="status" role="status"></p><div id="workspace" tabindex="-1"></div>
+<noscript>This offline studio needs JavaScript enabled to make and compare edits.</noscript></main>
+<footer class="wrap"><p>All work stays on this device. Use fictional details only. Save a project file to keep working later.</p></footer>
+<dialog id="prompt" aria-labelledby="prompt-title"><div class="stack"><h2 id="prompt-title"></h2><p id="prompt-text"></p><div id="prompt-preview"></div>
+<div class="row"><button id="cancel" autofocus>Cancel</button><button id="keep">Save current project</button><button id="proceed" class="main">Continue</button></div></div></dialog>
+<div id="paper"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const escapeHTML=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const copy=v=>JSON.parse(JSON.stringify(v)),same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const names={poster:'Poster',clip:'Muted clip',stage:'Sightline'};
+const media={comic:'Comic',web:'Web card',voice:'Announcement'};
+const roles={editor:'Editor',tester:'Tester',director:'Director',solo:'Solo'};
+const colours={night:'Midnight',sun:'Sunlight',berry:'Berry'};
+const speakWays={point:'Point to it',speak:'Tell an adult',type:'Write a reason'};
+const why={poster:'Can a visitor tell when to arrive?',clip:'When should the band join in?',stage:'What symbol does the seated viewer see on the cue board?'};
+const client={
+  poster:'The club opens on Wednesday from 3.15 to 4.00 in Room 2. A new visitor needs to know when to arrive.',
+  clip:'The band must join at two seconds. A bell used to give the signal. Someone watching with the sound off needs the same cue.',
+  stage:'A seated visitor needs to see the cue board at the back. Move the performer, then check the view from the seat.'
+};
+const icons={
+  poster:'<path fill="#bce7d3" d="M8 5h30v38H8z"/><circle cx="31" cy="14" r="5" fill="#e68741"/><path stroke="#13223a" stroke-width="3" d="M13 23h20M13 29h12M13 35h17"/>',
+  clip:'<rect x="2" y="8" width="44" height="32" rx="5" fill="#f6bd67"/><path fill="#142039" d="M19 16v16l13-8z"/>',
+  stage:'<path fill="#b3cdf0" d="M5 6h38L32 42H16z"/><circle cx="24" cy="19" r="7" fill="#142039"/><path stroke="#142039" stroke-width="4" d="M16 32h16"/>'
+};
+const icon=k=>`<svg viewBox="0 0 48 48" aria-hidden="true">${icons[k]}</svg>`;
+function fresh(kind='poster'){
+  const start={title:kind==='poster'?'Open Studio':kind==='clip'?'Band rehearsal':'Stage rehearsal',
+    line:kind==='poster'?'Drop in after school':'',detail:kind==='poster'?'Wednesday / Room 2':'',colour:'night',
+    emphasis:false,from:2,until:3.5,position:3,seat:3};
+  const example=copy(start);
+  if(kind==='poster'){example.line='Wednesday 3.15–4.00';example.detail='Room 2 / Drop in after school'}
+  if(kind==='clip')example.line='Join in now';
+  if(kind==='stage')example.position=1;
+  const task={kind,brief:client[kind],question:why[kind],start,example};
+  return projectFrom(task);
+}
+function projectFrom(task){
+  return {task:copy(task),role:'editor',work:copy(task.start),trial:null,checkpoint:null,reason:'',way:'point',
+    adaptation:{mode:'comic',title:'',line:'',result:''},selected:'edit',page:0};
+}
+let state=fresh(),dirty=false,hiddenBrief=false,cold='',showSample=false,view='plan',clock=2.2,playing=false,handle=0;
+const changed=()=>!same(state.work,state.task.start);
+const tried=()=>changed()||!!state.trial;
+const adapted=()=>!!state.adaptation.title.trim()&&!!state.adaptation.line.trim();
+const announce=text=>{$('status').textContent=text};
+const button=(id,label,cls='',attr='')=>`<button type="button" data-action="${id}" class="${cls}" ${attr}>${label}</button>`;
+const select=(key,choices,value)=>`<select id="${key}" data-field="${key}">${Object.entries(choices).map(([id,label])=>`<option value="${id}"${value===id?' selected':''}>${label}</option>`).join('')}</select>`;
+function field(key,label,text,max=80,area=false){
+  const attrs=`id="${key}" data-field="${key}" maxlength="${max}" autocomplete="off"`;
+  return `<label>${label}${area?`<textarea ${attrs}>${escapeHTML(text)}</textarea>`:`<input ${attrs} value="${escapeHTML(text)}">`}</label>`;
+}
+function slider(key,label,value,min,max,step=1){
+  return `<label>${label}<input type="range" id="${key}" data-field="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
+}
+function poster(a){
+  return `<div class="art poster ${a.colour}${a.emphasis?' loud':''}">
+    <svg viewBox="0 0 180 172" aria-hidden="true" class="ornament">
+      <circle cx="165" cy="0" r="103" fill="none" stroke="var(--tone)" stroke-width="15"/>
+      <path d="M120 20l9 29 29 8-29 9-9 29-8-29-29-9 29-8z" fill="var(--pop)"/>
+    </svg>
+    <div><div class="stamp">Club news</div><h2>${escapeHTML(a.title)}</h2><div class="dash"></div></div>
+    <div class="big">${escapeHTML(a.line)}</div><div class="small">${escapeHTML(a.detail)}</div></div>`;
+}
+function clip(a,t=2.2,still=false){
+  const enabled=t>=a.from&&t<a.until;
+  const beat=matchMedia('(prefers-reduced-motion: reduce)').matches?0:t;
+  const bars=Array.from({length:12},(_,i)=>{
+    const height=28+Math.round(84*(.5+.5*Math.sin(i*1.4+beat*3)));
+    return `<rect x="${38+i*40}" y="${115-height/2}" width="20" height="${height}" rx="10" fill="var(--tone)" opacity="${.52+i*.04}"/>`;
+  }).join('');
+  return `<div class="art frame ${a.colour}">
+   <div class="info"><strong>${escapeHTML(a.title)}</strong> · Muted</div>
+   <svg aria-hidden="true" viewBox="0 0 536 205">${bars}<rect x="32" y="190" width="472" height="6" rx="3" fill="var(--tone)" opacity=".4"/><circle cx="${32+118*t}" cy="193" r="8" fill="var(--pop)"/></svg>
+   <div class="cap">${enabled&&a.line.trim()?escapeHTML(a.line):' '}</div>
+   <div class="info">${t.toFixed(1)} s / 4 s${still&&a.line.trim()?` · Cue “${escapeHTML(a.line)}” from ${a.from} to ${a.until} s`:''}</div></div>`;
+}
+function geometry(a){
+  const at=i=>48+i*72;
+  const x=at(a.position),seat=at(a.seat),target=at(3);
+  const offset=Math.abs(x-(seat+target)/2)/Math.hypot(1,(seat-target)/228);
+  return {x,seat,target,blocked:offset<=34};
+}
+function stage(a,sight='plan'){
+  const {x,seat,target,blocked}=geometry(a);
+  const answer=blocked?'The performer blocks the cue.':'The viewer can see a star.';
+  const figure=`<g fill="#f6ab67" stroke="#1b2441" stroke-width="4"><path d="M-42 35q0-47 42-47t42 47z"/><circle cy="-23" r="25"/></g>`;
+  const star=`<path d="M0-24l7 16 18 2-13 12 4 18-16-9-16 9 4-18-13-12 18-2z" fill="#ffe090"/>`;
+  const plan=`<rect x="16" y="14" width="496" height="212" rx="16" stroke="var(--tone)" fill="none" stroke-width="3"/>
+    <path d="M${seat} 272L${target} 44" stroke="var(--tone)" stroke-dasharray="7 6" stroke-width="4"/>
+    <g transform="translate(264 44)">${star}</g>
+    <g transform="translate(${seat} 272)" fill="var(--tone)"><circle cy="-6" r="14"/><rect x="-22" y="10" width="44" height="12" rx="6"/></g>
+    <g transform="translate(${x} 158) scale(.85)">${figure}</g>
+    <g fill="var(--text)" font-size="17" text-anchor="middle" font-weight="700"><text x="264" y="95">Cue board</text>
+    <text x="${Math.min(468,Math.max(60,x))}" y="214">Performer</text><text x="${seat<264?seat+80:seat-80}" y="279">Seat</text></g>`;
+  const seated=`<path fill="#762e4b" d="M0 0h528v43H0zM0 0h84l-27 286H0zM444 0h84v286h-57z"/>
+    <path d="M0 261h528v49H0z" fill="#725244"/>
+    <rect x="217" y="81" width="94" height="87" rx="4" fill="#182341" stroke="#fff"/>
+    <g transform="translate(264 124) scale(1.37)">${star}</g>
+    <g transform="translate(${blocked?264:(x<(seat+target)/2?132:396)} 198) scale(1.86)">${figure}</g>`;
+  return `<div class="art sight ${a.colour}"><div class="info">${escapeHTML(a.title)} · ${sight==='seat'?'Seated view':'View from above'}</div>
+    <svg viewBox="0 0 528 310" role="img" aria-label="${sight==='seat'?answer:`Performer at position ${a.position+1}, seat ${a.seat+1}, cue at 4. ${answer}`}">${sight==='seat'?seated:plan}</svg>
+    <div class="info">${sight==='seat'?(blocked?'View blocked':'Clear view'):`Position ${a.position+1} of 7 · ${blocked?'Sightline blocked':'Sightline clear'}`}</div></div>`;
+}
+function asset(piece,staticCopy=false){
+  if(state.task.kind==='poster')return poster(piece);
+  if(state.task.kind==='clip')return clip(piece,staticCopy?2.2:clock,staticCopy);
+  return stage(piece,staticCopy?'seat':view);
+}
+function adaptation(){
+  const {mode,title,line}=state.adaptation;
+  if(mode==='comic'){
+    const panel=(first,text)=>`<section><strong>${first?'01':'02'}</strong><p>${escapeHTML(text)}</p>
+      <svg viewBox="0 0 180 104" aria-hidden="true">
+       <path d="M0 98h180" stroke="currentColor" stroke-width="4"/>
+       <path fill="${first?'#79c9a1':'#fac369'}" stroke="#13213b" stroke-width="3" d="M38 98Q38 55 89 55T140 98z"/>
+       <circle cx="89" cy="39" r="31" stroke="#142038" stroke-width="3" fill="#fff8ee"/>
+       <g fill="#122039"><circle cx="79" cy="35" r="3.4"/><circle cx="100" cy="35" r="3.4"/></g>
+       <path d="${first?'M80 51Q89 46 98 51':'M80 47Q89 58 98 47'}" stroke="#122039" stroke-width="3" fill="none"/>
+      </svg></section>`;
+    return `<div class="art story">${panel(true,title)}${panel(false,line)}</div>`;
+  }
+  return `<div class="art ${mode==='voice'?'script':'webcard'} ${state.work.colour}"><div class="tag">${mode==='voice'?'READ ALOUD':'OPEN STUDIO'}</div><h2>${escapeHTML(title)}</h2><p>${escapeHTML(line)}</p></div>`;
+}
+function previewBoard(){
+  const {kind}=state.task;
+  const extras=kind==='clip'?`<div class="row">${button('play',playing?'Pause':'Play muted','main','id="play"')}${button('rewind','Back to start')}
+  <span class="pill">4 seconds</span></div>${slider('scrub','Choose a moment',clock,0,4,.1)}`:
+  kind==='stage'&&!cold?`<div class="row">${button('view-plan','From above','',`aria-pressed="${view==='plan'}"`)}${button('view-seat','From the seat','',`aria-pressed="${view==='seat'}"`)}</div>`:'';
+  return `<figure class="board"><figcaption>${cold?'For the reader':'Your version'}</figcaption><div id="asset">${cold==='transfer'?adaptation():asset(state.work)}</div>
+    ${cold==='transfer'?voiceControls():extras}${!cold?`<details><summary>See the starting file</summary>${asset(state.task.start,true)}</details>`:''}</figure>`;
+}
+function voiceControls(){
+  return state.adaptation.mode==='voice'?`<div class="row">${button('say','Listen on this device')+button('quiet','Stop')}</div>
+    <p class="hint">Use a voice installed on this device or read your announcement aloud. There is no recording.</p>`:'';
+}
+function previewUpdate(){
+  if($('asset'))$('asset').innerHTML=cold==='transfer'?adaptation():asset(state.work);
+  if($('alternative'))$('alternative').innerHTML=adaptation();
+  if($('sample'))$('sample').disabled=!tried();
+  if($('testWork'))$('testWork').disabled=!changed();
+  if($('testTransfer'))$('testTransfer').disabled=!adapted();
+  if($('when'))$('when').textContent=state.work.from+' to '+state.work.until+' seconds';
+  if($('checkpoint-note'))$('checkpoint-note').textContent=state.checkpoint?'A checkpoint is saved in this project.':'Keep this version to return to it later.';
+}
+function stopMedia(){
+  playing=false;cancelAnimationFrame(handle);
+  if($('play'))$('play').textContent='Play muted';
+  if('speechSynthesis' in window)window.speechSynthesis.cancel();
+}
+function playClip(){
+  if(playing){stopMedia();return}
+  if(clock>=4||clock===2.2)clock=0;
+  playing=true;$('play').textContent='Pause';
+  const start=performance.now()-clock*1000;
+  let previous=-1;
+  function tick(now){
+    if(!playing)return;
+    clock=Math.min(4,Math.max(0,(now-start)/1000));
+    const step=Math.floor(clock*10);
+    if(step!==previous){
+      previous=step;$('scrub').value=clock;
+      const t=matchMedia('(prefers-reduced-motion: reduce)').matches?Math.floor(clock*2)/2:clock;
+      $('asset').innerHTML=clip(state.work,t);
+    }
+    if(clock===4){stopMedia();announce('Clip finished. You can move back to any moment.')}
+    else handle=requestAnimationFrame(tick);
+  }
+  handle=requestAnimationFrame(tick);
+}
+function tell(){
+  const s=window.speechSynthesis;
+  const voice=s&&s.getVoices().find(v=>v.localService===true&&/^en\b/i.test(v.lang));
+  if(!voice||!window.SpeechSynthesisUtterance){announce('No offline English voice is available. Read the two lines aloud.');return}
+  const words=new SpeechSynthesisUtterance(state.adaptation.title+'. '+state.adaptation.line);
+  words.voice=voice;words.rate=.92;
+  words.onerror=()=>announce('Please read the two lines aloud.');
+  s.cancel();s.speak(words);
+}
+const roundLabels=['Edit','Test','Switch','Finish'];
+function workshop(){
+  const {task,role,page}=state;
+  return `<div class="stack">
+  <div class="row between"><h1>One small change</h1><div class="row role"><label for="role">My role</label>${select('role',roles,role)}</div></div>
+  <nav class="challenge" aria-label="Choose a starting file">${Object.keys(names).map((k,i)=>button('start-'+k,icon(k)+`<span>${names[k]}<small>${['Help a visitor arrive','Show a sound on screen','Clear the view'][i]}</small></span>`,'',`aria-pressed="${task.kind===k}"`)).join('')}</nav>
+  <div class="brief">
+    <p>${hiddenBrief?'The client brief is hidden. Look at the work first.':`<strong>Client brief</strong> &nbsp;${escapeHTML(task.brief)}`}</p>
+    ${button('hide',hiddenBrief?'Reveal brief':'Hide brief')}
+  </div>
+  <nav class="steps" aria-label="Project steps">${roundLabels.map((s,i)=>button('page-'+i,`<b>${i+1}</b> ${s}`,'',page===i?'aria-current="step"':'')).join('')}</nav>
+  ${page===0?editPage():page===1?testPage():page===2?switchPage():finishPage()}
+  <div class="row between hint"><span>${({editor:'Editor · Try one change at a time.',tester:'Tester · Ask a fresh reader to try it without hints.',director:'Director · Choose what matters. Save a fresh brief below.',solo:'Solo · Hide the brief, look away and test it as a new reader.'})[role]}</span>
+  ${button('handover','Pass to the next person')}</div>
+  <details class="panel"><summary>Set a reusable brief</summary><div class="stack">
+   <p>Use this starting file and test question again. Only the starting file, client brief, question and optional example go into a task file. Drafts and observations stay out.</p>
+   ${field('brief','Client brief',task.brief,320,true)}
+   ${field('question','One question for a new reader',task.question,160)}
+   <div class="row">${button('save-task','Save task file','main')+button('new-task','Use my edit as a new starting file','',changed()?'':'disabled')}</div>
+  </div></details></div>`;
+}
+function editPage(){
+  const {work:a,task:{kind,example}}=state;
+  const primary=kind==='stage'?`<div class="row">${button('left','← Move left')+button('right','Move right →')}</div>${slider('position','Performer position',a.position,0,6)}`:
+    field('line',kind==='clip'?'Caption to show at the cue':'Main message',a.line,90);
+  const advanced=kind==='poster'?field('detail','Supporting detail',a.detail,100)+button('emphasis','Highlight main message','',`aria-pressed="${a.emphasis}"`):
+    kind==='clip'?`<p>Caption timing <strong id="when">${a.from} to ${a.until} seconds</strong></p>${slider('from','Starts at (seconds)',a.from,0,3.5,.5)}${slider('until','Ends at (seconds)',a.until,.5,4,.5)}`:slider('seat','Seat position',a.seat,0,6);
+  const sample=example?`${button('sample',showSample?'Hide possible edit':'See one possible edit','','id="sample"'+(tried()?'':' disabled'))}
+    ${showSample&&tried()?asset(example,true):'<small>Make a change before looking at an example.</small>'}`:'';
+  const advice={poster:'Change the most important line. Check it against the brief.',clip:'Play the clip. Add a visible signal, then try it again.',stage:'Move the performer one space. Switch to the seated view to check it.'};
+  return `<div class="split">${previewBoard()}<section class="panel stack">
+    <div class="eyebrow">${state.trial?'Revise after the test':'First decision'}</div>
+    <h2>${state.trial?'What would help the reader?':'What needs changing?'}</h2>
+    ${state.trial?report():''}
+    <p>${advice[kind]}</p>
+    <div class="edit stack">${primary}</div>
+    <details id="advanced"><summary>More editing tools</summary><div class="stack">
+      ${field('title','Title',a.title,52)}${advanced}
+      <label>Colour palette${select('colour',colours,a.colour)}</label>
+      <div class="row">${button('checkpoint','Keep checkpoint')+button('recall','Return to checkpoint','',state.checkpoint?'':'disabled')}</div>
+      <small id="checkpoint-note">${state.checkpoint?'A checkpoint is saved in this project.':'Keep this version to return to it later.'}</small>
+      ${button('undo-edit','Return to the starting file','danger')}
+    </div></details>
+    ${button('page-1','Try it with a reader →','main')}${sample}
+  </section></div>`;
+}
+function report(){
+  const t=state.trial;
+  if(!t)return '';
+  return `<div class="notice ${t.result==='found'?'good':''}">
+   <strong>${t.result==='found'?'The reader found it.':'The reader needed a clue.'}</strong>
+   ${t.question!==state.task.question?'<p>This test used an earlier question.</p>':''}
+   ${t.note?`<p>${escapeHTML(t.note)}</p>`:''}
+   ${same(t.piece,state.work)?'':'<p>You changed the work since that test.</p>'}</div>`;
+}
+function testPage(){
+  const t=state.trial;
+  return `<div class="split">${previewBoard()}<section class="stack panel">
+   <div class="eyebrow">A fresh pair of eyes</div><h2>Try it without a clue</h2>
+   ${t?report():''}
+   <p>${changed()?'Pass the screen to someone who has not seen the brief. The test hides your tools and the original.':'Make one change first. Then show just your version and one question.'}</p>
+   <p class="notice">${escapeHTML(state.task.question)}</p>
+   ${button('reader',t?'Test this version again':'Start reader view','main','id="testWork"'+(changed()?'':' disabled'))}
+   <div class="row">${button('page-0',t?'Revise one thing':'Back to editing')+button('page-2','Switch medium →')}</div>
+   ${t?`<details><summary>See the version they tried</summary>${asset(t.piece,true)}</details>`:''}
+  </section></div>`;
+}
+function switchPage(){
+  const a=state.adaptation;
+  const labels={comic:['First panel','Second panel'],web:['Page heading','Information for the visitor'],voice:['Opening words','What the listener needs to know']}[a.mode];
+  return `<div class="split"><div class="stack">
+    <figure class="board"><figcaption>${media[a.mode]}</figcaption><div id="alternative">${adaptation()}</div>${voiceControls()}</figure>
+    <details class="panel"><summary>Check the version you made first</summary>${asset(state.work,true)}</details>
+  </div><section class="panel stack">
+    <div class="eyebrow">Change the format</div><h2>Keep the important detail</h2>
+    <p>Tell the same story in two lines. What must someone still be able to find?</p>
+    <label>New format${select('mode',media,a.mode)}</label>
+    ${field('adaptTitle',labels[0],a.title,90)}${field('adaptLine',labels[1],a.line,180,true)}
+    ${a.result?`<p class="notice" id="transfer-result">${a.result==='found'?'The important detail survived.':'The reader needed a clue. Try changing one line.'}</p>`:''}
+    ${button('transfer','Ask someone to check','main','id="testTransfer"'+(adapted()?'':' disabled'))}
+    ${button('page-3','Choose what to share →')}
+  </section></div>`;
+}
+function readerView(){
+  return `<section class="cold stack">
+    <div class="row between"><span class="pill">Reader view</span>${button('back','Return to maker')}</div>
+    <h1>${escapeHTML(state.task.question)}</h1>${previewBoard()}
+    <div class="stack panel">
+    <p>Point, say your answer or leave a short comment. Your choice goes back to the maker.</p>
+    ${cold==='test'?field('observation','What did you notice? (optional)','',140):''}
+    <div class="row">${button('found','I found it','main')+button('clue','I need a clue')}</div></div></section>`;
+}
+function strip(){
+  const {selected,work,task,reason,way}=state;
+  const frame=(label,html)=>`<figure class="stack"><figcaption>${label}</figcaption>${html}</figure>`;
+  if(selected==='transfer')return frame(media[state.adaptation.mode],adaptation());
+  if(selected==='edit')return frame('My version',asset(work,true));
+  if(selected==='start')return frame('Starting file',asset(task.start,true));
+  const why=way==='type'?reason.trim():way==='point'?'I can point to my change.':'I can explain my change aloud.';
+  return `<div class="stack"><div class="pair">${frame('Before',asset(task.start,true))+frame('After',asset(work,true))}</div>
+    <p><strong>What changed?</strong> ${escapeHTML(why)}</p></div>`;
+}
+function finishPage(){
+  const choices={edit:'My version',start:'Starting file',strip:'Before and after',...(adapted()?{transfer:media[state.adaptation.mode]}:{})};
+  const options=Object.hasOwn(choices,state.selected)?state.selected:'edit';
+  return `<div class="stack">
+    <div class="pair">
+      <div class="panel stack"><h2>What changed?</h2>
+        <label>How I will explain it${select('way',speakWays,state.way)}</label>
+        ${state.way==='type'?field('reason','What helped the reader?',state.reason,220,true):'<p>Show someone the change. You do not need to write anything.</p>'}
+        <label>Show only${select('selected',choices,options)}</label>
+        <p class="hint">Your reason appears only on the before and after strip. Reader comments and other drafts stay private.</p>
+      </div>
+      <div class="panel stack"><h2>Keep editing later</h2>
+        <p>Save a private project with your editable work, original, checkpoint, test and new format. Choose Open file on this or another device.</p>
+        <p id="size" class="pill">${fileSize(projectText())} · Editable JSON</p>
+        ${button('save-project','Save project','main')}
+        <p class="hint">Restart clears the open page. It leaves downloaded files alone.</p></div>
+    </div>
+    <section class="stack panel"><div class="row between"><h2>Hand-in preview</h2>
+      <div class="row">${button('print','Print or save PDF')+button('share','Save finished page','main')}</div></div>
+      <div id="strip">${strip()}</div>
+      <p class="hint">The finished page is a still copy. A clip includes its cue timings. An announcement is a script for reading aloud.</p>
+    </section>
+  </div>`;
+}
+function render(focus=''){
+  const advancedOpen=$('advanced')?.open&&['emphasis','checkpoint'].includes(focus);
+  stopMedia();
+  $('tools').hidden=!!cold;
+  $('workspace').innerHTML=cold?readerView():workshop();
+  if(advancedOpen&&$('advanced'))$('advanced').open=true;
+  if(focus){
+    const target=document.querySelector('button[data-action="'+focus+'"]')||$(focus)||$('workspace');
+    target.focus({preventScroll:true});
+    if(focus==='workspace'||focus.startsWith('page-'))target.scrollIntoView({block:'nearest'});
+  }
+}
+// Only data crosses the file boundary. Validate every field before previewing
+// a file or replacing the open project. A checksum catches accidental damage.
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+function ensure(ok){if(!ok)throw new Error('That file is incomplete or has an unsupported format.')}
+function fields(o,keys){
+  ensure(o!==null&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).length===keys.length&&keys.every(k=>own(o,k)));
+}
+function textValue(v,max,required=false){
+  ensure(typeof v==='string'&&v.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)&&(!required||v.trim()));
+}
+function pieceValid(p){
+  fields(p,['title','line','detail','colour','emphasis','from','until','position','seat']);
+  textValue(p.title,52);textValue(p.line,90);textValue(p.detail,100);
+  ensure(typeof p.colour==='string'&&own(colours,p.colour)&&typeof p.emphasis==='boolean');
+  for(const n of [p.from,p.until])ensure(typeof n==='number'&&Number.isInteger(n*2)&&n>=0&&n<=4);
+  ensure(p.from<p.until);
+  for(const i of [p.position,p.seat])ensure(Number.isInteger(i)&&i>=0&&i<=6);
+}
+function taskValid(task){
+  fields(task,['kind','brief','question','start','example']);
+  ensure(typeof task.kind==='string'&&own(names,task.kind));textValue(task.brief,320);textValue(task.question,160);
+  pieceValid(task.start);
+  if(task.example!==null)pieceValid(task.example);
+}
+function projectValid(p){
+  fields(p,['task','role','work','trial','checkpoint','reason','way','adaptation','selected','page']);
+  taskValid(p.task);pieceValid(p.work);textValue(p.reason,220);
+  ensure(typeof p.role==='string'&&own(roles,p.role)&&typeof p.way==='string'&&own(speakWays,p.way));
+  ensure(Number.isInteger(p.page)&&p.page>=0&&p.page<=3);
+  if(p.checkpoint!==null)pieceValid(p.checkpoint);
+  if(p.trial!==null){
+    fields(p.trial,['piece','result','note','question']);textValue(p.trial.question,160);pieceValid(p.trial.piece);
+    ensure(['found','clue'].includes(p.trial.result));textValue(p.trial.note,140);
+  }
+  const a=p.adaptation;
+  fields(a,['mode','title','line','result']);
+  ensure(typeof a.mode==='string'&&own(media,a.mode)&&['found','clue',''].includes(a.result));
+  textValue(a.title,90);textValue(a.line,180);
+  ensure(['edit','start','strip','transfer'].includes(p.selected));
+  ensure(p.selected!=='transfer'||(a.title.trim()&&a.line.trim()));
+}
+function checksum(text){
+  let value=0xffffffff;
+  for(const byte of new TextEncoder().encode(text)){
+    value^=byte;
+    for(let bit=0;bit<8;bit++)value=(value>>>1)^((value&1)?0xedb88320:0);
+  }
+  return ((~value)>>>0).toString(16).padStart(8,'0');
+}
+function projectText(type='project'){
+  const data=type==='task'?state.task:state;
+  const payload={format:'mbm-open-studio',version:1,type,data};
+  return JSON.stringify({...payload,check:checksum(JSON.stringify(payload))});
+}
+function readProject(text){
+  ensure(typeof text==='string'&&text.length<=65536);
+  const raw=JSON.parse(text);
+  fields(raw,['format','version','type','data','check']);
+  const {format,version,type,data,check}=raw;
+  ensure(format==='mbm-open-studio'&&version===1&&['task','project'].includes(type));
+  if(type==='project')projectValid(data);else taskValid(data);
+  ensure(checksum(JSON.stringify({format,version,type,data}))===check);
+  return type==='task'?projectFrom(data):data;
+}
+const fileSize=text=>(new Blob([text]).size/1024).toFixed(1)+' KB';
+function handIn(){
+  const css=$('art-style').textContent;
+  return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+    <title>Open Studio · Finished copy</title><style>
+    body{max-width:920px;margin:3vw auto;padding:18px;color:#142039;font:17px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+    figure,h1,h2,p{margin:0}figure{break-inside:avoid}h1{margin-bottom:20px;font-size:1.4rem}
+    .pair,.stack{display:grid;align-items:start;gap:16px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+    @media screen and (max-width:590px){.pair{grid-template-columns:1fr}}
+    ${css}</style></head><body><main><h1>Open Studio</h1>${strip()}</main></body></html>`;
+}
+function download(contents,name,mime='application/json'){
+  const url=URL.createObjectURL(new Blob([contents],{type:mime+';charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=name;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+function save(type='project'){
+  if(type==='task'&&(!state.task.brief.trim()||!state.task.question.trim())){
+    announce('Add a brief and a question before saving a reusable task.');return;
+  }
+  const text=projectText(type);
+  readProject(text);
+  download(text,'Open-Studio-'+names[state.task.kind].replace(' ','-')+'-'+type+'.json');
+  announce('Download requested. Check the '+fileSize(text)+' '+type+' file before closing.');
+  if(type==='project')dirty=false;
+}
+let pending=null;
+function ask(title,message,action,label,preview=''){
+  stopMedia();
+  $('prompt-title').textContent=title;$('prompt-text').textContent=message;
+  $('prompt-preview').innerHTML=preview;
+  $('keep').hidden=!dirty;$('proceed').textContent=label;
+  pending=action;$('prompt').showModal();
+}
+function load(next){
+  state=copy(next);hiddenBrief=['tester','solo'].includes(state.role);view='plan';clock=2.2;showSample=false;cold='';dirty=false;
+  $('paper').textContent='';render('workspace');announce('Ready. You can start with the first edit.');
+}
+async function openFile(file){
+  if(!file)return;
+  try{
+    ensure(file.size>0&&file.size<=65536);
+    const next=readProject(await file.text());
+    const title=names[next.task.kind],item=next.work;
+    const preview=next.task.kind==='poster'?poster(item):next.task.kind==='clip'?clip(item,2.2,true):stage(item);
+    ask('Open this file?',title+' · '+(file.size/1024).toFixed(1)+' KB. Your current project will be replaced. Cancel keeps it open.',
+      ()=>load(next),'Open project',preview);
+  }catch(err){announce('Could not read this Open Studio file. Choose an intact task or project under 64 KB. The current work is unchanged.')}
+}
+function askRestart(next,blank=false){
+  ask(blank?'Clear this session?':'Change starting file?',blank?'Your edits, test notes and checkpoints will be cleared from the page. Saved files are kept.':'Start a fresh '+names[next.task.kind].toLowerCase()+' task. Your open edits will be cleared.',
+    ()=>load(next),blank?'Clear and restart':'Start fresh');
+}
+function enterReader(which){
+  if(!state.task.question.trim()){announce('Add a test question in Set a reusable brief.');return}
+  if(which==='test'&&!changed()){announce('Make a change first.');return}
+  if(which==='transfer'&&!adapted()){announce('Finish both lines first.');return}
+  cold=which;showSample=false;view='seat';clock=0;announce('');render('workspace');
+  $('workspace').scrollIntoView({block:'start'});
+}
+function finishReader(result){
+  if(!cold)return;
+  const first=cold==='test';
+  if(first)state.trial={piece:copy(state.work),question:state.task.question,result,note:$('observation').value.trim().slice(0,140)};
+  else state.adaptation.result=result;
+  dirty=true;state.page=first?1:2;cold='';clock=2.2;view='plan';render('workspace');
+  announce('Thank you. Pass the screen back to the maker.');
+}
+function setField(key,value){
+  const w=state.work,a=state.adaptation;
+  if(key==='scrub'){
+    stopMedia();clock=Number(value);previewUpdate();return;
+  }
+  dirty=true;
+  if(['title','line','detail','colour'].includes(key))w[key]=value;
+  else if(['position','seat','from','until'].includes(key)){
+    w[key]=Number(value);
+    if(w.from>=w.until){
+      if(key==='until')w.from=w.until-.5;else w.until=w.from+.5;
+      if($('from'))$('from').value=w.from;
+      if($('until'))$('until').value=w.until;
+    }
+    if(key==='position'||key==='seat')announce('Position '+(w.position+1)+'. '+(geometry(w).blocked?'Sightline blocked.':'Sightline clear.'));
+    else{stopMedia();clock=w.from;if($('scrub'))$('scrub').value=clock}
+  }else if(key==='role'){
+    state.role=value;hiddenBrief=['tester','solo'].includes(value);
+    if(value==='tester'&&changed())state.page=1;
+    render('role');return;
+  }else if(key==='way'||key==='selected'){
+    state[key]=value;render(key);return;
+  }else if(key==='adaptTitle'||key==='adaptLine'||key==='mode'){
+    a[key==='adaptTitle'?'title':key==='adaptLine'?'line':'mode']=value;
+    a.result='';if($('transfer-result'))$('transfer-result').hidden=true;
+    if(!adapted()&&state.selected==='transfer')state.selected='edit';
+    if(key==='mode'){render('mode');return}
+  }else if(key==='brief'||key==='question'){
+    state.task[key]=value;
+    if(key==='question'){
+      if(state.trial||state.adaptation.result)announce('Your new question needs a fresh test.');
+      state.adaptation.result='';
+    }
+  }else if(key==='reason'){
+    state.reason=value;$('strip').innerHTML=strip();
+    $('size').textContent=fileSize(projectText())+' · Editable JSON';
+  }
+  if(!tried()&&showSample){showSample=false;render(key);return}
+  previewUpdate();
+  const make=document.querySelector('[data-action="new-task"]');
+  if(make)make.disabled=!changed();
+}
+function dispatch(action){
+  announce('');
+  if(action==='open'){$('inputFile').click();return}
+  if(action==='save-project'){save();return}
+  if(action==='save-task'){save('task');return}
+  if(action==='restart'){askRestart(fresh(),true);return}
+  if(action.startsWith('start-')){
+    const kind=action.slice(6);if(kind===state.task.kind)return;
+    if(dirty||changed()||state.trial||adapted()||!same(state.task,fresh(state.task.kind).task))askRestart(fresh(kind));else load(fresh(kind));return;
+  }
+  if(action.startsWith('page-')){
+    state.page=Number(action.slice(5));showSample=false;view='plan';clock=2.2;
+    render(action);return;
+  }
+  if(action==='reader'||action==='transfer'){enterReader(action==='reader'?'test':'transfer');return}
+  if(action==='found'||action==='clue'){finishReader(action);return}
+  if(action==='back'){cold='';view='plan';clock=2.2;render('workspace');return}
+  if(action==='print'){$('paper').innerHTML=strip();window.print();return}
+  if(action==='share'){download(handIn(),'Open-Studio-'+state.selected+'.html','text/html');announce('Finished page requested. Only the hand-in preview is included.');return}
+  if(action==='play'){playClip();return}
+  if(action==='rewind'){stopMedia();clock=0;$('scrub').value=0;previewUpdate();return}
+  if(action==='say'){tell();return}
+  if(action==='quiet'){stopMedia();return}
+  if(action==='new-task'&&changed()){
+    const task={...state.task,start:copy(state.work),example:null};
+    ask('Make this the new starting file?','Keep the current brief and question. Test notes, other versions and the example will be cleared. Save your project first to keep them.',
+      ()=>{load(projectFrom(task));dirty=true},'Use this version');return;
+  }
+  if(action==='handover'){
+    showSample=false;hiddenBrief=true;state.role='tester';
+    if(changed()&&state.page===0)state.page=1;
+    render('role');announce('Take the next decision. Choose a role or reveal the brief.');return;
+  }
+  if(action==='undo-edit'||action==='recall'){
+    const next=action==='undo-edit'?state.task.start:state.checkpoint;if(!next)return;
+    ask('Replace the current edit?','Your test result and the original starting file will stay in the project.',
+      ()=>{state.work=copy(next);dirty=true;showSample=false;render('workspace')},'Replace edit');return;
+  }
+  if(action==='hide')hiddenBrief=!hiddenBrief;
+  else if(action==='view-seat'||action==='view-plan')view=action.slice(5);
+  else if(action==='sample'&&tried())showSample=!showSample;
+  else if(action==='left'||action==='right'){
+    state.work.position=Math.max(0,Math.min(6,state.work.position+(action==='left'?-1:1)));dirty=true;
+    announce('Performer at position '+(state.work.position+1)+'. '+(geometry(state.work).blocked?'Sightline blocked.':'Sightline clear.'));
+  }else if(action==='emphasis'){state.work.emphasis=!state.work.emphasis;dirty=true}
+  else if(action==='checkpoint'){
+    state.checkpoint=copy(state.work);dirty=true;
+    announce('Checkpoint kept. Save this project to keep it after closing.');
+  }
+  render(action);
+}
+$('inputFile').addEventListener('change',e=>{
+  const file=e.target.files[0];e.target.value='';openFile(file);
+});
+$('workspace').addEventListener('input',e=>{
+  if(e.target.dataset.field&&e.target.tagName!=='SELECT'&&e.target.id!=='observation')setField(e.target.dataset.field,e.target.value);
+});
+$('workspace').addEventListener('change',e=>{
+  if(e.target.tagName==='SELECT'&&e.target.dataset.field)setField(e.target.dataset.field,e.target.value);
+  if(e.target.id==='brief'||e.target.id==='question'){
+    const text=document.querySelector('.brief p');
+    if(text&&!hiddenBrief)text.textContent='Client brief · '+state.task.brief;
+  }
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button[data-action]');if(!b||b.disabled)return;
+  try{dispatch(b.dataset.action)}catch(err){announce('That action did not finish. Keep this tab open and try again.')}
+});
+$('cancel').addEventListener('click',()=>{pending=null;$('prompt').close()});
+$('keep').addEventListener('click',()=>{save();$('keep').textContent='Check your downloaded file'});
+$('proceed').addEventListener('click',()=>{
+  const fn=pending;pending=null;$('prompt').close();if(fn)fn();
+});
+$('prompt').addEventListener('close',()=>{pending=null;$('prompt-preview').textContent='';$('keep').textContent='Save current project'});
+window.addEventListener('beforeprint',()=>{$('paper').innerHTML=cold?'':strip()});
+window.addEventListener('afterprint',()=>{$('paper').textContent=''});
+window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue=''}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopMedia()});
+render();
+</script>
+</body>
+</html>

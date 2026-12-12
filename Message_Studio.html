@@ -57,6 +57,10 @@ textarea{resize:vertical;line-height:1.5}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;box-shadow:var(--shadow)}
 @media (max-width:780px){.cols{flex-direction:column}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#replyGuard{border-left:4px solid var(--acc);background:#f1f5ff;margin:12px 0 4px;padding:12px;border-radius:9px;line-height:1.45;font-size:15px}
+#replyGuard label{display:flex;align-items:flex-start;gap:8px;font-weight:700}#effectText{margin:0 0 10px}#readBack{width:20px;height:20px;flex-shrink:0}
+#fields select{font:inherit;width:100%;border:2px solid var(--line);border-radius:8px;padding:11px;background:#fff;margin-bottom:10px}
+#copyB:disabled,#openMailB:disabled{opacity:.45;cursor:default}#restartReply{margin-top:10px}
 </style>
 </head>
 <body>
@@ -94,12 +98,18 @@ textarea{resize:vertical;line-height:1.5}
      <h3>3 · Your message <span id="toneTagHost"></span></h3>
      <div id="previewSubjectWrap" class="hidden"><div id="subjLine"></div></div>
      <div id="preview"></div>
+     <textarea id="manualEdit" class="hidden" rows="10" aria-label="Edit final wording" style="margin-top:10px"></textarea>
+     <div id="replyGuard" hidden>
+      <p role="status" id="effectText"></p>
+      <label><input type="checkbox" id="readBack">I have checked the whole draft and this is what I mean.</label>
+      <button id="restartReply" type="button">Clear practice reply</button>
+     </div>
      <div class="acts" style="margin-top:11px">
       <button id="copyB" class="primary">📋 Copy</button>
       <button id="openMailB">✉ Open in email</button>
       <button id="editB">✎ Edit by hand</button>
      </div>
-     <textarea id="manualEdit" class="hidden" rows="10" style="margin-top:10px"></textarea>
+
     </div>
     <div class="card">
      <h3>Did you include…</h3>
@@ -143,15 +153,17 @@ var SCENARIOS=[
    var body=greet+"\n\n"+line1+" "+line2+"\n\nThank you for your help.\n\nBest wishes,\n"+(v.yourName||"");
    return{subject:(v.subjectClass?v.subjectClass+" — ":"")+"work I missed",body:body};
   }},
- {id:"college_reply",emoji:"🎓",title:"Reply to a college or course offer",blurb:"Accept, or ask a question about an offer.",tone:"Polite & professional",
-  fields:[["to","Who it's to","e.g. Admissions Team"],["yourName","Your full name","e.g. Alex Smith"],["course","Course name","e.g. Level 2 Engineering"],["choice","Accepting or asking?","accept / question"],["detail","Your question (if asking)","e.g. when does it start?"]],
-  build:function(v,kind){
-   var greet="Dear "+(v.to||"Admissions Team")+",";
-   var acc=/quest/i.test(v.choice||"")?
-     ("Thank you for the offer of a place on "+(v.course||"the course")+". I have a question before I reply: "+(v.detail?lc(v.detail):"could you send me more details?")):
-     ("Thank you for the offer of a place on "+(v.course||"the course")+". I am pleased to accept.");
-   var body=greet+"\n\n"+acc+"\n\nThank you for your time.\n\nYours sincerely,\n"+(v.yourName||"");
-   return{subject:"Re: offer — "+(v.course||"course"),body:body};
+ {id:"college_reply",emoji:"🎓",title:"Reply to a college or course offer",blurb:"Accept, ask a question, ask for time or decline.",tone:"Check the decision",
+  fields:[["choice","What do you want to do?"],["to","Who it is for","Admissions team"],["yourName","Practice signature","Use invented details"],["course","Course","Example course"],["detail","What would you like to ask?","What time does the course start?"]],
+  build:function(v){
+   if(!hasChoice(v.choice))return {subject:"Practice only",body:"Choose one of the four replies. No decision has been made."};
+   var action=replyActions[v.choice].line;
+   if(v.choice==="ask"){
+    var detail=clean(v.detail).replace(/[.?!]+$/,"");
+    action+=" "+(detail||"What time does the course start")+"?";
+   }
+   return {subject:"Course offer · "+(v.course||"course"),
+    body:"Dear "+(v.to||"Admissions team")+",\n\nThank you for the offer of a place on "+(v.course||"the course")+".\n\n"+action+"\n\nYours sincerely,\n"+(v.yourName||"")};
   }},
  {id:"ask_help",emoji:"🙋",title:"Ask an adult for help",blurb:"Ask a teacher or mentor for support with something.",tone:"Honest & calm",
   fields:[["to","Who you're asking","e.g. Miss Patel"],["yourName","Your name","e.g. Alex"],["topic","What you need help with","e.g. understanding fractions"],["when","When suits you (optional)","e.g. at lunch or after school"]],
@@ -231,11 +243,49 @@ function checkMessage(text,kind){
  return items;
 }
 /* ===================== state ===================== */
+var replyActions={
+ accept:{label:"Accept the place",line:"I accept the place.",effect:"The reader will think you are taking the place."},
+ ask:{label:"Ask a question",line:"I would like to ask a question before deciding.",effect:"You are asking for information. You have not accepted or declined."},
+ time:{label:"Request more time",line:"Could I have more time to decide?",effect:"You want more time. Wait for a reply about the deadline."},
+ decline:{label:"Decline the place",line:"I decline the place.",effect:"The reader will think you are giving up the place."}
+};
+function hasChoice(key){return typeof key==="string"&&Object.prototype.hasOwnProperty.call(replyActions,key);}
+function replyState(choice,body){
+ if(!hasChoice(choice))return {ok:false,message:"Practice only. Choose a reply before copying or opening email."};
+ var action=replyActions[choice],lines=body.split(/\r?\n/).map(function(t){return t.trim();});
+ var selected=lines.filter(function(t){return choice==="ask"?t.startsWith(action.line+" ")&&t.endsWith("?")&&t.length>action.line.length+2:t===action.line;});
+ var rest=lines.filter(function(t){return t!==selected[0];}).join(" ");
+ if(choice==="ask"&&selected[0])rest+=" "+selected[0].slice(action.line.length);
+ if(selected.length!==1||/\b(?:accept(?:ing|ed)?|declin(?:e|ing|ed)|reject(?:ing|ed)?|withdraw|enrol(?:ling)?|take (?:up )?(?:the|this) (?:place|offer)|turn down|more time to decide|ask a question before deciding|have decided (?:not )?to join)\b/i.test(rest)){
+  return {ok:false,message:"Check your wording. Keep the chosen decision line and remove any other decision. Select the reply again to rebuild it."};
+ }
+ return {ok:true,message:action.effect+" Read the whole draft, including any changes."};
+}
+function confirmationToken(){return JSON.stringify([curId,kind,(values.college_reply||{}).choice,currentSubject(),currentText()]);}
+var confirmedReply="";
+function outputAllowed(){
+ if(curId!=="college_reply")return true;
+ return !!$("readBack").checked&&confirmedReply===confirmationToken()&&replyState((values.college_reply||{}).choice,currentText()).ok;
+}
+function updateGuard(reset){
+ var college=curId==="college_reply";
+ if(reset){confirmedReply="";$("readBack").checked=false;}
+ $("replyGuard").hidden=!college;
+ if(college){
+  var state=replyState((values.college_reply||{}).choice,currentText());
+  $("effectText").textContent=state.message;$("readBack").disabled=!state.ok;
+ }
+ $("editB").disabled=college&&!hasChoice((values.college_reply||{}).choice);
+ $("copyB").disabled=$("openMailB").disabled=!outputAllowed();
+}
 var curId=SCENARIOS[0].id,kind="email",values={},manual=null;
 var toastT=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2600);}
 function scen(){for(var i=0;i<SCENARIOS.length;i++)if(SCENARIOS[i].id===curId)return SCENARIOS[i];return SCENARIOS[0];}
-function persist(){try{localStorage.setItem("msg_state",JSON.stringify({curId:curId,kind:kind,values:values}));}catch(e){}}
+function persist(){
+ try{var saved=Object.assign({},values);delete saved.college_reply;
+ localStorage.setItem("msg_state",JSON.stringify({curId:curId,kind:kind,values:saved}));}catch(e){}
+}
 
 function buildScenarioList(){
  var box=$("scenarioList");box.innerHTML="";
@@ -252,9 +302,16 @@ function buildFields(){
  s.fields.forEach(function(f){
   var key=f[0];
   var lab=document.createElement("label");lab.className="fld";lab.textContent=f[1];box.appendChild(lab);
-  var inp=document.createElement("input");inp.type="text";inp.placeholder=f[2]||"";
+  var isChoice=key==="choice"&&curId==="college_reply",inp=document.createElement(isChoice?"select":"input");
+  inp.id="draft-"+key;lab.htmlFor=inp.id;
+  if(isChoice){
+   [""].concat(Object.keys(replyActions)).forEach(function(v){
+    var opt=document.createElement("option");opt.value=v;opt.textContent=v?replyActions[v].label:"Choose a reply";inp.appendChild(opt);
+   });
+  }else{inp.type="text";inp.placeholder=f[2]||"";}
   inp.value=(values[curId]&&values[curId][key])||"";
   inp.oninput=function(){values[curId]=values[curId]||{};values[curId][key]=inp.value;manual=null;$("manualEdit").classList.add("hidden");$("preview").classList.remove("hidden");refresh();persist();};
+  if(isChoice)inp.onchange=inp.oninput;
   box.appendChild(inp);
  });
  /* tone tag */
@@ -272,6 +329,10 @@ function currentSubject(){
  return built.subject;
 }
 function refresh(){
+ updateGuard(true);
+ if(manual===null)$("editB").textContent="✎ Edit by hand";
+ var asking=(values.college_reply||{}).choice==="ask",detail=$("draft-detail");
+ if(curId==="college_reply"&&detail){detail.hidden=!asking;detail.previousElementSibling.hidden=!asking;}
  var text=currentText();
  $("preview").textContent=text;
  if(kind==="email"){$("previewSubjectWrap").classList.remove("hidden");$("subjLine").textContent="Subject: "+currentSubject();}
@@ -285,6 +346,7 @@ function refresh(){
 }
 
 function copyOut(){
+ if(!outputAllowed()){updateGuard(true);return;}
  var text=(kind==="email"?("Subject: "+currentSubject()+"\n\n"):"")+currentText();
  if(navigator.clipboard&&navigator.clipboard.writeText){
   navigator.clipboard.writeText(text).then(function(){toast("Copied — paste it into your email or app ✓");},function(){fallbackCopy(text);});
@@ -297,6 +359,7 @@ function fallbackCopy(text){
  ta.remove();
 }
 function openMail(){
+ if(kind!=="email"||!outputAllowed()){updateGuard(true);return;}
  var subj=encodeURIComponent(currentSubject()),body=encodeURIComponent(currentText());
  window.location.href="mailto:?subject="+subj+"&body="+body;
 }
@@ -306,25 +369,30 @@ function init(){
  document.querySelectorAll("[data-kind]").forEach(function(b){
   b.onclick=function(){kind=b.dataset.kind;document.querySelectorAll("[data-kind]").forEach(function(x){x.classList.toggle("on",x===b);});manual=null;$("manualEdit").classList.add("hidden");$("preview").classList.remove("hidden");$("openMailB").classList.toggle("hidden",kind!=="email");refresh();persist();};
  });
+ $("readBack").onchange=function(){confirmedReply=this.checked?confirmationToken():"";updateGuard(false);};
+ $("restartReply").onclick=function(){
+  delete values.college_reply;manual=null;$("manualEdit").value="";$("manualEdit").classList.add("hidden");$("preview").classList.remove("hidden");
+  buildFields();refresh();persist();
+ };
  $("copyB").onclick=copyOut;
  $("openMailB").onclick=openMail;
  $("editB").onclick=function(){
   var ta=$("manualEdit");
   if(ta.classList.contains("hidden")){
    ta.value=currentText();ta.classList.remove("hidden");$("preview").classList.add("hidden");
-   ta.oninput=function(){manual=ta.value;var items=checkMessage(manual,kind),box=$("checklist");box.innerHTML="";items.forEach(function(it){var d=document.createElement("div");d.className="checkItem"+(it.ok?" done":"");d.innerHTML='<span class="tk">'+(it.ok?"✓":"")+"</span>"+it.k;box.appendChild(d);});};
+   ta.oninput=function(){manual=ta.value;updateGuard(true);var items=checkMessage(manual,kind),box=$("checklist");box.innerHTML="";items.forEach(function(it){var d=document.createElement("div");d.className="checkItem"+(it.ok?" done":"");d.innerHTML='<span class="tk">'+(it.ok?"✓":"")+"</span>"+it.k;box.appendChild(d);});};
    this.textContent="✓ Done editing";
   }else{
-   manual=ta.value;ta.classList.add("hidden");$("preview").classList.remove("hidden");$("preview").textContent=manual;
+   manual=ta.value;updateGuard(true);ta.classList.add("hidden");$("preview").classList.remove("hidden");$("preview").textContent=manual;
    this.textContent="✎ Edit by hand";
   }
  };
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
  $("helpModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});
- try{var s=JSON.parse(localStorage.getItem("msg_state")||"null");if(s){curId=s.curId||curId;kind=s.kind||"email";values=s.values||{};document.querySelectorAll("[data-kind]").forEach(function(x){x.classList.toggle("on",x.dataset.kind===kind);});buildScenarioList();buildFields();}}catch(e){}
+ try{var s=JSON.parse(localStorage.getItem("msg_state")||"null");if(s){curId=s.curId||curId;kind=s.kind||"email";values=s.values||{};if(values.college_reply){delete values.college_reply;persist();}document.querySelectorAll("[data-kind]").forEach(function(x){x.classList.toggle("on",x.dataset.kind===kind);});buildScenarioList();buildFields();}}catch(e){}
  $("openMailB").classList.toggle("hidden",kind!=="email");
- refresh();
+ if(curId==="college_reply")persist();refresh();
 }
 init();
 

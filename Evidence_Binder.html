@@ -198,13 +198,14 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
    <div class="row">
     <button id="bakB" class="big gold">💾 Backup binder (.zip)</button>
     <button id="restB" class="big">📂 Restore from backup</button>
+     <button id="undoRestoreB" class="big">Recover binder from before last restore</button>
    </div>
    <div class="acts" style="margin-top:10px">
-    <button type="button" id="wipeDeviceB" class="warn">Delete all data on this device</button>
+    <button type="button" id="wipeDeviceB" class="warn">Clear Evidence Binder</button>
    </div>
    <div class="acts hidden" id="wipeDeviceBar" style="margin-top:8px">
-    <span class="note" style="color:#b91c1c;font-weight:700">Delete all units, pupils and evidence photos from this browser?</span>
-    <button type="button" id="wipeDeviceYes" class="warn">Confirm delete all data</button>
+    <span class="note" style="color:#b91c1c;font-weight:700">Delete this Evidence Binder’s units, pupils, photos and recovery copy in this browser? Back up first. Other apps are unaffected.</span>
+    <button type="button" id="wipeDeviceYes" class="warn">Delete Evidence Binder data</button>
     <button type="button" id="wipeDeviceNo">Cancel</button>
    </div>
    <div class="note" id="storeNote">Everything lives in this browser on this device. Back up weekly and after big capture sessions — the .zip holds every photo and tag and restores the lot.</div>
@@ -370,14 +371,16 @@ function readZip(bytes){
   if(bytes[i]===0x50&&bytes[i+1]===0x4B&&bytes[i+2]===5&&bytes[i+3]===6){eocd=i;break;}
  }
  if(eocd<0)throw new Error("not a zip");
- var n=u16(eocd+10),cd=u32(eocd+16),out={},p=cd,k;
+ var n=u16(eocd+10),cd=u32(eocd+16),out=Object.create(null),p=cd,k;
  for(k=0;k<n;k++){
   if(!(bytes[p]===0x50&&bytes[p+1]===0x4B&&bytes[p+2]===1&&bytes[p+3]===2))throw new Error("bad central dir");
   var method=u16(p+10),size=u32(p+24),nlen=u16(p+28),elen=u16(p+30),clen=u16(p+32),off=u32(p+42);
   var name="";for(i=0;i<nlen;i++)name+=String.fromCharCode(bytes[p+46+i]);
   if(method!==0)throw new Error("compressed entry not supported");
   var lnlen=u16(off+26),lelen=u16(off+28),start=off+30+lnlen+lelen;
-  out[name]=bytes.slice(start,start+size);
+  if(out[name]||start+size>cd||u32(off)!==0x04034b50||u32(p+20)!==size)throw new Error("invalid ZIP entry");
+   out[name]=bytes.slice(start,start+size);
+   if(crc32(out[name])!==u32(p+16))throw new Error("entry checksum mismatch");
   p+=46+nlen+elen+clen;
  }
  return out;
@@ -503,8 +506,6 @@ function metaLoad(){return db().then(function(d){if(!d)return null;return idbReq
 function itemPut(it){return db().then(function(d){if(!d)return;return idbReq(d.transaction("items","readwrite").objectStore("items").put(it));});}
 function itemDel(id){return db().then(function(d){if(!d)return;return idbReq(d.transaction("items","readwrite").objectStore("items").delete(id));});}
 function itemsAll(){return db().then(function(d){if(!d)return[];return idbReq(d.transaction("items","readonly").objectStore("items").getAll());});}
-function itemsClear(){return db().then(function(d){if(!d)return;return idbReq(d.transaction("items","readwrite").objectStore("items").clear());});}
-
 /* ===================== state ===================== */
 var META={units:[],pupils:[],teacher:"",school:"Matt\u2019s Apps"};
 var ITEMS=[];          /* in-memory mirror of items store */
@@ -884,11 +885,15 @@ function delUnit(){
 }
 function savePupils(){
  var lines=($("suPups").value||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);
- var byName={};
- META.pupils.forEach(function(p){byName[p.name.toLowerCase()]=p;});
- META.pupils=lines.map(function(nm){
-  return byName[nm.toLowerCase()]||{id:uid(),name:nm};
- });
+ var names=lines.map(function(name){return name.toLowerCase();});
+ if(new Set(names).size!==names.length){alert("Two labels are identical. Use distinct pupil labels before saving.");return;}
+ var byName=new Map(META.pupils.map(function(p){return [p.name.toLowerCase(),p];}));
+ var pupils=lines.map(function(nm){return byName.get(nm.toLowerCase())||{id:uid(),name:nm};});
+ var kept=new Set(pupils.map(function(p){return p.id;}));
+ if(ITEMS.some(function(item){return item.pupilIds.some(function(id){return !kept.has(id);});})){
+  alert("That change would remove a pupil linked to evidence. Keep their current label or reassign the evidence first.");return;
+ }
+ META.pupils=pupils;
  metaSave().then(function(){toast(META.pupils.length+" pupils saved \u2713");renderSetup();});
 }
 function saveMeta(){
@@ -900,7 +905,7 @@ function saveMeta(){
 /* ===================== backup / restore ===================== */
 function doBackup(){
  busy("Packing backup\u2026");
- var files=[],manifest={meta:META,items:[]};
+ var files=[],manifest={app:"evbinder",version:1,meta:META,items:[]};
  var seq=Promise.resolve();
  ITEMS.forEach(function(it){
   manifest.items.push({id:it.id,pupilIds:it.pupilIds,unitId:it.unitId,outcomeIds:it.outcomeIds,note:it.note,ts:it.ts});
@@ -922,34 +927,96 @@ function doBackup(){
   toast("Backup saved \u2014 keep it somewhere safe \u2713");
  }).catch(function(){busy(false);toast("Backup failed");});
 }
-function doRestore(file){
- if(!confirm("Restore replaces EVERYTHING currently in the binder with the backup. Continue?"))return;
- busy("Restoring\u2026");
- file.arrayBuffer().then(function(ab){
-  var z=readZip(new Uint8Array(ab));
-  if(!z["binder.json"])throw new Error("no manifest");
-  var man=JSON.parse(bytesToStr(z["binder.json"]));
-  META=man.meta;
-  META.units=META.units||[];META.pupils=META.pupils||[];
-  URLS.forEach(function(u){URL.revokeObjectURL(u);});URLS.clear();
-  ITEMS=[];
-  return itemsClear().then(function(){
-   var seq=metaSave();
-   (man.items||[]).forEach(function(m){
-    var img=z["img/"+m.id+".jpg"],th=z["thumb/"+m.id+".jpg"];
-    if(!img)return;
-    var it={id:m.id,blob:new Blob([img],{type:"image/jpeg"}),thumb:new Blob([th||img],{type:"image/jpeg"}),
-     pupilIds:m.pupilIds||[],unitId:m.unitId,outcomeIds:m.outcomeIds||[],note:m.note||"",ts:m.ts||Date.now()};
-    ITEMS.push(it);
-    seq=seq.then(function(){return itemPut(it);});
-   });
-   return seq;
-  });
- }).then(function(){
-  busy(false);
-  toast("Restored "+ITEMS.length+" items \u2713");
-  setTab("Setup");renderSetup();
- }).catch(function(e){busy(false);toast("That doesn't look like an Evidence Binder backup");});
+function binderIds(rows){
+ if(!Array.isArray(rows))throw new Error("Missing records.");
+ var ids=new Set();
+ for(var row of rows){
+  if(!row||typeof row.id!=="string"||!row.id.trim()||ids.has(row.id))throw new Error("Missing or duplicate record ID.");
+  ids.add(row.id);
+ }
+ return ids;
+}
+async function checkBinderPhoto(blob){
+ if(!blob||!blob.size)throw new Error("Missing photo.");
+ var image=new Image(),url=URL.createObjectURL(blob);
+ try{image.src=url;await image.decode();}
+ finally{URL.revokeObjectURL(url);}
+}
+async function prepareBinder(file){
+ var man,files;
+ if(file){
+  files=readZip(new Uint8Array(await file.arrayBuffer()));
+  if(!files["binder.json"])throw new Error("Missing manifest.");
+  man=JSON.parse(bytesToStr(files["binder.json"]));
+  if((man.app!=null||man.version!=null)&&(man.app!=="evbinder"||man.version!==1))throw new Error("Unknown binder version.");
+ }else{
+  var d=await db();
+  man=await idbReq(d.transaction("meta","readonly").objectStore("meta").get("beforeRestore"));
+  if(!man)throw new Error("No recovery copy is available yet.");
+ }
+ binderIds(man.meta.units);
+ var pupils=binderIds(man.meta.pupils),units=new Map(),items=[];
+ for(var pupil of man.meta.pupils)if(typeof pupil.name!=="string")throw new Error("Invalid pupil.");
+ for(var unit of man.meta.units){
+  units.set(unit.id,binderIds(unit.outcomes));
+  if(typeof unit.name!=="string"||unit.outcomes.some(function(o){return typeof o.text!=="string";}))throw new Error("Invalid unit.");
+ }
+ binderIds(man.items);
+ for(var m of man.items){
+  var outcomes=units.get(m.unitId);
+  if(!outcomes||!Array.isArray(m.pupilIds)||m.pupilIds.some(function(id){return !pupils.has(id);})||
+     !Array.isArray(m.outcomeIds)||m.outcomeIds.some(function(id){return !outcomes.has(id);}))throw new Error("An evidence link is missing.");
+  var blob=m.blob,thumb=m.thumb;
+  if(files){
+   var img=files["img/"+m.id+".jpg"],th=files["thumb/"+m.id+".jpg"];
+   if(!img||!th)throw new Error("Missing photo or thumbnail.");
+   blob=new Blob([img],{type:"image/jpeg"});thumb=new Blob([th],{type:"image/jpeg"});
+  }
+  await checkBinderPhoto(blob);await checkBinderPhoto(thumb);
+  items.push({id:m.id,blob:blob,thumb:thumb,pupilIds:m.pupilIds,unitId:m.unitId,outcomeIds:m.outcomeIds,note:m.note||"",ts:m.ts||Date.now()});
+ }
+ return {meta:man.meta,items:items,version:file?(man.version||"original format"):"recovery copy"};
+}
+async function writeBinder(copy){
+ var d=await db();
+ if(!d)throw new Error("Local database unavailable.");
+ await new Promise(function(resolve,reject){
+  var tx=d.transaction(["meta","items"],"readwrite"),meta=tx.objectStore("meta"),items=tx.objectStore("items");
+  tx.oncomplete=function(){resolve();};
+  tx.onabort=function(){reject(tx.error||new Error("Write cancelled."));};
+  try{
+   if(!copy){meta.clear();items.clear();return;}
+   // Read the last committed binder inside the same transaction as its replacement.
+   var prior=meta.get("data"),photos=items.getAll();
+   photos.onsuccess=function(){
+    try{
+     meta.put({meta:prior.result||META,items:photos.result},"beforeRestore");
+     meta.put(copy.meta,"data");
+     items.clear();
+     copy.items.forEach(function(item){items.put(item);});
+    }catch(e){tx.abort();reject(e);}
+   };
+  }catch(e){tx.abort();reject(e);}
+ });
+}
+function releaseBinderImages(){
+ URLS.forEach(function(u){URL.revokeObjectURL(u);});URLS.clear();
+ PEND.forEach(function(p){if(p.thumbUrl)URL.revokeObjectURL(p.thumbUrl);});PEND=[];
+}
+async function doRestore(file){
+ if(PEND.length){alert("Save or discard pending photos before restoring.");return;}
+ busy("Checking the binder and every photo…");
+ try{
+  var copy=await prepareBinder(file);
+  if(!confirm("Evidence Binder ("+copy.version+")\n"+copy.meta.units.length+" units, "+copy.meta.pupils.length+" pupils and "+copy.items.length+" photos.\nReplace this binder? Current data will become the single recovery copy."))return;
+  await writeBinder(copy);
+ }catch(e){alert("Restore stopped. Your binder was left unchanged. "+e.message);return;}
+ finally{busy(false);}
+ releaseBinderImages();
+ META=copy.meta;ITEMS=copy.items;
+ tagSel={unit:"",outs:{},pups:{}};
+ setTab("Setup");renderSetup();renderTagCard();
+ toast("Restored "+ITEMS.length+" items ✓");
 }
 
 /* ===================== init ===================== */
@@ -987,22 +1054,17 @@ function init(){
  $("suPupSaveB").onclick=savePupils;
  $("suMetaSaveB").onclick=saveMeta;
  $("bakB").onclick=doBackup;
+  $("undoRestoreB").onclick=function(){return doRestore(null);};
  $("restB").onclick=function(){$("zipFile").click();};
  $("zipFile").addEventListener("change",function(){if(this.files.length)doRestore(this.files[0]);this.value="";});
  $("wipeDeviceB").onclick=function(){$("wipeDeviceBar").classList.remove("hidden");$("wipeDeviceYes").focus();};
  $("wipeDeviceNo").onclick=function(){$("wipeDeviceBar").classList.add("hidden");$("wipeDeviceB").focus();};
  $("wipeDeviceYes").onclick=async function(){
-  URLS.forEach(function(u){URL.revokeObjectURL(u);});URLS.clear();
-  PEND.forEach(function(p){if(p.thumbUrl)URL.revokeObjectURL(p.thumbUrl);});PEND=[];
-  META={units:[],pupils:[],teacher:"",school:""};ITEMS=[];
-  try{localStorage.clear();}catch(e){}
-  try{sessionStorage.clear();}catch(e){}
-  try{if(window.caches&&typeof caches.keys==="function"){var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}}catch(e){}
-  if(DBP){try{var d=await DBP;if(d)d.close();}catch(e){}DBP=null;}
-  var dbs=new Set(["evbinder"]);
-  try{if(indexedDB.databases){var list=await indexedDB.databases();list.forEach(function(x){if(x&&x.name)dbs.add(x.name);});}}catch(e){}
-  for(var n of dbs){await new Promise(function(r){try{var rq=indexedDB.deleteDatabase(n);rq.onsuccess=rq.onerror=rq.onblocked=function(){r();};}catch(e){r();}});}
-  window.name="mbm_wiped_evbinder";
+  busy("Clearing Evidence Binder…");
+   try{await writeBinder(null);}
+   catch(e){busy(false);alert("Could not clear Evidence Binder. The database was left unchanged.");return;}
+   releaseBinderImages();
+   window.name="mbm_wiped_evbinder";
   location.reload();
  };
  $("evClose").onclick=closeEv;

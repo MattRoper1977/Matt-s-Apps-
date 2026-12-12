@@ -157,7 +157,16 @@ input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-
      <div class="commentBank" id="bankWWW"></div></div>
    <div class="fbSec fbEBI"><h4>🔧 Even better if</h4><textarea id="fbEBI" rows="3"></textarea>
      <div class="commentBank" id="bankEBI"></div></div>
-   <div class="fbSec fbNext"><h4>➡️ Next steps</h4><textarea id="fbNext" rows="2"></textarea>
+   <div class="fbSec fbNext"><h4>One next step</h4>
+<div id="pickStep" role="group" aria-label="Choose one criterion"></div>
+<textarea aria-label="One next step" id="fbNext" rows="2"></textarea>
+<fieldset id="responseGate" style="display:grid;gap:.6em;padding:.75em;border:1px solid #6588ad;border-radius:10px">
+<legend>Review the edit</legend>
+<label><input type="checkbox" id="voiceSeen"> The pupil had a say and someone listened</label>
+<label><input type="checkbox" id="feedbackSeen"> I shared one next step</label>
+<label><input type="checkbox" id="replySeen"> The pupil responded in the same colour, on the same page, or usual mode</label>
+<output aria-live="polite" id="editState"></output>
+</fieldset>
      <div class="commentBank" id="bankNext"></div></div>
    <div class="acts">
     <button id="copyFbB" class="primary">📋 Copy feedback</button>
@@ -268,22 +277,62 @@ function marksComplete(marks){
 function midLevel(nLevels){return Math.ceil((nLevels-1)/2);}
 function genFeedback(criteria,marks,levelNames,pupilName){
  var nL=levelNames.length,mid=midLevel(nL);
- var strong=[],weak=[],lowest=[];
+ var strong=[],lowest=[];
  var lowestVal=99;
  criteria.forEach(function(c,i){
   var m=marks[i];if(m==null||m<0)return;
   var desc=(c.levels[m]||"").trim();
   var phrase=descToPhrase(c.name,desc,levelNames[m]);
   if(m>=mid)strong.push(phrase);
-  else weak.push(improvePhrase(c.name,c.levels[Math.min(m+1,nL-1)],desc));
+  
   if(m<lowestVal){lowestVal=m;lowest=[c];}
   else if(m===lowestVal)lowest.push(c);
  });
  var name=pupilName?pupilName.split(" ")[0]:"";
  var www=strong.length?(cap(name)+(name?", you ":"You ")+joinList(strong)+".").replace("  "," "):"";
- var ebi=weak.length?("To improve further, "+joinList(weak)+"."):"";
- var next=lowest.length?("Next, focus on "+joinList(lowest.map(function(c){return lc(c.name);}))+"."):"";
+ var ebi="";
+ var focus=lowest[0],next=focus?oneEdit(focus,lowestVal,nL):"";
+ if(focus)ebi=lowestVal===nL-1?"Show which choice worked well.":"Check one example against "+lc(focus.name)+".";
  return{www:www,ebi:ebi,next:next};
+}
+function oneEdit(c,m,n){
+ var key=String(c.name||"").trim();
+ if(m>=n-1)return "Point to one example of "+lc(key)+" and explain why it works.";
+ var desc=String((c.levels||[])[m+1]||"").trim();
+ if(/\bunits?\b/i.test(key+" "+desc))return "Add the unit to one reading. Check it against the scale.";
+ if(/\b(evidence|quote)\b/i.test(key))return "Underline one claim and add the evidence beside it.";
+ return "Change one example to show "+lc(key)+(desc?". Check it against this description. "+cap(desc):". Point to the edit.");
+}
+function gateKey(p){
+ return JSON.stringify([p.marks,p.fb.www,p.fb.ebi,p.fb.next,cur().criteria,cur().levelNames]);
+}
+function updateEdit(){
+ var p=pupil(),g=p.editCheck;
+ if(!g||g.key!==gateKey(p))g=p.editCheck={key:gateKey(p),voice:false,given:false,reply:false};
+ var ok=marksComplete(p.marks)&&!!(p.fb.next||"").trim();
+ g.voice=ok&&!!g.voice;g.given=ok&&!!g.given;g.reply=g.voice&&g.given&&!!g.reply;
+ [["voiceSeen","voice"],["feedbackSeen","given"],["replySeen","reply"]].forEach(function(pair){
+  var el=$(pair[0]);
+  el.disabled=!ok||(pair[1]==="reply"&&!(g.voice&&g.given));el.checked=g[pair[1]];
+  el.onchange=function(){if(el.disabled)return;g[pair[1]]=el.checked;updateEdit();persist();};
+ });
+ $("editState").textContent=!ok?"Finish marking and set a next step.":g.reply?"R · Response checked":"Open · Awaiting a response";
+}
+function renderSteps(){
+ var p=pupil(),r=cur(),box=$("pickStep");box.textContent="";
+ if(!marksComplete(p.marks))return;
+ var lowest=Math.min.apply(null,p.marks);
+ var choices=r.criteria.filter(function(c,i){return p.marks[i]===lowest;});
+ if(choices.length<2)return;
+ var info=document.createElement("p");info.textContent="These criteria are level. Pick one to replace the next step.";box.appendChild(info);
+ choices.forEach(function(c){
+  var b=document.createElement("button");b.type="button";b.className="cb";b.textContent=c.name;
+  b.onclick=function(){
+    $("fbNext").value=oneEdit(c,lowest,r.levelNames.length);
+    $("fbEBI").value=lowest===r.levelNames.length-1?"Show which choice worked well.":"Check one example against "+lc(c.name)+".";
+    syncFb();$("fbNext").focus();
+  };box.appendChild(b);
+ });
 }
 function descToPhrase(crit,desc,levelName){
  if(desc)return "showed that you can "+lc(stripLead(desc));
@@ -307,7 +356,7 @@ function lc(s){s=(s||"").trim();return s?s[0].toLowerCase()+s.slice(1):s;}
 var BANK={
  www:["You showed real effort throughout.","Your ideas were clear and well organised.","You used subject vocabulary accurately.","You worked independently and stayed focused.","Excellent presentation of your work."],
  ebi:["you check your work carefully before finishing.","you add more detail to explain your thinking.","you use full sentences and correct punctuation.","you back up your points with evidence.","you plan before you start."],
- next:["practise this skill in your next piece.","ask for help early if you get stuck.","set yourself one clear target.","revisit the success criteria as you work."]
+ next:["add the unit to your second reading.","point to a choice and explain why it fits.","replace one vague word with the exact word.","add one reason to your answer."]
 };
 /* ===================== state ===================== */
 var rubrics=[],curRubric=null,curPupil=0;
@@ -317,7 +366,7 @@ var toastT=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2600);}
 function busy(m){var b=$("busy");if(m){$("busyMsg").textContent=m;b.classList.add("open");}else b.classList.remove("open");}
 function rubricById(id){for(var i=0;i<rubrics.length;i++)if(rubrics[i].id===id)return rubrics[i];return null;}
-function persist(){try{localStorage.setItem("rubrics",JSON.stringify(rubrics));}catch(e){}}
+function persist(){try{localStorage.setItem("rubrics",JSON.stringify(rubrics));}catch(e){toast("Not saved. Keep this page open and copy your feedback.");}}
 function cur(){return rubricById(curRubric);}
 function pupil(){var r=cur();return r&&r.pupils[curPupil];}
 
@@ -395,14 +444,14 @@ function renderMarkGrid(){
   r.levelNames.forEach(function(ln,li){
    var b=document.createElement("button");b.className="lvl"+(p.marks[ci]===li?" on":"");
    b.innerHTML='<span class="ln">'+escapeHtml(ln)+'</span><span>'+escapeHtml((c.levels&&c.levels[li])||"")+'</span>';
-   b.onclick=function(){p.marks[ci]=li;renderMarkGrid();updateGrade();persist();};
+   b.onclick=function(){if(p.marks[ci]!==li)delete p.editCheck;p.marks[ci]=li;renderMarkGrid();updateGrade();persist();};
    lv.appendChild(b);
   });
   d.appendChild(lv);host.appendChild(d);
  });
  updateGrade();
  /* load existing feedback */
- $("fbWWW").value=p.fb.www||"";$("fbEBI").value=p.fb.ebi||"";$("fbNext").value=p.fb.next||"";
+ $("fbWWW").value=p.fb.www||"";$("fbEBI").value=p.fb.ebi||"";$("fbNext").value=p.fb.next||"";renderSteps();updateEdit();
 }
 function weights(){return cur().criteria.map(function(c){return c.weight||1;});}
 function updateGrade(){
@@ -418,7 +467,7 @@ function buildFeedback(){
  var r=cur(),p=pupil();
  var fb=genFeedback(r.criteria,p.marks,r.levelNames,p.name);
  p.fb.www=fb.www;p.fb.ebi=fb.ebi;p.fb.next=fb.next;
- $("fbWWW").value=fb.www;$("fbEBI").value=fb.ebi;$("fbNext").value=fb.next;
+ $("fbWWW").value=fb.www;$("fbEBI").value=fb.ebi;$("fbNext").value=fb.next;renderSteps();updateEdit();
  persist();
 }
 function renderBanks(){
@@ -429,19 +478,19 @@ function renderBanks(){
    b.onclick=function(){
     var ta=$(d[2]),v=ta.value.trim();
     var add=d[1]==="www"?cap(phrase):phrase;
-    ta.value=v?(v.replace(/\.?\s*$/,". ")+add):cap(add);
+    ta.value=v&&d[1]!=="next"?(v.replace(/\.?\s*$/,". ")+add):cap(add);
     syncFb();
    };
    box.appendChild(b);
   });
  });
 }
-function syncFb(){var p=pupil();if(!p)return;p.fb.www=$("fbWWW").value;p.fb.ebi=$("fbEBI").value;p.fb.next=$("fbNext").value;persist();}
+function syncFb(){var p=pupil();if(!p)return;p.fb.www=$("fbWWW").value;p.fb.ebi=$("fbEBI").value;p.fb.next=$("fbNext").value;updateEdit();persist();}
 
 /* ===================== PDF feedback sheet ===================== */
 function feedbackText(){
  var r=cur(),p=pupil();
- return p.name+" — "+r.name+"\n\nWhat went well:\n"+($("fbWWW").value||"-")+"\n\nEven better if:\n"+($("fbEBI").value||"-")+"\n\nNext steps:\n"+($("fbNext").value||"-");
+ return p.name+" — "+r.name+"\n\nWhat went well:\n"+($("fbWWW").value||"-")+"\n\nEven better if:\n"+($("fbEBI").value||"-")+"\n\nNext step:\n"+($("fbNext").value||"-");
 }
 function savePdf(){
  var r=cur(),p=pupil();
@@ -482,7 +531,7 @@ function savePdf(){
    }
    section("WHAT WENT WELL","#16a34a","#e9f7ee",$("fbWWW").value);
    section("EVEN BETTER IF","#d97706","#fdf3e3",$("fbEBI").value);
-   section("NEXT STEPS","#2563eb","#eef2fb",$("fbNext").value);
+   section("NEXT STEP","#2563eb","#eef2fb",$("fbNext").value);
    var jpeg=b64ToBytes(c.toDataURL("image/jpeg",0.92).split(",")[1]);
    var pdf=buildPdf([{jpeg:jpeg,w:W,h:H}],595,842);
    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pdf],{type:"application/pdf"}));

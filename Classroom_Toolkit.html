@@ -71,6 +71,11 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
 .acts .primary{background:var(--acc);color:#fff}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;box-shadow:var(--shadow)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+#pickName{font-size:clamp(28px,7vw,65px)}
+details summary{font-weight:700;cursor:pointer;padding:10px}
+#secPick button[hidden]{display:none}
+#secPick button{white-space:normal}
+@media print{#pickList,#groupList,#pickTags,#mbm-teacher-launcher,#mbm-teacher-dialog{display:none!important}}
 </style>
 
 <!-- mbm-teacher-workflow:v1 -->
@@ -86,6 +91,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
     <div class="wm"><b>Classroom Toolkit</b><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
+  <a href="./" style="color:white;font-weight:700;font-size:14px">Studios</a>
   <button id="fsB" title="Full screen">⛶</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
@@ -100,10 +106,11 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
  <div class="wrap" id="secPick">
   <div class="card">
    <div id="pickStage">
-    <div id="pickName">Add names below</div>
+    <div id="pickName">Ready</div>
     <div id="pickSub"></div>
    </div>
    <div class="row" style="justify-content:center;margin-top:8px">
+    <button id="promptB" class="big go">Pick a prompt</button>
     <button id="pickB" class="big go" style="min-width:180px">🎯 Pick someone</button>
     <button id="pickResetB" class="chip">↺ Reset turns</button>
    </div>
@@ -112,9 +119,15 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
    </div>
   </div>
   <div class="card">
-   <h3>Class list</h3>
-   <textarea id="pickNames" rows="5" placeholder="One name per line"></textarea>
-   <div class="tagWrap" id="pickTags"></div>
+   <div class="row">
+    <button class="chip" id="resumeList" hidden>Open saved class</button>
+    <button class="chip" id="rememberList">Remember class</button>
+    <button class="chip" id="newList">Clear class</button>
+   </div>
+   <details id="pickList"><summary>Volunteer list</summary>
+   <div class="note">Ask who wants a turn. Use one unique code per line or paste a JSON list. Choose Clear class before changing groups. Close this list before sharing the screen.</div>
+   <textarea id="pickNames" autocomplete="off" rows="5" placeholder="One name per line"></textarea>
+   <div class="tagWrap" id="pickTags"></div></details>
    <div class="note">Fair picking — when “no repeats” is on, everyone gets a turn before anyone repeats. No winners or losers, just whose turn it is.</div>
   </div>
  </div>
@@ -151,7 +164,8 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
  <div class="wrap hidden" id="secGroups">
   <div class="card">
    <h3>Make groups</h3>
-   <textarea id="grpNames" rows="5" placeholder="One name per line"></textarea>
+   <details id="groupList"><summary>Group list</summary>
+   <textarea id="grpNames" rows="5" autocomplete="off" placeholder="One name per line or a JSON list"></textarea></details>
    <div class="row" style="margin-top:9px">
     <span class="chip on" id="byCountChip">By group size</span>
     <span class="chip" id="byNumChip">By number of groups</span>
@@ -163,7 +177,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
     <button id="reshuffleB" class="chip hidden">🔀 Reshuffle</button>
    </div>
    <div id="groupOut"></div>
-   <div class="note">Groups are random and balanced. Made on this device — nobody sees them but you.</div>
+   <div class="note">Groups are random and balanced. Anyone looking at the screen can see the groups.</div>
   </div>
  </div>
 
@@ -203,8 +217,29 @@ function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function fmtMMSS(s){s=Math.max(0,Math.ceil(s));var m=Math.floor(s/60),ss=s%60;return m+":"+(ss<10?"0":"")+ss;}
 /* ---- pure helpers (unit-tested) ---- */
+/* Shared input contract. Strict JSON arrays and one code or name per line. */
+function classroomList(input){
+ var data=input;
+ if(typeof data==="string"){
+  data=data.trim();
+  if(data.length>64000)return [];
+  if(/^[\[\{"]/.test(data)){try{data=JSON.parse(data);}catch(_){return [];}}
+  else data=data.split(/\r\n?|\n/).filter(function(x){return x.trim();});
+ }
+ if(!Array.isArray(data)||data.length>500)return [];
+ var list=[],seen=new Set();
+ for(var i=0;i<data.length;i++){
+  var item=data[i],name=typeof item==="string"?item:item&&item.displayName;
+  if(typeof name!=="string")return [];
+  name=name.trim();
+  if(!name||name.length>120||/[\u0000-\u001f\u007f]/.test(name)||seen.has(name.toLowerCase()))return [];
+  seen.add(name.toLowerCase());list.push(name);
+ }
+ return list;
+}
 function parseNames(text){
- return (text||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);
+ var reader=window.MBMTeacher&&window.MBMTeacher.parseRoster;
+ return (reader||classroomList)(text);
 }
 function shuffle(arr,rnd){
  rnd=rnd||Math.random;
@@ -262,12 +297,90 @@ document.addEventListener("visibilitychange",function(){if(mbmWant&&document.vis
 var noiseOn=false,noiseStream=null,noiseAnal=null,noiseRaf=null,AC=null,noiseLv=0;
 var toastT=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2600);}
-function persist(){try{localStorage.setItem("toolkit",JSON.stringify({pickNames:$("pickNames").value,grpNames:$("grpNames").value,noRepeat:noRepeat,grpMode:grpMode,grpVal:$("grpVal").value,used:used}));}catch(e){}}
+var pickerInterval=null,rememberList=false;
+var prompts=["Point to one clue.","What would you try first?","Show two ways to do this.","What changed?","Draw one idea.","Teach the first step to a partner."];
+function cancelPick(){
+ clearInterval(pickerInterval);pickerInterval=null;
+ $("pickName").classList.remove("spin");$("pickName").textContent="Ready";$("pickSub").textContent="";lastPick=null;
+}
+function clearClassDisplay(){
+ cancelPick();used=[];lastGroups=null;
+ $("groupOut").replaceChildren();$("reshuffleB").classList.add("hidden");
+ $("pickTags").replaceChildren();
+}
+function persist(){
+ if(!rememberList)return;
+ try{
+  localStorage.setItem("toolkit",JSON.stringify({pickNames:$("pickNames").value,grpNames:$("grpNames").value,noRepeat:noRepeat,grpMode:grpMode,grpVal:$("grpVal").value,used:used}));
+  $("resumeList").hidden=false;
+ }catch(e){toast("The list was not saved on this device.");}
+}
+function clearSavedClass(){
+ try{localStorage.removeItem("toolkit");}
+ catch(_){toast("Could not clear the saved list. Check device storage.");return false;}
+ $("resumeList").hidden=true;rememberList=false;return true;
+}
+window.mbmReplaceRoster=function(list){
+ var clean=parseNames(list);
+ if(!clean.length||!confirm("Replace both lists and clear earlier turns, groups and the previous Toolkit save?"))return false;
+ if(!clearSavedClass())return false;
+ clearClassDisplay();$("pickNames").value=clean.join("\n");$("grpNames").value=clean.join("\n");
+ $("pickList").open=false;$("groupList").open=false;renderTags();return true;
+};
+function openSavedList(){
+ if(!confirm("Open the previous Toolkit class on this device? Check who can see the screen."))return;
+ try{
+  var s=JSON.parse(localStorage.getItem("toolkit")||"null");
+  if(!s)throw Error();
+  var p=parseNames(s.pickNames||""),g=parseNames(s.grpNames||"");
+  if((s.pickNames&&!p.length)||(s.grpNames&&!g.length))throw Error();
+  clearClassDisplay();
+  $("pickNames").value=p.join("\n");$("grpNames").value=g.join("\n");noRepeat=s.noRepeat!==false;
+  $("noRepeatChip").classList.toggle("on",noRepeat);
+  used=(Array.isArray(s.used)?s.used:[]).filter(function(n){return p.includes(n);});
+  $("grpVal").value=s.grpVal||"3";grpMode=s.grpMode==="num"?"num":"size";
+  $("byCountChip").classList.toggle("on",grpMode==="size");$("byNumChip").classList.toggle("on",grpMode==="num");
+  $("grpValLab").textContent=grpMode==="num"?"Number of groups:":"People per group:";
+  rememberList=true;renderTags();toast("Class opened. Check the list before picking.");
+ }catch(_){toast("Could not open those lists. Use distinct names or codes.");}
+}
+function setupClass(){
+ function resetDisplay(){
+  rememberList=false;clearClassDisplay();$("pickNames").value=$("grpNames").value="";
+  $("pickList").open=false;$("groupList").open=false;
+  try{$("resumeList").hidden=!localStorage.getItem("toolkit");}catch(_){}
+ }
+ window.addEventListener("pagehide",resetDisplay);
+ window.addEventListener("storage",function(e){if(e.key===null||e.key==="toolkit"||e.key==="mbm.teacher.v1.context"||e.key==="mbm.teacher.v1.rosters")resetDisplay();});
+ try{$("resumeList").hidden=!localStorage.getItem("toolkit");}catch(_){}
+ $("resumeList").onclick=openSavedList;
+ $("rememberList").onclick=function(){
+  if(($("pickNames").value.trim()&&!names().length)||($("grpNames").value.trim()&&!parseNames($("grpNames").value).length)){toast("Use unique names or codes.");return;}
+  if(confirm("Replace the saved Toolkit class and remember edits and turns on this device?")){rememberList=true;persist();}
+ };
+ $("newList").onclick=function(){
+  if(!confirm("Clear both lists, groups, turns and this device’s saved Toolkit class?")||!clearSavedClass())return;
+  clearClassDisplay();$("pickNames").value=$("grpNames").value="";
+ };
+ $("promptB").onclick=function(){
+  cancelPick();$("pickList").open=false;
+  $("pickName").textContent=prompts[Math.floor(Math.random()*prompts.length)];
+  $("pickSub").textContent="Point, say it, write or pass.";
+ };
+ ["pickNames","grpNames"].forEach(function(id){
+  $(id).addEventListener("input",function(){
+   clearClassDisplay();renderTags();
+   var v=$(id).value;
+   if(!v.trim()||parseNames(v).length)persist();
+  });
+ });
+}
 
 function setTab(k){
  [["Pick","secPick"],["Timer","secTimer"],["Groups","secGroups"],["Noise","secNoise"]].forEach(function(d){
   $("tab"+d[0]).classList.toggle("on",k===d[0]);$(d[1]).classList.toggle("hidden",k!==d[0]);
  });
+ if(k!=="Pick")cancelPick();
  if(k!=="Noise"&&noiseOn)stopNoise();
  if(k==="Pick")renderTags();
 }
@@ -282,13 +395,13 @@ function renderTags(){
 }
 function doPick(){
  var ns=names();
- if(!ns.length){toast("Add some names first");return;}
- var stage=$("pickName");
+ if(!ns.length){toast("Check the volunteer list. Use distinct names or codes.");return;}
+ cancelPick();$("pickList").open=false;var stage=$("pickName");
  stage.classList.add("spin");
- var ticks=0,iv=setInterval(function(){
+ var ticks=0,iv=pickerInterval=setInterval(function(){
   stage.textContent=ns[Math.floor(Math.random()*ns.length)];
   if(++ticks>11){
-   clearInterval(iv);
+   clearInterval(iv);pickerInterval=null;
    var r=fairPick(ns,used,noRepeat);
    used=r.usedAfter;lastPick=r.pick;
    stage.textContent=r.pick;stage.classList.remove("spin");
@@ -354,7 +467,7 @@ function doGroups(){
  var ns=parseNames($("grpNames").value);
  if(ns.length<2){toast("Add at least two names");return;}
  var val=parseInt($("grpVal").value,10)||3;
- renderGroups(grpMode==="size"?makeGroupsBySize(ns,val):makeGroupsByCount(ns,val));
+ $("groupList").open=false;renderGroups(grpMode==="size"?makeGroupsBySize(ns,val):makeGroupsByCount(ns,val));
  persist();
 }
 
@@ -405,9 +518,9 @@ function init(){
  $("tabGroups").onclick=function(){setTab("Groups");};
  $("tabNoise").onclick=function(){setTab("Noise");};
  $("pickB").onclick=doPick;
- $("pickResetB").onclick=function(){used=[];lastPick=null;$("pickSub").textContent="";renderTags();persist();toast("Turns reset — everyone's back in");};
+ $("pickResetB").onclick=function(){cancelPick();used=[];renderTags();persist();toast("Turns reset — everyone's back in");};
  $("noRepeatChip").onclick=function(){noRepeat=!noRepeat;this.classList.toggle("on",noRepeat);if(!noRepeat){used=[];renderTags();}persist();};
- $("pickNames").addEventListener("input",function(){used=used.filter(function(n){return names().indexOf(n)>=0;});renderTags();persist();});
+ setupClass();
  document.querySelectorAll("[data-sec]").forEach(function(b){b.onclick=function(){document.querySelectorAll("[data-sec]").forEach(function(x){x.classList.toggle("on",x===b);});setTimer(+b.dataset.sec);};});
  $("setCustomB").onclick=function(){var m=parseInt($("customMin").value,10);if(m>0){document.querySelectorAll("[data-sec]").forEach(function(x){x.classList.remove("on");});setTimer(m*60);}};
  $("startB").onclick=startTimer;
@@ -426,11 +539,10 @@ function init(){
  document.addEventListener("visibilitychange",function(){if(document.hidden&&noiseOn)stopNoise();});
  window.addEventListener("resize",function(){if(!noiseOn)drawNoise(0);});
  setTimer(300);drawNoise(0);
- try{var s=JSON.parse(localStorage.getItem("toolkit")||"null");if(s){$("pickNames").value=s.pickNames||"";$("grpNames").value=s.grpNames||"";noRepeat=s.noRepeat!==false;$("noRepeatChip").classList.toggle("on",noRepeat);used=(s.used||[]).filter(function(n){return parseNames(s.pickNames||"").indexOf(n)>=0;});$("grpVal").value=s.grpVal||"3";if(s.grpMode==="num"){grpMode="num";$("byNumChip").classList.add("on");$("byCountChip").classList.remove("on");$("grpValLab").textContent="Number of groups:";}}}catch(e){}
  renderTags();
 }
 init();
 
 </script>
-<script defer src="teacher-workflow.js"></script><script defer src="/hud.js"></script></body>
+<script defer src="teacher-workflow.js"></script></body>
 </html>

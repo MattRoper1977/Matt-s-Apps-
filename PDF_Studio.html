@@ -159,6 +159,9 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
         <h2>Open a PDF to start</h2>
         <p>1&nbsp;·&nbsp;Open a PDF &nbsp; 2&nbsp;·&nbsp;Write, highlight or stamp on it &nbsp; 3&nbsp;·&nbsp;Export to save your copy</p>
         <button id="emptyOpen" class="primary">📂 Open PDF</button>
+        <button class="primary" id="practiceForm">Fill a practice form</button>
+        <button class="second" id="openPractice">Open a practice draft</button>
+        <input type="file" hidden id="practiceFile" accept=".json,application/json">
         <button id="emptyBlank" class="second">Start with a blank page</button>
       </div>
     </div>
@@ -178,17 +181,28 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
   <div id="grid"></div>
 </main>
 
+<div class="modal" id="previewExport" role="dialog" aria-modal="true" aria-labelledby="exportHeading">
+ <div class="sheet" style="width:min(92vw,800px);max-width:100%;max-height:90vh;overflow:auto">
+  <h3 id="exportHeading">Review the finished PDF</h3>
+  <p id="pageReadout" role="status"></p>
+  <div class="acts"><button id="prevExport">Previous</button><button id="nextExport">Next</button></div>
+  <canvas id="exportCanvas" style="display:block;width:100%;margin:12px 0;border:1px solid #d0d7da" aria-label="Current PDF page"></canvas>
+  <div class="acts"><button id="cancelPreview">Keep editing</button><button class="primary" id="savePreview">Save this PDF</button></div>
+ </div>
+</div>
 <div class="modal" id="expModal">
   <div class="sheet">
     <h3>Export PDF</h3>
+    <div id="workingCopy" hidden class="tips">Keep a separate editable practice draft. It contains all the marks on the practice pages, including anything covered up. Keep private details out.
+    <button class="second" id="savePractice">Save practice draft</button></div>
     <label for="expName">File name</label>
     <input type="text" id="expName" value="edited.pdf">
     <label>Which pages?</label>
     <div class="opt"><input type="radio" name="scope" id="scAll" checked><label for="scAll" style="margin:0;font-weight:600;color:var(--ink)">All pages</label></div>
     <div class="opt"><input type="radio" name="scope" id="scSel"><label for="scSel" style="margin:0;font-weight:600;color:var(--ink)" id="scSelLbl">Selected pages</label></div>
-    <div class="acts"><button class="quiet" id="expCancel">Cancel</button><button class="primary" id="expGo">Export ⬇</button></div>
-    <div class="tips" id="flatNote" style="margin-top:12px"><b>Hiding private details?</b> Use <b>Save redacted copy</b>. It saves each page as a flat picture with no text layer and no file details, so anything covered by a black box or an edit cannot be copied, searched or recovered. Text in that copy cannot be selected.</div>
-    <div class="acts"><button class="second" id="expFlat">🔒 Save redacted copy</button></div>
+    <div class="acts"><button class="quiet" id="expCancel">Cancel</button><button class="primary" id="expGo">Preview PDF</button></div>
+    <div class="tips" id="flatNote" style="margin-top:12px"><b>Hiding private details?</b> Use <b>Preview redacted copy</b>. It saves each page as a flat picture with no text layer and no file details, so anything covered by a black box or an edit cannot be copied, searched or recovered. Text in that copy cannot be selected.</div>
+    <div class="acts"><button class="second" id="expFlat">🔒 Preview redacted copy</button></div>
   </div>
 </div>
 
@@ -201,7 +215,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       <li>Made a mistake? <b>Undo ↩</b> or use the <b>Eraser</b>.</li>
       <li>Use the <b>Select</b> tool to move or resize things, or drag empty space to scroll.</li>
       <li><b>✏ Edit text</b> — tap any line of the document's own text to retype it. The original is covered and your words drawn on top in a matching colour; the Eraser brings the original back. Note: in a normal export the old text still exists inside the file underneath, so don't use this to hide sensitive information on its own.</li>
-      <li><b>▮ Redact</b> — drag a solid black box over names or private details. Then choose <b>Save redacted copy</b> when you export: every page is turned into a flat picture, so the hidden words, the text layer and the file details are gone for good. Nothing leaves your device.</li>
+      <li><b>▮ Redact</b> — drag a solid black box over names or private details. Then choose <b>Preview redacted copy</b> when you export: every page is turned into a flat picture, so the hidden words, the text layer and the file details are gone for good. Nothing leaves your device.</li>
       <li><b>Pages</b> tab: reorder, rotate ⟳, duplicate ⧉, delete, or add another PDF to merge.</li>
       <li><b>Export ⬇</b> saves your finished PDF to downloads.</li>
     </ol>
@@ -670,7 +684,7 @@ function commitTed(){
  if(ted.a){
   snap(pg);
   if(!text){
-   if(ted.a.t==="tedit"){ted.a.text="";toast("Line hidden \u2014 use Export \u2192 Save redacted copy to remove it from the file.");}
+   if(ted.a.t==="tedit"){ted.a.text="";toast("Line hidden \u2014 use Export \u2192 Preview redacted copy to remove it from the file.");}
    else pg.annots.splice(pg.annots.indexOf(ted.a),1);
   }
   else{ted.a.text=text;var m=measure(text,ted.a.size);ted.a.bw=m.bw;ted.a.bh=m.bh;}
@@ -691,7 +705,7 @@ function updSubbar(){
  if(!pg){g.innerHTML='<span class="hint">Open a PDF to begin.</span>';}
  else if(t==="select"){g.innerHTML='<span class="hint">Tap something to move or resize it \u00b7 drag empty space to scroll</span>';}
  else if(t==="eraser"){g.innerHTML='<span class="hint">Tap a mark to remove it (including text edits \u2014 the original line comes back)</span>';}
- else if(t==="box"){g.innerHTML='<span class="hint">Drag a black box over private details \u00b7 then Export \u2192 Save redacted copy</span>';}
+ else if(t==="box"){g.innerHTML='<span class="hint">Drag a black box over private details \u00b7 then Export \u2192 Preview redacted copy</span>';}
  else if(t==="tedit"){g.innerHTML='<span class="hint">Tap any outlined line to retype it \u00b7 delete all the words to hide the line</span>';}
  else if(t==="pen"){
   PENC.forEach(function(c){var b=mkBtn("sw"+(state.penC===c?" on":""),"",function(){state.penC=c;updSubbar();},"Pen colour");b.style.background=c;g.appendChild(b);});
@@ -928,6 +942,7 @@ function openExport(scope){
  $("scAll").checked=expScope==="all";
  var it=docs.values().next(),base=(it&&it.value)?String(it.value.name).replace(/\.pdf$/i,""):"edited";
  $("expName").value=base+"_edited.pdf";
+ $("workingCopy").hidden=!state.pages.every(function(pg){return pg.practice===true&&pg.docId==="blank";});
  $("expModal").classList.add("open");
 }
 function segsToD(segs,fx,fy,S){
@@ -1062,11 +1077,98 @@ async function buildFlatPdf(list){
  }
  return await out.save({useObjectStreams:false});
 }
+/* A bounded practice-only file format. It never embeds imported PDFs or undo history. */
+function formMarks(){
+ return [
+  [54,"PRACTICE FORM",26],[98,"Use invented details. You are helping at a games stall.",16],
+  [150,"Example role code · H4       Shift · 11 am       Team · Set-up",15],
+  [215,"1. Type the role code below.",18],[292,"2. Add the start time.",18],
+  [374,"3. Tick the right team.",18],[418,"[    ]  Set-up           [    ]  Packing away",18],
+  [504,"4. Write one question about the shift.",18],
+  [738,"Check your answers. Save a practice draft before exporting.",15]
+ ].map(function(row){
+  var m=measure(row[1],row[2]);
+  return {t:"text",x:38,y:row[0],text:row[1],c:"#15203a",size:row[2],bw:m.bw,bh:m.bh};
+ });
+}
+function practicePages(record){
+ function number(n,min,max){if(typeof n!=="number"||!Number.isFinite(n)||n<min||n>max)throw Error();return n;}
+ function color(c){if(typeof c!=="string"||!/^#[0-9a-f]{6}$/i.test(c))throw Error();return c;}
+ function str(v,max){if(typeof v!=="string"||v.length>max)throw Error();return v;}
+ function annotation(a){
+  if(!a||typeof a!=="object")throw Error();
+  if(a.t==="pen"||a.t==="hl"){
+   if(!Array.isArray(a.pts)||a.pts.length<2||a.pts.length%2||a.pts.length>50000)throw Error();
+   return {t:a.t,pts:a.pts.map(function(n){return number(n,-2000,3000);}),c:color(a.c),w:number(a.w,0.1,100)};
+  }
+  var out={t:a.t,x:number(a.x,-2000,3000),y:number(a.y,-2000,3000)};
+  if(a.t==="text"){
+   out.text=str(a.text,5000);out.c=color(a.c);out.size=number(a.size,1,500);
+   var m=measure(out.text,out.size);out.bw=m.bw;out.bh=m.bh;
+  }else if(a.t==="box"){
+   out.w=number(a.w,0,3000);out.h=number(a.h,0,3000);out.c=color(a.c||"#000000");
+  }else if(a.t==="stamp"&&["tick","cross","star","badge"].includes(a.kind)){
+   out.kind=a.kind;out.s=number(a.s,1,1000);
+   if(a.kind==="badge"){out.label=str(a.label,128);out.c=color(a.c);out.wd=number(a.wd,1,3000);}
+  }else throw Error();
+  return out;
+ }
+ if(!record||record.kind!=="practice-form-v1"||!Array.isArray(record.pages)||!record.pages.length||record.pages.length>25)throw Error();
+ return record.pages.map(function(p){
+  if(![0,90,180,270].includes(p.rot)||!Array.isArray(p.annots)||p.annots.length>400)throw Error();
+  return {id:uid(),docId:"blank",practice:true,idx:0,rot:p.rot,srcRot:0,w:A4[0],h:A4[1],ox:0,oy:0,annots:p.annots.map(annotation),undo:[],redo:[],sel:false};
+ });
+}
+function usePractice(pages){
+ if(state.pages.length)return;
+ state.pages=pages;state.cur=0;state.tool="text";state.txtS=16;state.sel=null;
+ $("exportB").disabled=false;buildRail();updSubbar();switchView("edit");
+ toast("Tap a space to type. Use Stamp for a tick.");
+}
+function downloadBlob(blob,name){
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},6000);
+}
+function saveDraft(){
+ if(!state.pages.length||!state.pages.every(function(pg){return pg.practice===true&&pg.docId==="blank";}))return;
+ try{
+  var record={kind:"practice-form-v1",pages:state.pages.map(function(pg){return {rot:pg.rot,annots:pg.annots};})};
+  var pages=practicePages(record);
+  record.pages=pages.map(function(pg){return {rot:pg.rot,annots:pg.annots};});
+  var blob=new Blob([JSON.stringify(record)],{type:"application/json"});
+  if(blob.size>2000000)throw Error();
+  downloadBlob(blob,"practice-working-copy.json");toast("Keep this practice draft separate from your final PDF.");
+ }catch(e){toast("Cannot save this as an editable practice draft. Keep this tab open.");}
+}
+var exportReview=null;
+function closeReview(){
+ var old=exportReview;exportReview=null;
+ if(old&&old.pdf)old.pdf.destroy();
+ $("previewExport").classList.remove("open");$("exportCanvas").width=0;
+ $("exportB").focus();
+}
+async function previewPage(n){
+ var current=exportReview;
+ if(!current||current.loading||n<1||n>current.pdf.numPages)return;
+ current.loading=true;
+ $("prevExport").disabled=$("nextExport").disabled=$("savePreview").disabled=$("cancelPreview").disabled=true;
+ try{
+  var page=await current.pdf.getPage(n),unit=page.getViewport({scale:1});
+  var vp=page.getViewport({scale:Math.min(1500/unit.width,2100/unit.height,2)});
+  var cv=$("exportCanvas");cv.width=Math.ceil(vp.width);cv.height=Math.ceil(vp.height);
+  await page.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
+  current.number=n;
+  $("pageReadout").textContent=(current.flat?"Redacted":"Standard")+" · Page "+n+" of "+current.pdf.numPages+" · "+current.marks[n-1]+" mark(s). Check every page before saving.";
+  $("prevExport").disabled=n===1;$("nextExport").disabled=n===current.pdf.numPages;
+  $("savePreview").disabled=false;
+ }catch(e){closeReview();toast("Preview unavailable. Your working pages are still open.");}
+ finally{current.loading=false;$("cancelPreview").disabled=false;}
+}
 async function doExport(flat){
  var list=expScope==="sel"?selPages():state.pages.slice();
  if(!list.length){toast("No pages to export.");return;}
  if(!flat&&list.some(function(p){return p.annots.some(function(x){return x.t==="box"||(x.t==="tedit"&&!x.text);});})&&
-    !confirm("This copy still holds the words under your black boxes inside the file. To remove them for good, press Cancel and choose \u201cSave redacted copy\u201d. Export the ordinary copy anyway?"))return;
+    !confirm("This copy still holds the words under your black boxes inside the file. To remove them for good, press Cancel and choose \u201cPreview redacted copy\u201d. Export the ordinary copy anyway?"))return;
  var name=($("expName").value||"edited.pdf").trim();
  if(!/\.pdf$/i.test(name))name+=".pdf";
  if(flat)name=name.replace(/(_edited)?\.pdf$/i,"_redacted.pdf");
@@ -1075,12 +1177,12 @@ async function doExport(flat){
  try{
   var bytes=flat?await buildFlatPdf(list):await buildPdf(list);
   var blob=new Blob([bytes],{type:"application/pdf"});
-  var a=document.createElement("a");
-  a.href=URL.createObjectURL(blob);
-  a.download=name;
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
-  toast(flat?"Redacted copy saved \u2014 hidden text removed \u2713":"Saved \u2014 check your downloads \u2713");
+  var pdf=await pdfjsLib.getDocument({data:bytes.slice(),isEvalSupported:false}).promise;
+  if(pdf.numPages!==list.length){await pdf.destroy();throw Error("Unexpected page count");}
+  exportReview={pdf:pdf,blob:blob,name:name,number:1,flat:flat,marks:list.map(function(pg){return pg.annots.length;})};
+  $("previewExport").classList.add("open");
+  await previewPage(1);
+  if(exportReview)$("cancelPreview").focus();
  }catch(e){
   console.error(e);
   alert("Sorry \u2014 couldn't build that PDF. ("+(e&&e.message?e.message:e)+")");
@@ -1114,6 +1216,7 @@ function setCalm(on){
  try{localStorage.setItem("pdfstudio_calm",on?"1":"0");}catch(e){}
 }
 function onKey(e){
+ if(exportReview){if(e.key==="Escape"&&!exportReview.loading)closeReview();return;}
  var t=e.target;
  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
  var k=(e.key||"").toLowerCase();
@@ -1159,6 +1262,21 @@ function init(){
  $("undoB").onclick=doUndo;$("redoB").onclick=doRedo;
  var pick=function(){$("file").click();};
  $("openB").onclick=pick;$("emptyOpen").onclick=pick;$("addPdfB").onclick=pick;
+ $("practiceForm").onclick=function(){usePractice(practicePages({kind:"practice-form-v1",pages:[{rot:0,annots:formMarks()}]}));};
+ $("savePractice").onclick=saveDraft;
+ $("openPractice").onclick=function(){$("practiceFile").click();};
+ $("practiceFile").onchange=async function(){
+  var f=this.files[0];this.value="";if(!f)return;
+  try{if(f.size>2000000)throw Error();usePractice(practicePages(JSON.parse(await f.text())));}
+  catch(e){toast("Open a valid practice draft. Nothing has been replaced.");}
+ };
+ $("prevExport").onclick=function(){if(exportReview)previewPage(exportReview.number-1);};
+ $("nextExport").onclick=function(){if(exportReview)previewPage(exportReview.number+1);};
+ $("cancelPreview").onclick=closeReview;
+ $("savePreview").onclick=function(){
+  if(!exportReview||exportReview.loading)return;
+  downloadBlob(exportReview.blob,exportReview.name);closeReview();toast("Download started. Check the saved PDF.");
+ };
  $("emptyBlank").onclick=addBlank;$("addBlankB").onclick=addBlank;
  $("file").addEventListener("change",function(){addFiles(this.files);this.value="";});
  $("exportB").onclick=function(){openExport("all");};

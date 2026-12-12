@@ -77,7 +77,7 @@ function openCohort(id){const c=id?byId(state.cohorts,id):{};$("cohortId").value
 function openLearner(id){const l=id?byId(state.learners,id):{};$("learnerId").value=l?.id||"";$("learnerName").value=l?.displayName||"";$("learnerExternal").value=l?.externalId||"";$("learnerNotes").value=l?.notes||"";$("learnerCohortChecks").innerHTML=activeCohorts().map(c=>'<label class="checkrow"><input type="checkbox" value="'+esc(c.id)+'" '+((l?.cohortIds||[]).includes(c.id)?'checked':'')+'><span>'+esc(c.name)+'</span></label>').join("")||'<span class="help">Create a cohort first.</span>';openDialog("learnerDialog")}async function saveLearner(e){e.preventDefault();let l=byId(state.learners,$("learnerId").value);if(!l){l={id:uid("learner"),active:true,createdAt:now()};state.learners.push(l)}l.displayName=$("learnerName").value.trim();l.externalId=$("learnerExternal").value.trim();l.notes=$("learnerNotes").value.trim();l.cohortIds=$$("#learnerCohortChecks input:checked").map(x=>x.value);l.updatedAt=now();await save("saved learner");closeDialog("learnerDialog");renderView(currentView)}
 function openBulk(){if(!activeCohorts().length){toast("Create a cohort first.");return}fillSelect($("bulkCohort"),activeCohorts(),$("learnerCohortFilter").value);$("bulkNames").value="";openDialog("bulkDialog")}async function importBulk(e){e.preventDefault();const cohortId=$("bulkCohort").value,lines=$("bulkNames").value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);let added=0,updated=0;for(const line of lines){const parts=line.split("\t"),external=parts.length>1?parts.shift().trim():"",name=parts.length?parts.join(" ").trim():line;let l=(external&&state.learners.find(x=>x.externalId===external))||state.learners.find(x=>norm(x.displayName)===norm(name));if(!l){l={id:uid("learner"),displayName:name,externalId:external,cohortIds:[],active:true,createdAt:now()};state.learners.push(l);added++}else{if(external&&!l.externalId)l.externalId=external;l.active=true;updated++}if(!l.cohortIds.includes(cohortId))l.cohortIds.push(cohortId);l.updatedAt=now()}await save("imported class list");closeDialog("bulkDialog");toast(added+" added, "+updated+" matched ✓");renderView(currentView)}async function toggleLearner(id){const l=byId(state.learners,id);if(!l)return;l.active=l.active===false;await save((l.active?"restored":"archived")+" learner");renderLearners()}
 function legacyImport(){const names=readLS(LEGACY_ROSTER_KEY,[]);if(!Array.isArray(names)||!names.length){toast("No lesson roster names are stored on this device.");return}if(!activeCohorts().length){toast("Create a cohort first.");return}const cid=$("learnerCohortFilter").value||activeCohorts()[0].id;let added=0;for(const name of names){if(!String(name).trim())continue;let l=state.learners.find(x=>norm(x.displayName)===norm(name));if(!l){l={id:uid("learner"),displayName:String(name).trim(),externalId:"",cohortIds:[],active:true,createdAt:now()};state.learners.push(l);added++}if(!l.cohortIds.includes(cid))l.cohortIds.push(cid)}save("imported legacy lesson roster").then(()=>{toast(added+" learner(s) added from the shared roster.");renderLearners()})}
-function publishRoster(){const id=$("learnerCohortFilter").value;if(!id){toast("Choose one cohort first.");return}const c=byId(state.cohorts,id),learners=activeLearners().filter(l=>(l.cohortIds||[]).includes(id)),plain=learners.map(l=>l.displayName);writeLS(LEGACY_ROSTER_KEY,plain);writeLS(ROSTERS_KEY,{schemaVersion:1,updatedAt:now(),cohorts:activeCohorts().map(co=>({id:co.id,name:co.name,learners:activeLearners().filter(l=>(l.cohortIds||[]).includes(co.id)).map(l=>({id:l.id,displayName:l.displayName,externalId:l.externalId||""}))}))});writeLS(CONTEXT_KEY,Object.assign(readLS(CONTEXT_KEY,{}),{schemaVersion:1,school:state.settings.school,teacher:state.settings.teacher,cohortId:c.id,cohortName:c.name,updatedAt:now()}));toast(plain.length+" names published to the shared lesson roster.")}
+function publishRoster(){const id=$("learnerCohortFilter").value;if(!id){toast("Choose one cohort first.");return}const c=byId(state.cohorts,id),learners=activeLearners().filter(l=>(l.cohortIds||[]).includes(id)),plain=learners.map(l=>l.displayName);writeLS(LEGACY_ROSTER_KEY,plain);writeLS(ROSTERS_KEY,{schemaVersion:1,updatedAt:now(),cohorts:activeCohorts().map(co=>({id:co.id,name:co.name,learners:activeLearners().filter(l=>(l.cohortIds||[]).includes(co.id)).map(l=>({id:l.id,displayName:l.displayName,externalId:l.externalId||""}))}))});const prior=readLS(CONTEXT_KEY,{})||{};writeLS(CONTEXT_KEY,Object.assign(prior,prior.cohortId===c.id?{}:{learnerId:"",learnerName:"",programmeId:"",programmeName:"",unitId:"",unitCode:"",unitTitle:"",criterionCodes:[]},{schemaVersion:1,school:state.settings.school,teacher:state.settings.teacher,cohortId:c.id,cohortName:c.name,updatedAt:now()}));toast(plain.length+" names published to the shared lesson roster.")}
 function renderUnit(u){const cs=(u.criteria||[]).filter(c=>c.active!==false);return'<details><summary>'+esc((u.code?u.code+" · ":"")+u.title)+' '+(u.active===false?'<span class="badge b-inactive">archived</span>':'')+'</summary><div class="inside"><p class="help">'+esc(u.sourceVersion||"No source/version recorded")+'</p><div class="criteriaList">'+(cs.map(c=>'<div class="criterion"><b>'+esc(c.code||"Criterion")+'</b>'+esc(c.text)+(c.evidenceNeeded?'<span class="help"><br>Evidence: '+esc(c.evidenceNeeded)+'</span>':'')+'</div>').join("")||'<span class="help">No active criteria.</span>')+'</div><div class="actionsInline" style="margin-top:10px"><button data-edit-unit="'+esc(u.id)+'">Edit unit</button><button data-toggle-unit="'+esc(u.id)+'">'+(u.active===false?'Restore':'Archive')+'</button></div></div></details>'}
 function renderProgrammes(){const ps=state.programmes;$("programmeList").innerHTML=ps.length?ps.map(p=>{const us=state.units.filter(u=>u.programmeId===p.id);return'<article class="card programme"><div><span class="badge '+(p.active===false?'b-inactive':'b-active')+'">'+(p.active===false?'Archived':'Active')+'</span><h2 style="margin-top:8px">'+esc(p.name)+'</h2><p class="help">'+esc(p.awardingBody)+' · '+esc(p.qualification)+' '+esc(p.level||"")+'<br>Profile: '+esc(framework(p.frameworkId).name)+(p.version?'<br>Version: '+esc(p.version):'')+'</p></div><div class="actionsInline"><button data-edit-programme="'+esc(p.id)+'">Edit</button><button data-new-unit="'+esc(p.id)+'">＋ Unit</button><button data-toggle-programme="'+esc(p.id)+'">'+(p.active===false?'Restore':'Archive')+'</button></div><div>'+us.map(renderUnit).join("")+'</div></article>'}).join(""):'<div class="card empty">No programmes yet.</div>';$$('[data-edit-programme]').forEach(b=>b.onclick=()=>openProgramme(b.dataset.editProgramme));$$('[data-new-unit]').forEach(b=>b.onclick=()=>openUnit(null,b.dataset.newUnit));$$('[data-toggle-programme]').forEach(b=>b.onclick=()=>toggleProgramme(b.dataset.toggleProgramme));$$('[data-edit-unit]').forEach(b=>b.onclick=()=>openUnit(b.dataset.editUnit));$$('[data-toggle-unit]').forEach(b=>b.onclick=()=>toggleUnit(b.dataset.toggleUnit))}
 function openProgramme(id){const p=id?byId(state.programmes,id):{};$("programmeId").value=p?.id||"";fillSelect($("programmeFramework"),FRAMEWORKS.map(x=>({id:x.id,name:x.name})),p?.frameworkId||FRAMEWORKS[0].id);fillSelect($("programmeCohort"),activeCohorts(),p?.cohortId||activeCohorts()[0]?.id||"","No default cohort");$("programmeName").value=p?.name||"";$("programmeBody").value=p?.awardingBody||framework($("programmeFramework").value).body;$("programmeQual").value=p?.qualification||framework($("programmeFramework").value).qual;$("programmeLevel").value=p?.level||"";$("programmeVersion").value=p?.version||"";updateFrameworkNote();openDialog("programmeDialog")}function updateFrameworkNote(){const f=framework($("programmeFramework").value);$("frameworkNote").innerHTML='<b>'+esc(f.name)+'</b>'+esc(f.note);if(!$("programmeId").value){$("programmeBody").value=f.body;$("programmeQual").value=f.qual}applyLevelApplicability(f)}
@@ -101,8 +101,131 @@ function download(blob,name){const a=document.createElement("a");a.href=URL.crea
 function previewRestore(file){busy("Reading backup preview…");file.text().then(text=>{let p;try{p=JSON.parse(text)}catch(e){throw new Error("That file could not be read.")}if(vIsLocked(p)){vaultLocked=p;$("vaultExportPart").hidden=true;$("vaultRestorePart").hidden=false;$("vaultTitle").textContent="Unlock backup";$("vaultPassR").value="";$("vaultMsg").textContent="";openDialog("vaultDialog");return}showRestorePreview(p)}).catch(err=>toast(err.message||"That file could not be read.")).finally(()=>busy(false))}function showRestorePreview(p){if(!p||p.format!=="made-by-matt-data-manager-backup"||!p.state){toast("Not a Data Manager Studio backup");return}restorePayload=p;$("restorePreview").innerHTML='<dl class="kv"><dt>Exported</dt><dd>'+esc(fmtDate(p.exportedAt))+'</dd><dt>Learners</dt><dd>'+((p.state.learners||[]).length)+'</dd><dt>Programmes</dt><dd>'+((p.state.programmes||[]).length)+'</dd><dt>Evidence records</dt><dd>'+((p.state.evidence||[]).length)+'</dd><dt>Attachments</dt><dd>'+((p.attachmentData||[]).length)+'</dd></dl>';$("replaceConfirm").value="";$("replaceRestoreB").disabled=true;openDialog("restoreDialog")}function mergeArray(base,incoming){const map=new Map(base.map(x=>[x.id,x]));for(const item of incoming||[]){const old=map.get(item.id);if(!old||String(item.updatedAt||item.createdAt||"")>String(old.updatedAt||old.createdAt||""))map.set(item.id,item)}return Array.from(map.values())}async function applyRestore(mode){if(!restorePayload)return;busy(mode==="replace"?"Replacing local data…":"Merging backup…");try{const incoming=repair(restorePayload.state),d=await openDB();if(mode==="replace"){await req(d.transaction("attachments","readwrite").objectStore("attachments").clear());state=incoming}else{for(const k of["cohorts","learners","programmes","units","evidence","attachments","audit"])state[k]=mergeArray(state[k],incoming[k]);state.settings=Object.assign({},incoming.settings,state.settings)}for(const a of restorePayload.attachmentData||[]){if(!byId(state.attachments,a.meta.id))state.attachments.push(a.meta);await req(d.transaction("attachments","readwrite").objectStore("attachments").put({id:a.meta.id,blob:b64ToBlob(a.data,a.meta.type)}))}await save(mode+" restored backup",true);closeDialog("restoreDialog");restorePayload=null;toast(mode==="replace"?"Local data replaced from backup ✓":"Backup merged ✓");renderView(currentView)}catch(err){toast(err.message||"Restore failed.")}finally{busy(false)}}
 function csvCell(v){v=String(v??"");return/[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}function downloadCsv(rows,name){download(new Blob([rows.map(r=>r.map(csvCell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}),name)}function exportLearnersCsv(){const rows=[["Internal ID","Centre learner ID","Display name","Cohorts","Status","Evidence records"]];for(const l of state.learners)rows.push([l.id,l.externalId||"",l.displayName,cohortNames(l.cohortIds),l.active===false?"archived":"active",evidenceForLearner(l.id).length]);downloadCsv(rows,"learners-"+day()+".csv")}function exportEvidenceCsv(){const rows=[["Record ID","Type","Status","Learners","Unit","Criteria","Title","Date","Assessor","Decision","Source app","Lesson","Attachments"]];for(const e of state.evidence){const u=byId(state.units,e.unitId),cs=(e.criterionIds||[]).map(id=>criteriaForUnit(e.unitId,true).find(c=>c.id===id)?.code).filter(Boolean);rows.push([e.id,e.recordType,e.status,learnerNames(e.learnerIds),u?u.code+" "+u.title:"",cs.join("; "),e.title,e.observedAt,e.assessor,e.decision,e.sourceApp,e.lessonTitle||e.lessonId,(e.attachmentIds||[]).length])}downloadCsv(rows,"evidence-index-"+day()+".csv")}function coverageRows(unit,cohort){const rows=[["Learner ID","Learner","Unit code","Unit title","Criterion code","Criterion wording","Linked records","Best status"]],learners=activeLearners().filter(l=>!cohort||(l.cohortIds||[]).includes(cohort));for(const l of learners)for(const c of criteriaForUnit(unit.id)){const records=state.evidence.filter(e=>e.status!=="archived"&&(e.learnerIds||[]).includes(l.id)&&e.unitId===unit.id&&(e.criterionIds||[]).includes(c.id)),best=["submitted","ready","review","draft","returned"].find(s=>records.some(r=>r.status===s))||"gap";rows.push([l.id,l.displayName,unit.code,unit.title,c.code,c.text,records.length,best])}return rows}function exportCoverage(){const u=byId(state.units,$("coverageUnitSel").value);if(!u){toast("Choose a unit first.");return}downloadCsv(coverageRows(u,$("coverageCohortSel").value),"coverage-"+(u.code||"unit")+"-"+day()+".csv")}function exportAllCoverage(){const rows=[["Learner ID","Learner","Unit code","Unit title","Criterion code","Criterion wording","Linked records","Best status"]];for(const u of liveUnits())rows.push(...coverageRows(u,"").slice(1));downloadCsv(rows,"all-coverage-"+day()+".csv")}
 async function renderStorageInfo(){if(!navigator.storage?.estimate){$("storageInfo").innerHTML='<p class="help">Storage estimate is unavailable in this browser.</p>';return}const e=await navigator.storage.estimate();$("storageInfo").innerHTML='<p><b>'+bytes(e.usage||0)+'</b> used of approximately '+bytes(e.quota||0)+'.</p><p class="help">Browser storage can still be cleared; keep backups.</p>'}async function askPersist(){if(!navigator.storage?.persist){toast("Persistent storage is unavailable in this browser.");return}toast(await navigator.storage.persist()?"The browser agreed to protect this storage ✓":"The browser did not grant protected storage; keep backups.")}
-function publishContext(){const p=liveProgrammes()[0],u=liveUnits().find(x=>x.programmeId===p?.id),c=byId(state.cohorts,p?.cohortId);writeLS(CONTEXT_KEY,Object.assign(readLS(CONTEXT_KEY,{}),{schemaVersion:1,school:state.settings.school,teacher:state.settings.teacher,programmeId:p?.id||"",programmeName:p?.name||"",unitId:u?.id||"",unitCode:u?.code||"",unitTitle:u?.title||"",cohortId:c?.id||"",cohortName:c?.name||"",updatedAt:now()}))}
-function importHandoffs(){const box=readLS(HANDOFF_KEY,{schemaVersion:1,records:[]}),records=Array.isArray(box.records)?box.records:[];if(!records.length){toast("No app hand-offs are waiting.");return}let imported=0;for(const r of records){if(state.evidence.some(e=>e.handoffId===r.id))continue;let learnerIds=(r.learnerIds||[]).filter(id=>byId(state.learners,id));for(const name of r.learnerNames||[]){const l=state.learners.find(x=>norm(x.displayName)===norm(name));if(l&&!learnerIds.includes(l.id))learnerIds.push(l.id)}const unitId=byId(state.units,r.unit?.id)?.id||state.units.find(u=>r.unit?.code&&norm(u.code)===norm(r.unit.code))?.id||"",cs=criteriaForUnit(unitId),criterionIds=(r.criteria||[]).map(rc=>cs.find(c=>norm(c.code)===norm(rc.code))?.id).filter(Boolean);state.evidence.push({id:uid("evidence"),handoffId:r.id,recordType:r.recordType||"lesson-artifact",status:"draft",learnerIds,unitId,criterionIds,title:r.evidence?.title||"Imported app hand-off",note:r.evidence?.note||"",evidenceType:r.evidence?.type||"digital-work",observedAt:(r.evidence?.capturedAt||r.createdAt||day()).slice(0,10),assessor:r.assessment?.assessor||state.settings.teacher||"",decision:"not-assessed",independence:r.evidence?.independence||"not-recorded",supportProvided:r.evidence?.supportProvided||"",witness:"",witnessRef:"",sourceApp:r.source?.app||"Made by Matt app",lessonId:r.lesson?.lessonId||"",lessonTitle:r.lesson?.title||"",lessonPath:r.lesson?.path||"",attachmentIds:[],createdAt:now(),updatedAt:now(),audit:[{at:now(),by:state.settings.teacher||"Local user",action:"imported hand-off",detail:"Imported as draft; requires review."}]});imported++}box.records=[];box.updatedAt=now();writeLS(HANDOFF_KEY,box);save("imported app hand-offs",true).then(()=>{toast(imported+" hand-off(s) imported as drafts.");renderView(currentView)})}
+function publishContext(){const p=liveProgrammes()[0],u=liveUnits().find(x=>x.programmeId===p?.id),c=byId(state.cohorts,p?.cohortId),prior=readLS(CONTEXT_KEY,{})||{};writeLS(CONTEXT_KEY,Object.assign(prior,prior.cohortId===(c?.id||"")?{}:{learnerId:"",learnerName:""},prior.unitId===(u?.id||"")?{}:{criterionCodes:[]},{schemaVersion:1,school:state.settings.school,teacher:state.settings.teacher,programmeId:p?.id||"",programmeName:p?.name||"",unitId:u?.id||"",unitCode:u?.code||"",unitTitle:u?.title||"",cohortId:c?.id||"",cohortName:c?.name||"",updatedAt:now()}))}
+function readWaitingHandoffs(){
+  const raw=localStorage.getItem(HANDOFF_KEY);
+  if(raw===null)return {schemaVersion:1,records:[]};
+  const box=JSON.parse(raw);
+  if(!Array.isArray(box?.records))throw new Error("The draft queue needs repair.");
+  return box;
+}
+function matchHandoff(r){
+  if((r.learnerIds!=null&&!Array.isArray(r.learnerIds))||(r.learnerNames!=null&&!Array.isArray(r.learnerNames))||(r.criteria!=null&&!Array.isArray(r.criteria)))throw new Error("Invalid draft format.");
+  let cohort;
+  if(r.cohort?.id){
+    cohort=byId(activeCohorts(),r.cohort.id);
+    if(!cohort)throw new Error("The original class is missing or archived.");
+  }else if(norm(r.cohort?.name)){
+    const matches=activeCohorts().filter(c=>norm(c.name)===norm(r.cohort.name));
+    if(matches.length!==1)throw new Error("Check the class name.");
+    cohort=matches[0];
+  }
+  const eligible=activeLearners().filter(l=>!cohort||l.cohortIds?.includes(cohort.id));
+  const learnerIds=[...new Set(r.learnerIds||[])];
+  // Names describe the same learners as the supplied IDs. Never add a second match by name.
+  if(learnerIds.length){
+    if(learnerIds.some(id=>!byId(eligible,id)))throw new Error("A learner ID does not match the active class.");
+    if((r.learnerNames||[]).some(name=>norm(name)&&!learnerIds.some(id=>norm(byId(eligible,id).displayName)===norm(name))))throw new Error("A learner name conflicts with the supplied ID.");
+  }else{
+    for(const name of r.learnerNames||[]){
+      const matches=eligible.filter(l=>norm(name)&&norm(l.displayName)===norm(name));
+      if(!matches.length)throw new Error("No active learner matches in this class.");
+      let match=matches[0];
+      if(matches.length>1){
+        const choices=matches.map((l,i)=>(i+1)+". "+cohortNames(l.cohortIds)+" · "+(l.externalId||l.id));
+        const selected=prompt("Several learners match "+name+". Which learner? Enter the number, or cancel to keep this draft waiting.\n"+choices.join("\n"),"");
+        if(!/^[1-9]\d*$/.test(selected||"")||!matches[Number(selected)-1])throw new Error("Several learners match. Review their class and ID.");
+        match=matches[Number(selected)-1];
+      }
+      if(!learnerIds.includes(match.id))learnerIds.push(match.id);
+    }
+  }
+  const units=liveUnits().filter(u=>{
+    const programme=byId(liveProgrammes(),u.programmeId);
+    return (!r.programme?.id||programme?.id===r.programme.id)&&(!cohort||!programme?.cohortId||programme.cohortId===cohort.id);
+  });
+  let unitId="";
+  if(r.unit?.id||norm(r.unit?.code)){
+    const matches=units.filter(u=>r.unit.id?u.id===r.unit.id:norm(u.code)===norm(r.unit.code));
+    if(matches.length!==1)throw new Error("Check the unit and programme for this class.");
+    unitId=matches[0].id;
+  }
+  const cs=criteriaForUnit(unitId),criterionIds=[];
+  for(const rc of r.criteria||[]){
+    const matches=cs.filter(c=>norm(c.code)===norm(rc?.code));
+    if(matches.length===1)criterionIds.push(matches[0].id);
+    else if(matches.length>1)throw new Error("Several criteria have the same code.");
+  }
+  return {learnerIds,unitId,criterionIds};
+}
+function draftFromHandoff(r){
+  const {learnerIds,unitId,criterionIds}=matchHandoff(r);
+  return {id:uid("evidence"),handoffId:r.id,handoffSource:r,recordType:r.recordType||"lesson-artifact",status:"draft",learnerIds,unitId,criterionIds,title:r.evidence?.title||"Imported app hand-off",note:r.evidence?.note||"",evidenceType:r.evidence?.type||"digital-work",observedAt:(r.evidence?.capturedAt||r.createdAt||day()).slice(0,10),assessor:r.assessment?.assessor||state.settings.teacher||"",decision:"not-assessed",independence:r.evidence?.independence||"not-recorded",supportProvided:r.evidence?.supportProvided||"",witness:"",witnessRef:"",sourceApp:r.source?.app||"Made by Matt app",lessonId:r.lesson?.lessonId||"",lessonTitle:r.lesson?.title||"",lessonPath:r.lesson?.path||"",attachmentIds:[],createdAt:now(),updatedAt:now(),audit:[{at:now(),by:state.settings.teacher||"Local user",action:"imported hand-off",detail:"Imported as draft; requires review."}]};
+}
+async function commitHandoffs(next,revision){
+  const d=await openDB();
+  await new Promise((resolve,reject)=>{
+    const tx=d.transaction("state","readwrite"),store=tx.objectStore("state"),current=store.get(STATE_KEY);
+    tx.oncomplete=()=>resolve();
+    tx.onabort=()=>reject(tx.error||new Error("The save did not complete."));
+    current.onsuccess=()=>{
+      try{
+        if((current.result?.revision||0)!==revision||state.revision!==revision)throw new Error("The register changed. Reload before trying again.");
+        store.put(next,STATE_KEY);
+      }catch(error){tx.abort();reject(error);}
+    };
+  });
+}
+let handoffBusy=false;
+async function importHandoffs(){
+  if(handoffBusy)return;
+  handoffBusy=true;
+  let saved=false;
+  try{
+    const {records}=readWaitingHandoffs();
+    if(!records.length){toast("No app hand-offs are waiting.");return;}
+    const accepted=new Set(),held=[],seen=new Map(),conflicts=new Set(),drafts=[];
+    for(const r of records){
+      if(typeof r?.id!=="string"||!r.id.trim())continue;
+      const content=JSON.stringify(r);
+      if(seen.has(r.id)&&seen.get(r.id)!==content)conflicts.add(r.id);
+      seen.set(r.id,content);
+    }
+    for(const [i,r] of records.entries()){
+      const content=JSON.stringify(r);
+      if(accepted.has(content))continue;
+      try{
+        if(typeof r?.id!=="string"||!r.id.trim()||!r.evidence||typeof r.evidence!=="object")throw new Error("Missing work ID or evidence.");
+        if(conflicts.has(r.id))throw new Error("Different drafts share a work ID. Check both versions.");
+        const prior=state.evidence.find(e=>e.handoffId===r.id);
+        if(prior){
+          if(JSON.stringify(prior.handoffSource)!==content)throw new Error("This work ID already exists. Check the saved version.");
+        }else drafts.push(draftFromHandoff(r));
+        accepted.add(content);
+      }catch(error){held.push("Draft "+(i+1)+" · "+error.message);}
+    }
+    if(accepted.size){
+      busy("Saving drafts on this device…");
+      const next={...state,evidence:state.evidence.concat(drafts)};
+      if(drafts.length){
+        next.updatedAt=now();next.revision++;
+        next.audit=[{id:uid("audit"),at:next.updatedAt,by:state.settings.teacher||"Local user",action:"imported app hand-offs"},...state.audit].slice(0,200);
+      }
+      await commitHandoffs(next,state.revision);
+      state=next;saved=true;
+      // Only acknowledge the exact versions committed. Drafts arriving during the save stay queued.
+      const latest=readWaitingHandoffs();
+      latest.records=latest.records.filter(r=>!accepted.has(JSON.stringify(r)));
+      latest.updatedAt=now();
+      if(!writeLS(HANDOFF_KEY,latest))throw new Error("Could not update the queue.");
+      renderBackupBanner();renderView(currentView);
+    }
+    toast(drafts.length+" draft(s) imported. "+held.length+" held for review.");
+    if(held.length)alert("These drafts are still waiting on this device.\n"+held.join("\n"));
+  }catch(error){
+    alert(saved?"Drafts were saved. Reopen Data Manager and retry any waiting hand-offs.":"Import stopped. Drafts have been kept on this device. "+error.message);
+  }finally{busy(false);handoffBusy=false;}
+}
 function bindActions(){$$('[data-action="new-evidence"]').forEach(b=>b.onclick=()=>openEvidence());$$('[data-action="import-handoffs"]').forEach(b=>b.onclick=importHandoffs)}
 function bind(){ $$('nav [data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));$$('[data-close]').forEach(b=>b.onclick=()=>closeDialog(b.closest("dialog")));$$('dialog').forEach(d=>d.addEventListener("click",e=>{if(e.target===d)closeDialog(d)}));$("helpB").onclick=()=>openDialog("helpDialog");$("quickBackupB").onclick=exportBackup;$("addCohortB").onclick=()=>openCohort();$("cohortForm").onsubmit=saveCohort;$("addLearnerB").onclick=()=>openLearner();$("learnerForm").onsubmit=saveLearner;$("bulkLearnerB").onclick=openBulk;$("bulkForm").onsubmit=importBulk;$("legacyImportB").onclick=legacyImport;$("publishRosterB").onclick=publishRoster;$("learnerCohortFilter").onchange=renderLearners;$("learnerSearch").oninput=renderLearners;$("addProgrammeB").onclick=()=>openProgramme();$("programmeForm").onsubmit=saveProgramme;$("programmeFramework").onchange=updateFrameworkNote;$("unitForm").onsubmit=saveUnit;$("evidenceForm").onsubmit=saveEvidence;$("evUnit").onchange=()=>renderEvCriteria([]);for(const id of["evidenceStatusFilter","evidenceUnitFilter","evidenceLearnerFilter"])$(id).onchange=renderEvidence;$("evidenceSearch").oninput=renderEvidence;$("coverageUnitSel").onchange=renderCoverage;$("coverageCohortSel").onchange=renderCoverage;$("coverageCsvB").onclick=exportCoverage;$("queueStatusFilter").onchange=renderQueue;$("backupB").onclick=exportBackup;$("vaultLockB").onclick=lockBackupClick;$("vaultPlainB").onclick=()=>writeBackup("");$("vaultUnlockB").onclick=unlockBackupClick;$("restoreB").onclick=()=>$("restoreFile").click();$("restoreFile").onchange=e=>{if(e.target.files[0])previewRestore(e.target.files[0]);e.target.value=""};$("replaceConfirm").oninput=e=>$("replaceRestoreB").disabled=e.target.value!=="REPLACE LOCAL DATA";$("mergeRestoreB").onclick=()=>applyRestore("merge");$("replaceRestoreB").onclick=()=>applyRestore("replace");$("learnersCsvB").onclick=exportLearnersCsv;$("evidenceCsvB").onclick=exportEvidenceCsv;$("allCoverageCsvB").onclick=exportAllCoverage;$("persistStorageB").onclick=askPersist;$("settingsForm").onsubmit=saveSettings;bindActions()}
 load().then(()=>{bind();renderBackupBanner();setView("dashboard")}).catch(err=>{console.error(err);document.body.innerHTML='<main><div class="notice bad"><b>Data Manager could not start.</b>'+esc(err.message||err)+'</div></main>'});

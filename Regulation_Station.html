@@ -3,6 +3,7 @@
 <head>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMTYxRDNEIi8+PHBhdGggZD0iTTI2IDc2IEwyNiAzMCBMNTAgNTUgTDc0IDMwIEw3NCA3NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFMkQ0IiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=">
 <meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Regulation Station — Made by Matt</title>
 <style>
@@ -45,7 +46,10 @@ h1{font-size:clamp(24px,5vw,32px);font-weight:800;text-align:center;margin:8px 0
 #orb{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 32%,var(--accSoft),var(--acc));opacity:.9;transform:scale(.55);box-shadow:0 0 60px rgba(124,111,176,.35)}
 #orbLab{position:relative;z-index:2;font-size:26px;font-weight:800;color:#fff;text-shadow:0 1px 8px rgba(58,54,84,.35);text-align:center}
 #orbSub{position:absolute;bottom:-38px;width:100%;text-align:center;color:var(--mut);font-weight:700;font-size:15px}
-body.still #orb{transition:opacity 1s;transform:scale(.85)!important}
+body.still #orb{transform:scale(.85)!important;opacity:.9!important}
+body.still *,body.still{animation:none!important;transition:none!important}
+body.still #musBar,body.still #ringWrap svg{visibility:hidden}
+@media(max-width:455px){#brand{flex-basis:100%;justify-content:center}#top .sp{display:none}#top{justify-content:center}}
 /* grounding dots */
 .dots{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:4px}
 .dot{width:58px;height:58px;border-radius:50%;background:var(--accSoft);box-shadow:none;font-size:22px;min-height:58px;padding:0}
@@ -74,6 +78,31 @@ input[type=range]{accent-color:var(--acc);width:100%;height:34px}
 .acts{display:flex;gap:10px;margin-top:16px}
 .acts button{flex:1}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* These controls remain available without making a choice. */
+[hidden]{display:none!important}
+#top{flex-wrap:wrap}
+#returns{display:flex;gap:10px;justify-content:center;padding:6px 14px 10px;flex:none}
+#returns button,#quiet button{min-height:48px;min-width:0;padding:8px 14px;font-size:16px;background:var(--card,#fff);color:var(--ink);border:1px solid var(--line)}
+#returns button{flex:1;max-width:250px}
+#returns .rejoin,#quiet .rejoin{background:#253e59;color:#fff;border-color:#253e59}
+#quiet{display:flex;align-items:center;flex:1;min-height:0;overflow:auto;text-align:center;padding:24px}
+#quiet div{margin:auto;max-width:24rem}
+#quiet h1{margin:0 0 12px;font-size:clamp(24px,5vw,32px)}
+#quiet p{font-size:18px;line-height:1.55;margin:0 0 20px}
+#quiet button{display:block;width:100%;margin:12px 0;box-shadow:none;transition:none;transform:none}
+#quiet button:focus-visible,#returns button:focus-visible,.sheet a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.sheet a{color:inherit}
+body.quiet,body.quiet *{transition:none!important;animation:none!important}
+body.dusk #returns .rejoin,body.dusk #quiet .rejoin{background:#dce7fb;color:#171c2e}
+@media(max-width:520px),(max-height:440px){
+ #top{padding:6px 10px;gap:6px}
+ #brand .wm span,#brand svg{display:none}
+ #top button{padding:0 9px;min-width:42px}
+ #returns{padding:4px 10px 8px}
+ #returns button{padding:6px 8px;font-size:15px}
+}
+@media(max-height:350px){#brand{display:none}}
 </style>
 </head>
 <body>
@@ -88,10 +117,22 @@ input[type=range]{accent-color:var(--acc);width:100%;height:34px}
   </div>
   <div class="sp"></div>
   <button id="homeB" title="Start again" aria-label="Back to start">⌂</button>
-  <button id="duskB" title="Dusk mode" aria-label="Dusk mode">🌙</button>
-  <button id="stillB" title="Still mode (less movement)" aria-label="Still mode">〜</button>
+  <button id="duskB" title="Dusk mode" aria-label="Dusk mode" aria-pressed="false">🌙</button>
+  <button id="stillB" title="Reduce movement" aria-label="Reduce movement" aria-pressed="false">〜</button>
   <button id="helpB" title="For staff" aria-label="Staff guidance">?</button>
 </header>
+<div id="returns" role="group" aria-label="Any time">
+  <button id="pauseB">Still screen</button>
+  <button class="rejoin">Back to task</button>
+</div>
+<section id="quiet" hidden aria-labelledby="quietTitle">
+  <div>
+    <h1 id="quietTitle" tabindex="-1">Take your time</h1>
+    <p>Go back when you’re ready. You don’t need to explain.</p>
+    <button class="rejoin">Back to task</button>
+    <button id="freshB">Start again</button>
+  </div>
+</section>
 
 <div id="scr"></div>
 
@@ -102,9 +143,12 @@ input[type=range]{accent-color:var(--acc);width:100%;height:34px}
     <ul>
       <li><b>Nothing is recorded.</b> Whatever a pupil taps is forgotten when they leave the screen — there is no log for the next pupil (or anyone) to find.</li>
       <li><b>Breathe</b> works well on the projector for a whole-class settle after break.</li>
-      <li><b>Still mode 〜</b> calms the animation right down; <b>Dusk 🌙</b> softens the screen for low-light spaces. Sounds are generated on the device and start silent until turned up.</li>
+      <li><b>Reduce movement 〜</b> calms the animation right down; <b>Dusk 🌙</b> softens the screen for low-light spaces. Sounds are generated on the device and play when you select one.</li>
       <li>This is a settling tool, not support in itself. A pupil in real distress needs an adult, not an app — follow the usual safeguarding route.</li>
     </ul>
+    <p>Choose <b>Still screen</b> for a quiet page. This clears your choices, as does switching tabs. <b>Back to task</b> opens Now / Next without sharing your answers.</p>
+    <button class="rejoin">Back to task</button>
+    <p><a href="./index.html" rel="noreferrer">All studios</a></p>
     <div class="acts"><button class="primary" id="helpClose">Close</button></div>
   </div>
 </div>
@@ -175,7 +219,7 @@ var ACTS={
 };
 
 /* ===================== sound engine (all synthesized) ===================== */
-var AC=null,SND={master:null,nodes:[],kind:null,fadeT:null};
+var AC=null,finishFade=null,SND={master:null,nodes:[],kind:null,fadeT:null};
 function ensureAC(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==="suspended")AC.resume();return AC;}
 function noiseBuf(brown){
  var sr=AC.sampleRate,n=sr*2,b=AC.createBuffer(1,n,sr),d=b.getChannelData(0),v=0,i;
@@ -227,25 +271,49 @@ function startSound(kind,vol){
 }
 function setSoundVol(v){if(SND.master&&AC)SND.master.gain.setTargetAtTime(v,AC.currentTime,0.2);}
 function stopSound(now){
+ if(finishFade)finishFade();
  if(!SND.master)return;
  var m=SND.master,nodes=SND.nodes;
  SND.master=null;SND.nodes=[];SND.kind=null;
  if(AC){
-  m.gain.setTargetAtTime(0,AC.currentTime,now?0.05:0.6);
-  setTimeout(function(){
+  finishFade=function(){
+   clearTimeout(SND.fadeT);SND.fadeT=null;finishFade=null;
    nodes.forEach(function(n){try{n.stop();}catch(e){}});
    try{m.disconnect();}catch(e){}
-  },now?150:2200);
+  };
+  if(now)finishFade();
+  else{
+   m.gain.setTargetAtTime(0,AC.currentTime,0.6);
+   SND.fadeT=setTimeout(finishFade,2200);
+  }
  }
 }
 
 /* ===================== screen machine ===================== */
-var RAF=null,wakeLock=null;
-function stopLoop(){if(RAF)cancelAnimationFrame(RAF);RAF=null;}
-function getWake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(w){wakeLock=w;}).catch(function(){});}catch(e){}}
-function dropWake(){if(wakeLock){try{wakeLock.release();}catch(e){}wakeLock=null;}}
+var RAF=null,wakeLock=null,wakeVersion=0,paneTimer=null;
+function stopLoop(){if(RAF!==null)cancelAnimationFrame(RAF);RAF=null;}
+function getWake(){
+ if(!navigator.wakeLock||wakeLock)return;
+ var version=++wakeVersion;
+ try{navigator.wakeLock.request("screen").then(function(lock){
+  if(version!==wakeVersion)return lock.release();
+  wakeLock=lock;
+ }).catch(function(){});}catch(e){}
+}
+function dropWake(){
+ wakeVersion++;
+ if(wakeLock){try{wakeLock.release();}catch(e){}wakeLock=null;}
+}
+function stopPane(){
+ stopLoop();dropWake();clearTimeout(paneTimer);paneTimer=null;
+}
+function clearStation(){
+ stopPane();stopSound(true);
+ if(AC){try{AC.close().catch(function(){});}catch(e){}AC=null;}
+ $("scr").textContent="";
+}
 function pane(html){
- stopLoop();dropWake();
+ stopPane();
  var s=$("scr");s.innerHTML="";
  var p=document.createElement("div");p.className="pane";p.innerHTML=html;
  s.appendChild(p);
@@ -319,7 +387,7 @@ function scrBreathe(){
   '<div id="orbWrap"><div id="orb"></div><div id="orbLab">Ready\u2026</div><div id="orbSub"></div></div>'+
   '<p class="sub" id="cyc" style="margin-top:34px"></p>'+
   '<button class="ghost" id="doneB">I\u2019m done</button>');
- var key="box",t0=null,still=document.body.classList.contains("still");
+ var key="box",t0=null;
  var row=p.querySelector("#patRow");
  Object.keys(PATTERNS).forEach(function(k){
   var b=document.createElement("button");b.className="chip"+(k===key?" on":"");
@@ -344,8 +412,7 @@ function scrBreathe(){
    lastLab=ph.label;
   }
   var sc=orbScale(ph.label,ph.frac,prevIn);
-  if(!still)orb.style.transform="scale("+sc.toFixed(3)+")";
-  else orb.style.opacity=(0.45+0.45*((sc-0.55)/0.45)).toFixed(2);
+  if(!document.body.classList.contains("still"))orb.style.transform="scale("+sc.toFixed(3)+")";
   lab.textContent=ph.label;
   sub.textContent=Math.ceil(pat.phases[ph.i][1]*(1-ph.frac))+"";
   cyc.textContent="Round "+(Math.floor(t/patternTotal(pat))+1)+" \u00b7 stay as long as you like";
@@ -370,7 +437,7 @@ function scrGround(){
    d.onclick=function(){
     if(this.classList.contains("on"))return;
     this.classList.add("on");this.textContent="\u2713";
-    if(++done>=g[3])setTimeout(next,650);
+    if(++done>=g[3])paneTimer=setTimeout(next,650);
    };
    box.appendChild(d);
   }
@@ -387,7 +454,6 @@ function scrGround(){
 /* ---- muscle release ---- */
 function scrMuscle(){
  var i=0;
- getWake();
  function show(){
   var m=MUSCLE[i];
   var p=pane('<h1>Squeeze & let go</h1>'+
@@ -397,6 +463,7 @@ function scrMuscle(){
    '<div id="musBar"><div id="musFill"></div></div>'+
    '<p class="sub" id="musLab"></p>'+
    '<button class="ghost" id="skipB">Skip</button>');
+  getWake();
   var fill=p.querySelector("#musFill"),labE=p.querySelector("#musLab");
   var t0=null,tense=m[3],rel=m[4],total=tense+rel;
   function loop(ts){
@@ -427,7 +494,7 @@ function scrSounds(){
   '<div class="chiprow" id="offRow"><button class="chip" data-m="0">Keep going</button><button class="chip" data-m="5">Stop after 5 min</button><button class="chip" data-m="10">Stop after 10 min</button></div>'+
   '<button class="ghost" id="doneB">I\u2019m done</button>');
  var kinds=[["rain","\uD83C\uDF27 Rain"],["waves","\uD83C\uDF0A Waves"],["breeze","\uD83C\uDF43 Breeze"],["hum","\uD83C\uDFB5 Soft hum"]];
- var row=p.querySelector("#sndRow"),vol=p.querySelector("#volR"),offT=null;
+ var row=p.querySelector("#sndRow"),vol=p.querySelector("#volR");
  kinds.forEach(function(k){
   var b=document.createElement("button");b.className="chip";b.textContent=k[1];
   b.onclick=function(){
@@ -443,12 +510,12 @@ function scrSounds(){
   if(i===0)b.classList.add("on");
   b.onclick=function(){
    p.querySelector("#offRow").querySelectorAll(".chip").forEach(function(x){x.classList.toggle("on",x===b);});
-   clearTimeout(offT);
+   clearTimeout(paneTimer);
    var m=+b.dataset.m;
-   if(m)offT=setTimeout(function(){stopSound(false);},m*60000);
+   if(m)paneTimer=setTimeout(function(){stopSound(false);},m*60000);
   };
  });
- btn(p,"#doneB",function(){clearTimeout(offT);scrDone("Quiet restored.");});
+ btn(p,"#doneB",function(){stopSound(false);scrDone("Quiet restored.");});
 }
 
 /* ---- quiet timer ---- */
@@ -501,39 +568,74 @@ function scrTimer(){
 }
 
 /* ===================== chrome & init ===================== */
+
+/* A private exit. Clear local state before leaving or entering the back/forward cache. */
+function quietScreen(){
+ document.body.classList.add("quiet");
+ $("helpModal").classList.remove("open");
+ $("top").hidden=$("returns").hidden=$("scr").hidden=true;
+ clearStation();
+ $("quiet").hidden=false;
+ if(!document.hidden)$("quietTitle").focus();
+}
+function startFresh(){
+ $("quiet").hidden=true;
+ document.body.classList.remove("quiet");
+ $("top").hidden=$("returns").hidden=$("scr").hidden=false;
+ scrHome();
+ var title=$("scr").querySelector("h1");
+ title.tabIndex=-1;title.focus();
+}
+function initReturn(){
+ $("pauseB").onclick=quietScreen;
+ $("freshB").onclick=startFresh;
+ document.querySelectorAll(".rejoin").forEach(function(button){
+  button.onclick=function(){
+   quietScreen();
+   window.location.replace("./NowNext_Board.html");
+  };
+ });
+ window.addEventListener("pagehide",quietScreen);
+ document.addEventListener("visibilitychange",function(){
+  if(document.hidden)quietScreen();
+  else if(!$("quiet").hidden)$("quietTitle").focus();
+ });
+}
+
 function init(){
+ initReturn();
  $("homeB").onclick=scrHome;
  $("duskB").onclick=function(){
   var on=!document.body.classList.contains("dusk");
   document.body.classList.toggle("dusk",on);
   this.textContent=on?"\u2600\uFE0F":"\uD83C\uDF19";
-  try{localStorage.setItem("regstation_dusk",on?"1":"0");}catch(e){}
+  this.setAttribute("aria-pressed",String(on));
  };
  $("stillB").onclick=function(){
   var on=!document.body.classList.contains("still");
   document.body.classList.toggle("still",on);
   this.style.background=on?"var(--acc)":"";
   this.style.color=on?"#fff":"";
-  try{localStorage.setItem("regstation_still",on?"1":"0");}catch(e){}
+  this.setAttribute("aria-pressed",String(on));
  };
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
  $("helpModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});
  document.addEventListener("keydown",function(e){
+  if(!$("quiet").hidden)return;
+  if(e.key==="Escape"&&$("helpModal").classList.contains("open")){
+   $("helpModal").classList.remove("open");$("helpB").focus();return;
+  }
+
   var t=e.target;
   if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
   if(e.key==="Escape")scrHome();
  });
- try{
-  if(localStorage.getItem("regstation_dusk")==="1"){document.body.classList.add("dusk");$("duskB").textContent="\u2600\uFE0F";}
-  if(localStorage.getItem("regstation_still")==="1"){document.body.classList.add("still");$("stillB").style.background="var(--acc)";$("stillB").style.color="#fff";}
- }catch(e){}
- if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.body.classList.add("still");
- document.addEventListener("visibilitychange",function(){if(document.hidden)stopSound(true);});
+ if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)$("stillB").click();
  scrHome();
 }
 init();
 
 </script>
-<script defer src="/hud.js"></script></body>
+</body>
 </html>

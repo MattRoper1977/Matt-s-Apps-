@@ -54,6 +54,12 @@ button:disabled{opacity:.4;cursor:default}
 #toast{position:fixed;left:50%;bottom:74px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 @media (max-width:760px){.hint{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+#outline{padding:10px 16px;max-height:45vh;overflow:auto;background:#fff;border-bottom:1px solid var(--line)}
+#outline h3{margin:4px 0}#ideaList{padding:0;list-style:none}#ideaList li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:7px 0}
+#ideaList li label{display:flex;gap:8px;align-items:center;flex:1 1 220px;min-height:44px;overflow-wrap:anywhere}
+#ideaList input{width:20px;height:20px;flex-shrink:0}#ideaList button{background:#f2eaff;min-height:42px}
+#promptCopy{display:block;font:inherit;width:100%;margin:8px 0;border-radius:10px;padding:8px}
+#toolbar{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -73,10 +79,19 @@ button:disabled{opacity:.4;cursor:default}
 <div id="toolbar">
   <span class="hint">Tap a bubble to select · the + under it adds a linked idea · double-tap to rename</span>
   <span class="sp" style="flex:1"></span>
+  <button class="tbtn" id="outlineB" aria-controls="outline" aria-expanded="false">Outline</button>
   <button class="tbtn" id="colourB">🎨 Colour</button>
   <button class="tbtn" id="linkB">🔗 Link two</button>
   <button class="tbtn" id="clearB">🧹 Clear</button>
 </div>
+<section id="outline" hidden aria-label="Keyboard outline">
+ <h3>Choose three bubbles</h3>
+ <p>Use Tab and Space to pick ideas. Use Earlier or Later to put them in order.</p>
+ <ul id="ideaList"></ul>
+ <p id="outlineStatus" role="status"></p>
+ <textarea readonly aria-label="Ordered ideas" id="promptCopy" rows="3"></textarea>
+ <button id="copyIdeas" disabled>Copy three ideas for Writing Frames</button>
+</section>
 <div id="canvasWrap">
   <svg id="svg"></svg>
   <!-- nodes are absolutely-positioned divs added here -->
@@ -159,7 +174,40 @@ function persist(){try{localStorage.setItem("mindmap",JSON.stringify({nodes:node
 function wrapEl(){return $("canvasWrap");}
 
 /* ===================== render ===================== */
+var outlineIds=[];
+function renderOutline(){
+ outlineIds=outlineIds.filter(function(id){return nodeById(nodes,id);});
+ var list=$("ideaList"),focus=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.outline;
+ list.textContent="";
+ var restore;
+ nodes.forEach(function(n){
+  var li=document.createElement("li"),label=document.createElement("label"),check=document.createElement("input"),i=outlineIds.indexOf(n.id);
+  check.type="checkbox";check.checked=i>=0;check.disabled=i<0&&outlineIds.length>=3;
+  check.dataset.outline=n.id;
+  if(focus===n.id)restore=check;
+  check.onchange=function(){if(check.checked&&outlineIds.length<3)outlineIds.push(n.id);else outlineIds=outlineIds.filter(function(id){return id!==n.id;});renderOutline();};
+  label.append(check,document.createTextNode((i>=0?(i+1)+" · ":"")+n.text));
+  li.appendChild(label);
+  function action(text,fn,off){
+   var b=document.createElement("button");b.textContent=text;b.disabled=!!off;b.onclick=fn;
+   b.setAttribute("aria-label",text+" · "+n.text);b.dataset.outline=n.id+text;
+   if(focus===n.id+text)restore=off?check:b;li.appendChild(b);
+  }
+  action("Edit",function(){openRename(n);});
+  if(i>=0)[-1,1].forEach(function(delta){
+   action(delta<0?"Earlier":"Later",function(){
+    outlineIds.splice(i,1);outlineIds.splice(i+delta,0,n.id);renderOutline();
+   },i+delta<0||i+delta>=outlineIds.length);
+  });
+  list.appendChild(li);
+ });
+ var lines=outlineIds.map(function(id){return nodeById(nodes,id).text.replace(/[\r\n]+/g," ");});
+ $("promptCopy").value=lines.join("\n");$("copyIdeas").disabled=lines.length!==3;
+ $("outlineStatus").textContent=lines.length===3?"Paste these into Use my three ideas in Writing Frames.":lines.length+" of 3 chosen.";
+ if(restore)restore.focus();
+}
 function render(){
+ if(!$("outline").hidden)renderOutline();
  var wrap=wrapEl();
  /* remove old node divs */
  Array.prototype.slice.call(wrap.querySelectorAll(".node")).forEach(function(e){e.remove();});
@@ -299,6 +347,14 @@ function wrapLines(x,text,maxW){var words=String(text).split(/\s+/),lines=[],cur
 
 /* ===================== init ===================== */
 function init(){
+ $("outlineB").onclick=function(){
+  $("outline").hidden=!$("outline").hidden;this.setAttribute("aria-expanded",String(!$("outline").hidden));render();
+ };
+ $("copyIdeas").onclick=async function(){
+  if(outlineIds.length!==3)return;
+  var field=$("promptCopy");try{await navigator.clipboard.writeText(field.value);toast("Paste your three lines in Writing Frames.");}
+  catch(e){field.focus();field.select();toast("Copy the selected lines into Writing Frames.");}
+ };
  $("addB").onclick=addLooseNode;
  $("linkB").onclick=function(){
   if(nodes.length<2){toast("Add at least two ideas first");return;}

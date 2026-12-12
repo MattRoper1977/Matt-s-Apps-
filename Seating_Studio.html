@@ -64,6 +64,20 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 @media (max-width:760px){.grp .lbl{display:none}#top .lbl2{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01s!important}}
+body.neutral #toolbar,body.neutral #palette,body.neutral #mbm-teacher-launcher,body.neutral #helpB,body.neutral #restoreB{display:none!important}
+#toolbar{overflow:auto;max-height:30vh}
+#seatStatus{font-size:14px;font-weight:700}
+.desk:focus-visible{outline:3px solid #165db4;outline-offset:3px}
+.desk{overflow-wrap:anywhere}
+.desk small{position:absolute;top:2px;left:5px;font-size:11px;color:#444}
+body.neutral .desk{background:#ede4fc;border:2px solid #6349a7;color:#15203a;cursor:default;font-size:21px}
+@media print{#top,#toolbar,#palette,#mbm-teacher-launcher,#toast,.modal{display:none!important}
+body:not(.neutral) #room{display:none}body:not(.neutral)::before{content:"Preview desk numbers before printing."}}
+
+.viewLine{position:absolute;height:4px;transform-origin:left center;background:#106b5d;pointer-events:none;opacity:.85}
+#top #sightB[hidden],#top #restoreB[hidden]{display:none}
+#top #sightB[aria-pressed=true]{background:#155f56}
+@media print{.viewLine{display:none}}
 </style>
 
 <!-- mbm-teacher-workflow:v1 -->
@@ -80,7 +94,12 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
     <div class="wm"><b>Seating Plan Studio</b><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
-  <button id="exportB" class="primary">⬇<span class="lbl2"> Save</span></button>
+  <a href="./" style="color:white;font-weight:700;font-size:14px">Studios</a>
+  <span id="seatStatus" role="status"></span>
+  <button id="restoreB" hidden>Open saved plan</button>
+  <button id="sightB" hidden>Check view</button>
+  <button id="previewB" aria-pressed="false">Preview desk numbers</button>
+  <button id="exportB" class="primary">Save plan</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
 <div id="toolbar">
@@ -93,6 +112,7 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
    <button class="tbtn" id="keepApartB">⚠ Keep apart</button>
   </div>
   <div class="grp">
+   <button class="tbtn" id="lateB">Suggest seat</button>
    <button class="tbtn" id="autoB">🎲 Auto-fill</button>
    <button class="tbtn" id="clearSeatsB">↺ Clear seats</button>
   </div>
@@ -129,7 +149,8 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
     <h3>Class list</h3>
     <label for="pupilsText">One name per line</label>
     <textarea id="pupilsText" rows="9" placeholder="Sam Ahmed&#10;Jo Bell&#10;..."></textarea>
-    <div class="acts"><button id="pupilsCancel">Cancel</button><button class="primary" id="pupilsSave">Save list</button></div>
+    <div class="tips">Use unique codes, one per line or a JSON list. Update this class to keep the same seats. Switch class to clear every seat and pair rule, including matching names.</div>
+    <div class="acts"><button id="pupilsCancel">Cancel</button><button id="pupilsSave">Update this class</button><button class="primary" id="classSwitch">Switch class</button></div>
   </div>
 </div>
 
@@ -151,9 +172,9 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
       <li>Tap a pupil in the tray, then tap a desk to seat them — or drag them onto a desk.</li>
       <li>Set <b>⚠ Keep apart</b> pairs; desks flash red if those two end up side by side.</li>
       <li><b>🎲 Auto-fill</b> seats everyone randomly (respecting keep-apart where it can).</li>
-      <li><b>⬇ Save</b> downloads your plan as a picture to print or display.</li>
+      <li><b>⬇ Save</b> offers a desk-number picture or a staff copy with names. Neither shows pair rules.</li>
     </ol>
-    <div class="tips">Your plan autosaves on this device, so it's here next lesson. Everything stays private to you.</div>
+    <div class="tips">Saved plans are on this device. Only open them away from the class. Use the desk number preview for a shared screen. Select a pupil, then use Suggest seat or press Enter on a desk. Arrow keys move a desk.</div>
     <div class="acts"><button class="primary" id="helpClose">Got it</button></div>
   </div>
 </div>
@@ -167,7 +188,30 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
 function $(id){return document.getElementById(id);}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 var _id=0;function uid(){return "d"+(++_id);}
-function parseNames(text){return (text||"").split("\n").map(function(s){return s.trim();}).filter(Boolean);}
+/* Shared input contract. Strict JSON arrays and one code or name per line. */
+function classroomList(input){
+ var data=input;
+ if(typeof data==="string"){
+  data=data.trim();
+  if(data.length>64000)return [];
+  if(/^[\[\{"]/.test(data)){try{data=JSON.parse(data);}catch(_){return [];}}
+  else data=data.split(/\r\n?|\n/).filter(function(x){return x.trim();});
+ }
+ if(!Array.isArray(data)||data.length>500)return [];
+ var list=[],seen=new Set();
+ for(var i=0;i<data.length;i++){
+  var item=data[i],name=typeof item==="string"?item:item&&item.displayName;
+  if(typeof name!=="string")return [];
+  name=name.trim();
+  if(!name||name.length>120||/[\u0000-\u001f\u007f]/.test(name)||seen.has(name.toLowerCase()))return [];
+  seen.add(name.toLowerCase());list.push(name);
+ }
+ return list;
+}
+function parseNames(text){
+ var reader=window.MBMTeacher&&window.MBMTeacher.parseRoster;
+ return (reader||classroomList)(text);
+}
 function shuffle(arr,rnd){rnd=rnd||Math.random;var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
 /* ---- desk layout geometry (pure) ---- */
 var DESK_W=104,DESK_H=60,GAPX=26,GAPY=34,MARGIN_X=40,MARGIN_TOP=58;
@@ -254,29 +298,161 @@ var desks=[],pupils=[],keepApart=[],selPupil=null,selDesk=null;
 var toastT=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2600);}
 function busy(m){var b=$("busy");if(m){$("busyMsg").textContent=m;b.classList.add("open");}else b.classList.remove("open");}
-function persist(){try{localStorage.setItem("seating",JSON.stringify({className:$("className").value,desks:desks,pupils:pupils,keepApart:keepApart}));}catch(e){}}
+function persist(){
+ if(storedPlan||neutral)return;
+ try{localStorage.setItem("seating",JSON.stringify({className:$("className").value,desks:desks,pupils:pupils,keepApart:keepApart}));}
+ catch(e){$("seatStatus").textContent="Not saved on this device";}
+}
 function seatedNames(){return desks.filter(function(d){return d.who;}).map(function(d){return d.who;});}
 function unseated(){return pupils.filter(function(p){return seatedNames().indexOf(p)<0;});}
 function escapeHtml(s){return String(s).replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
 
+/* The neutral plan uses desk numbers. Staff mode is restored only by choice. */
+var neutral=false,storedPlan=null,sight=false;
+function sightline(index){
+ var pupil=desks[index],sz=roomSize(desks),start={x:pupil.x+DESK_W/2,y:pupil.y+DESK_H/2};
+ var end={x:Math.max(420,sz.w)/2,y:23};
+ var crossing=desks.filter(function(other){
+  if(other===pupil)return false;
+  var near=0,far=1;
+  for(var key of ["x","y"]){
+   var delta=end[key]-start[key],lo=other[key],hi=lo+(key==="x"?DESK_W:DESK_H);
+   if(delta===0){if(start[key]<lo||start[key]>hi)return false;continue;}
+   var u=(lo-start[key])/delta,v=(hi-start[key])/delta;
+   near=Math.max(near,Math.min(u,v));far=Math.min(far,Math.max(u,v));
+  }
+  return near<=far;
+ });
+ return {start:start,end:end,crossing:crossing};
+}
+function checkView(index){
+ var view=sightline(index),dx=view.end.x-view.start.x,dy=view.end.y-view.start.y;
+ $("room").querySelector(".viewLine")?.remove();
+ var line=document.createElement("div");line.className="viewLine";line.setAttribute("aria-hidden","true");
+ line.style.left=view.start.x+"px";line.style.top=view.start.y+"px";line.style.width=Math.hypot(dx,dy)+"px";
+ line.style.transform="rotate("+Math.atan2(dy,dx)+"rad)";$("room").appendChild(line);
+ $("seatStatus").textContent="Desk "+(index+1)+" · "+view.crossing.length+" desk outlines on the line. Check the view in person.";
+}
+function safePlan(on){
+ neutral=on;sight=false;$("sightB").hidden=!on;$("sightB").setAttribute("aria-pressed","false");selDesk=null;selPupil=null;
+ document.body.classList.toggle("neutral",on);
+ $("previewB").textContent=on?"Staff controls":"Preview desk numbers";
+ $("previewB").setAttribute("aria-pressed",String(on));
+ $("seatStatus").textContent=on?"Desk numbers only":"";
+ $("toast").style.display="none";$("toast").textContent="";
+ $("pairList").replaceChildren();$("pairA").replaceChildren();$("pairB").replaceChildren();$("pupilsText").value="";
+ document.querySelectorAll(".modal.open").forEach(function(m){m.classList.remove("open");});
+ render();
+}
+function replaceSeating(names,className,fresh){
+ var parsed=parseNames(names);
+ if(names.length&&!parsed.length){toast("Use a different name or code for each pupil.");return false;}
+ if(fresh&&(pupils.length||storedPlan)&&!confirm("Switch class? This clears all saved seats, pair rules and selections on this device. The desk layout stays."))return false;
+ pupils=parsed;
+ if(fresh){
+  storedPlan=null;$("restoreB").hidden=true;$("className").value=className||"";keepApart=[];
+  if(!names.length)$("className").value="";
+ }
+ desks.forEach(function(d){if(fresh||!pupils.includes(d.who))d.who=null;});
+ keepApart=keepApart.filter(function(p){return pupils.includes(p[0])&&pupils.includes(p[1]);});
+ $("pupilsModal").classList.remove("open");safePlan(false);
+ return true;
+}
+window.mbmReplaceRoster=function(names,label){return replaceSeating(names,label,true);};
+function showStoredPlan(){
+ if(!storedPlan||!confirm("Open the seating plan kept on this device? Check who can see the screen."))return;
+ try{
+  var s=JSON.parse(localStorage.getItem("seating"));
+  if(!s||!Array.isArray(s.pupils)||!Array.isArray(s.desks)||!Array.isArray(s.keepApart))throw Error();
+  var list=parseNames(s.pupils),taken=new Set();
+  if(list.length!==s.pupils.length||s.desks.length>100)throw Error();
+  var room=s.desks.map(function(d){
+   if(!Number.isFinite(d.x)||!Number.isFinite(d.y)||d.x<0||d.y<0||d.x>5000||d.y>5000)throw Error();
+   var name=list.includes(d.who)&&!taken.has(d.who)?d.who:null;if(name)taken.add(name);
+   return{id:uid(),x:d.x,y:d.y,who:name};
+  });
+  var pairs=s.keepApart.filter(function(p){return Array.isArray(p)&&p.length===2&&p.every(function(n){return list.includes(n);});});
+  pupils=list;desks=room.length?room:gridDesks(5,4);keepApart=pairs;
+  $("className").value=typeof s.className==="string"?s.className:"";
+  storedPlan=null;$("restoreB").hidden=true;safePlan(false);
+ }catch(_){toast("Could not read the saved plan. No change made.");}
+}
+/* A late arrival can take a free desk, or one neighbour can move to a free desk.
+   Never move anyone automatically and never propose an additional clash. */
+function suggestSeat(name){
+ if(!unseated().includes(name))return null;
+ function fits(person,place,trial){
+  return !trial.some(function(x){return x!==place && x.who && adjacent(place,x) &&
+   keepApart.some(function(pair){return pair.includes(person)&&pair.includes(x.who);});});
+ }
+ var open=desks.filter(function(d){return !d.who;});
+ var first=open.find(function(d){return fits(name,d,desks);});
+ if(first)return {seat:first,move:null};
+ for(var d of desks){
+  if(!d.who)continue;
+  for(var free of open){
+   var test=desks.map(function(x){return x===d?{...x,who:name}:x===free?{...x,who:d.who}:x;});
+   if(fits(name,test[desks.indexOf(d)],test)&&fits(d.who,test[desks.indexOf(free)],test))return {seat:d,move:free};
+  }
+ }
+ return null;
+}
+function seatLate(){
+ if(neutral||!selPupil){toast("Choose an unseated pupil first.");return;}
+ var plan=suggestSeat(selPupil);
+ if(!plan){toast("No suitable seat with zero or one move. Review the layout.");return;}
+ var label=function(d){return "desk "+(desks.indexOf(d)+1);};
+ var message=plan.move?"Move "+plan.seat.who+" to "+label(plan.move)+" and use "+label(plan.seat)+"?":"Use "+label(plan.seat)+" without moving anyone?";
+ if(!confirm(message))return;
+ if(plan.move)plan.move.who=plan.seat.who;
+ plan.seat.who=selPupil;selPupil=null;selDesk=null;render();
+}
+function deskKey(e,d,i){
+ if(neutral)return;
+ if(e.key==="Enter"||e.key===" "){
+  e.preventDefault();if(e.repeat)return;
+  if(selPupil){d.who=selPupil;selPupil=null;}
+  else if(d.who)d.who=null;
+ }else if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){
+  e.preventDefault();
+  var sz=roomSize(desks);
+  d.x=clamp(d.x+(e.key==="ArrowRight"?8:e.key==="ArrowLeft"?-8:0),0,Math.max(0,sz.w-DESK_W));
+  d.y=clamp(d.y+(e.key==="ArrowDown"?8:e.key==="ArrowUp"?-8:0),40,Math.max(40,sz.h-DESK_H));
+ }else return;
+ render();$("room").querySelectorAll(".desk")[i].focus();
+}
+
 /* ===================== render ===================== */
 function render(){
+ $("room").querySelector(".viewLine")?.remove();
  var room=$("room"),sz=roomSize(desks.length?desks:[{x:0,y:0}]);
  sz.w=Math.max(sz.w,420);sz.h=Math.max(sz.h,260);
  room.style.width=sz.w+"px";room.style.height=sz.h+"px";
  /* clear desks (keep board) */
  Array.prototype.slice.call(room.querySelectorAll(".desk")).forEach(function(e){e.remove();});
- var clashes=findClashes(desks,keepApart);
- desks.forEach(function(d){
+ var clashes=neutral?{}:findClashes(desks,keepApart);
+ desks.forEach(function(d,i){
   var el=document.createElement("div");
-  el.className="desk"+(d.who?" filled":"")+(clashes[d.id]?" clash":"")+(d.id===selDesk?" sel":"");
-  el.style.left=d.x+"px";el.style.top=d.y+"px";
-  el.dataset.id=d.id;
-  el.innerHTML=d.who?('<span>'+escapeHtml(d.who)+'</span><span class="x">×</span>'):"";
-  el.addEventListener("pointerdown",function(e){deskDown(e,d,el);});
+  el.className="desk"+(!neutral&&d.who?" filled":"")+(clashes[d.id]?" clash":"")+(d.id===selDesk?" sel":"");
+  el.style.left=d.x+"px";el.style.top=d.y+"px";el.dataset.id=d.id;
+  if(neutral){
+   el.textContent=String(i+1);
+   if(sight){
+    el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label","Check view from desk "+(i+1));
+    el.style.cursor="pointer";el.onclick=function(){checkView(i);};
+    el.onkeydown=function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();checkView(i);}};
+   }
+  }
+  else{
+   el.tabIndex=0;el.setAttribute("role","button");el.setAttribute("aria-label","Desk "+(i+1)+", "+(d.who||"empty"));
+   el.innerHTML="<small>"+(i+1)+"</small>"+(d.who?('<span>'+escapeHtml(d.who)+'</span><span class="x">×</span>'):"");
+   el.addEventListener("pointerdown",function(e){deskDown(e,d,el);});
+   el.addEventListener("keydown",function(e){deskKey(e,d,i);});
+  }
   room.appendChild(el);
  });
- renderTray();persist();
+ if(neutral)$("unseated").replaceChildren();else renderTray();
+ persist();
 }
 function renderTray(){
  var box=$("unseated");box.innerHTML="";
@@ -285,7 +461,7 @@ function renderTray(){
  if(!us.length){box.innerHTML='<span style="color:var(--mut);font-size:13px">Everyone is seated 🎉</span>';return;}
  us.forEach(function(p){
   var b=document.createElement("button");b.className="pupil"+(p===selPupil?" on":"");b.textContent=p;
-  b.onclick=function(){selPupil=(selPupil===p?null:p);selDesk=null;renderTray();highlightDesks();};
+  b.onclick=function(){selPupil=(selPupil===p?null:p);selDesk=null;renderTray();highlightDesks();if(selPupil)$("room").querySelector(".desk")?.focus();};
   box.appendChild(b);
  });
 }
@@ -364,6 +540,10 @@ function renderPairs(){
 
 /* ===================== export ===================== */
 function exportPng(){
+ var numbers=neutral;
+ if(!numbers){
+  if(!confirm("Download a staff copy with names? For a name-free copy, cancel and choose Preview desk numbers."))return;
+ }
  if(!desks.length){toast("Make a desk layout first");return;}
  busy("Drawing your plan\u2026");
  var sz=roomSize(desks),scale=1.6,pad=20;
@@ -372,23 +552,22 @@ function exportPng(){
  var x=c.getContext("2d");
  x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);
  x.fillStyle="#15203a";x.font="800 "+Math.round(22)+"px Arial";x.textAlign="left";x.textBaseline="middle";
- x.fillText(($("className").value||"Seating plan")+" — "+new Date().toLocaleDateString(),16,titleH/2);
+ x.fillText(numbers?"Desk plan":($("className").value||"Seating plan")+" — "+new Date().toLocaleDateString(),16,titleH/2);
  x.save();x.translate(0,titleH);x.scale(scale,scale);
  /* board */
  x.fillStyle="#15203a";var bw=150,bx=sz.w/2-bw/2;x.fillRect(bx,8,bw,26);
  x.fillStyle="#fff";x.font="800 13px Arial";x.textAlign="center";x.textBaseline="middle";x.fillText("FRONT",sz.w/2,21);
- var clashes=findClashes(desks,keepApart);
- desks.forEach(function(d){
-  x.fillStyle=d.who?"#ede4fc":"#f7f8fa";
-  x.strokeStyle=clashes[d.id]?"#e2554f":(d.who?"#7c3aed":"#c4ccd8");
+ desks.forEach(function(d,i){
+  x.fillStyle=numbers||d.who?"#ede4fc":"#f7f8fa";
+  x.strokeStyle=numbers||d.who?"#7c3aed":"#c4ccd8";
   x.lineWidth=2;
   roundRect(x,d.x,d.y,DESK_W,DESK_H,10);x.fill();x.stroke();
-  if(d.who){x.fillStyle="#15203a";x.font="700 13px Arial";x.textAlign="center";x.textBaseline="middle";
-   wrapText(x,d.who,d.x+DESK_W/2,d.y+DESK_H/2,DESK_W-12,15);}
+  if(numbers||d.who){x.fillStyle="#15203a";x.font="700 13px Arial";x.textAlign="center";x.textBaseline="middle";
+   wrapText(x,numbers?String(i+1):d.who,d.x+DESK_W/2,d.y+DESK_H/2,DESK_W-12,15);}
  });
  x.restore();
  var a=document.createElement("a");a.href=c.toDataURL("image/png");
- a.download=(($("className").value||"seating-plan").replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-").toLowerCase())+".png";
+ a.download=numbers?"desk-plan.png":(($("className").value||"seating-plan").replace(/[^\w\- ]+/g,"").replace(/\s+/g,"-").toLowerCase())+".png";
  document.body.appendChild(a);a.click();setTimeout(function(){a.remove();busy(false);},800);
  toast("Seating plan saved ✓");
 }
@@ -418,14 +597,31 @@ function init(){
  $("makeGridB").onclick=function(){var c=clamp(parseInt($("cols").value,10)||5,1,8),r=clamp(parseInt($("rows").value,10)||4,1,8);applyDesks(gridDesks(c,r));};
  $("pupilsB").onclick=function(){$("pupilsText").value=pupils.join("\n");$("pupilsModal").classList.add("open");};
  $("pupilsCancel").onclick=function(){$("pupilsModal").classList.remove("open");};
- $("pupilsSave").onclick=function(){
-  pupils=parseNames($("pupilsText").value);
-  /* drop seated pupils no longer in list */
-  desks.forEach(function(d){if(d.who&&pupils.indexOf(d.who)<0)d.who=null;});
-  /* drop pairs referencing removed pupils */
-  keepApart=keepApart.filter(function(p){return pupils.indexOf(p[0])>=0&&pupils.indexOf(p[1])>=0;});
-  $("pupilsModal").classList.remove("open");refreshPairSelects();render();toast(pupils.length+" pupils saved");
+ function clearStalePlan(){
+  storedPlan=true;$("restoreB").hidden=false;pupils=[];keepApart=[];$("className").value="";
+  desks=gridDesks(5,4);safePlan(false);
+  $("seatStatus").textContent="Check the saved plan before editing.";
+  var dialog=$("mbm-teacher-dialog");if(dialog&&dialog.open)dialog.close();
+ }
+ window.addEventListener("storage",function(e){if(e.key===null||e.key==="seating"||e.key==="mbm.teacher.v1.context"||e.key==="mbm.teacher.v1.rosters")clearStalePlan();});
+ window.addEventListener("pagehide",function(){safePlan(true);});
+ window.addEventListener("pageshow",function(e){if(e.persisted)clearStalePlan();});
+ function manualList(fresh){
+  var value=$("pupilsText").value.trim(),names=parseNames(value);
+  if(value&&!names.length){toast("Check the list. Use unique names or codes.");return;}
+  if(replaceSeating(names,"",fresh||!!storedPlan))toast(pupils.length+" pupils on this plan");
+ }
+ $("pupilsSave").onclick=function(){manualList(false);};
+ $("classSwitch").onclick=function(){manualList(true);};
+ $("previewB").onclick=function(){if(!neutral||confirm("Return to staff controls and show names?"))safePlan(!neutral);};
+ $("lateB").onclick=seatLate;
+ $("sightB").onclick=function(){
+  if(!neutral)return;
+  sight=!sight;this.setAttribute("aria-pressed",String(sight));
+  $("seatStatus").textContent=sight?"Choose a desk for a rough view to the front.":"Desk numbers only";render();
+  if(sight)$("room").querySelector(".desk")?.focus();
  };
+ $("restoreB").onclick=showStoredPlan;
  $("keepApartB").onclick=function(){if(pupils.length<2){toast("Add your class list first");return;}refreshPairSelects();renderPairs();$("keepModal").classList.add("open");};
  $("keepClose").onclick=function(){$("keepModal").classList.remove("open");};
  $("addPairB").onclick=function(){
@@ -437,28 +633,24 @@ function init(){
  $("autoB").onclick=function(){
   if(!pupils.length){toast("Add your class list first");return;}
   if(!desks.length){toast("Make a desk layout first");return;}
-  var map=autoFill(desks,pupils,keepApart);
+  selPupil=null;selDesk=null;var map=autoFill(desks,pupils,keepApart);
   desks.forEach(function(d){d.who=map[d.id]||null;});
   var left=Object.keys(findClashes(desks,keepApart)).length;
   render();
-  toast(left?"Seated — but some keep-apart pairs couldn't be separated":"Everyone seated ✓");
+  toast(unseated().length?unseated().length+" still need a desk. Review the plan.":left?"Review the pairs before using the plan.":"Everyone seated ✓");
  };
  $("clearSeatsB").onclick=function(){desks.forEach(function(d){d.who=null;});selPupil=null;render();};
  $("exportB").onclick=exportPng;
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
  ["layoutModal","pupilsModal","keepModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
- /* restore */
- try{var s=JSON.parse(localStorage.getItem("seating")||"null");
-  if(s){$("className").value=s.className||"";desks=s.desks||[];pupils=s.pupils||[];keepApart=s.keepApart||[];
-   /* repair _id counter so new desks don't collide */
-   desks.forEach(function(d){var n=parseInt((d.id||"d0").replace("d",""),10);if(n>_id)_id=n;});
-  }}catch(e){}
- if(!desks.length)desks=gridDesks(5,4);
- refreshPairSelects();render();
+ /* Start with an empty room. Do not overwrite an earlier class on load. */
+ try{var existing=JSON.parse(localStorage.getItem("seating")||"null");storedPlan=!!(existing&&(existing.pupils?.length||existing.className||existing.desks?.length));}catch(_){storedPlan=true;}
+ $("restoreB").hidden=!storedPlan;
+ desks=gridDesks(5,4);render();
 }
 init();
 
 </script>
-<script defer src="teacher-workflow.js"></script><script defer src="/hud.js"></script></body>
+<script defer src="teacher-workflow.js"></script></body>
 </html>

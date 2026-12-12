@@ -155,6 +155,15 @@
     .printcap{font:600 12px "Segoe UI",sans-serif;color:#333;padding:4px 8px;display:flex;justify-content:space-between;}
     @page{size:landscape;margin:8mm;}
   }
+#menu{max-height:calc(100dvh - var(--bar-h) - 12px);overflow:auto}
+#taskPreview{max-width:min(440px,92vw);border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--paper);color:var(--ink)}
+#taskPreview::backdrop{background:rgba(15,20,32,.65)}
+#taskPreview input{display:block;width:100%;border:1px solid var(--line);margin:5px 0 12px;padding:11px;font:inherit;border-radius:9px}
+#taskPreview button{min-height:44px;padding:8px 14px}
+#taskPreview p{margin:12px 0}
+#pickName{line-height:1.12;overflow-wrap:anywhere}
+#picker{max-height:75vh;overflow:auto}
+#picker .wrow{flex-wrap:wrap}
 </style>
 
 <!-- mbm-teacher-workflow:v1 -->
@@ -238,7 +247,8 @@
           <button class="chip" id="pTier">+ Tier</button>
           <button class="chip" id="pEdit">Edit list</button>
         </div>
-        <textarea id="roster" placeholder="One name per line"></textarea>
+        <div class="wrow"><button class="chip" id="pPrompt">Pick a prompt</button><button class="chip" id="pClear">Clear list</button></div>
+        <textarea id="roster" autocomplete="off" aria-label="Volunteer codes" placeholder="One volunteer code per line or a JSON list. For this visit only."></textarea>
       </div>
     </div>
 
@@ -268,6 +278,15 @@
   </div>
 </div>
 
+<dialog id="taskPreview" aria-labelledby="taskHeading">
+<h2 id="taskHeading">Show the shared task</h2>
+<p>Check these two steps before showing the class. Leave out names and private notes. The board keeps the steps in this tab for up to two hours after each change.</p>
+<label for="taskNow">Now</label><input id="taskNow" maxlength="120" autocomplete="off" placeholder="Choose two points on the graph.">
+<label for="taskNext">Next</label><input id="taskNext" maxlength="120" autocomplete="off" placeholder="Show what changed. Point, say it or write one line.">
+<p role="status" id="taskError"></p>
+<button class="chip" id="taskClose">Cancel</button>
+<button class="chip go" id="taskSend">Show Now / Next</button>
+</dialog>
 <div id="printArea"></div>
 <input type="file" id="fileImg" accept="image/*" style="display:none">
 <input type="file" id="fileOpen" accept="application/json,.json" style="display:none">
@@ -376,6 +395,8 @@
   // menu
   function mItem(id,icon,label,hint){return '<button class="mitem" id="'+id+'">'+ICON[icon]+'<span>'+label+'</span>'+(hint?'<span class="on-dot"></span>':'')+'</button>';}
   menu.innerHTML=
+    mItem('m-task','text','Show Now / Next')+mItem('m-resume','open','Open last autosave')+
+    '<a class="mitem" href="./">Back to Studios</a>'+
     mItem('m-proto','proto','Protractor',1)+mItem('m-ruler','ruler','Ruler',1)+
     mItem('m-axes','axes','Insert graph axes')+mItem('m-numl','numl','Insert number line')+
     mItem('m-date','date',"Stamp today's date")+'<div class="mdiv"></div>'+
@@ -769,6 +790,37 @@
     if(!stampPop.contains(e.target)&&state.tool!=='stamp')stampPop.classList.remove('show');
     if(!symbar.contains(e.target)&&e.target!==$('symBtn'))symbar.classList.remove('show');},true);
   function wireMenu(id,fn){$(id).addEventListener('click',()=>{menu.classList.remove('show');fn();});}
+  /* Only the two reviewed, public instructions leave this screen. */
+  wireMenu('m-task',()=>{
+    const now=$('taskNow'),after=$('taskNext');
+    now.value=sel&&sel.t==='text'&&typeof sel.text==='string'&&sel.text.length<=120?sel.text:'';
+    after.value='';$('taskError').textContent='';$('taskPreview').showModal();now.focus();
+  });
+  $('taskPreview').addEventListener('close',()=>{$('taskNow').value=$('taskNext').value='';});
+  $('taskClose').onclick=()=>$('taskPreview').close();
+  $('taskSend').onclick=()=>{
+    const now=$('taskNow').value.trim(),next=$('taskNext').value.trim();
+    if(!now||!next||now.length>120||next.length>120){$('taskError').textContent='Write both steps first.';return;}
+    const data={mode:2,expires:Date.now()+7200000,cards:{now:{label:now,emoji:'📋'},next:{label:next,emoji:'✏️'},then:null}};
+    if(location.protocol==='file:'){$('taskError').textContent='On a downloaded copy, enter these steps directly on the Now / Next board.';return;}
+    if(state.pages.some(p=>p.objects.length)&&!autosave()){
+      if(!confirm('This board was not autosaved in full. Cancel to save a file, or continue to the shared task without saving.'))return;
+    }
+    try{sessionStorage.setItem('mbm.public-board.v1',JSON.stringify(data));}
+    catch(_){$('taskError').textContent='Tab storage is unavailable. Enter the steps directly on the Now / Next board.';return;}
+    clearBoardList();$('taskPreview').close();
+
+    location.assign('./NowNext_Board.html');
+  };
+  wireMenu('m-resume',()=>{
+    if(!confirm('Replace this screen with the last board saved on this device? Check who can see the board.'))return;
+    try{
+      const data=JSON.parse(localStorage.getItem('matt_whiteboard_v2'));
+      if(!data||!Array.isArray(data.pages)||!data.pages.length||!loadData(data))throw Error();
+      clearBoardList();holdLastBoard=false;sel=null;applyTheme();renderRecent();gotoPage(state.cur);renderPageBar();
+      toast('Saved board opened');
+    }catch(_){toast('No readable saved board on this device.');}
+  });
   wireMenu('m-proto',()=>toggleGuide('protractor'));
   wireMenu('m-ruler',()=>toggleGuide('ruler'));
   wireMenu('m-axes',()=>{const o={t:'axes',x:W()*.2,y:H()*.2,w:W()*.5,h:H()*.5,colour:state.colour};page().objects.push(o);pushAction({type:'add',obj:o});sel=o;setTool('select');renderBoard();drawSelLayer();});
@@ -785,7 +837,7 @@
   wireMenu('m-sound',()=>{state.sounds=!state.sounds;persistPrefs();if(state.sounds)playPop();toast('Sounds '+(state.sounds?'on':'off'));});
   wireMenu('m-help',showHelp);
   wireMenu('m-reset',()=>{if(confirm('Clear ALL pages and start fresh? This cannot be undone.')){
-    state.pages=[newPage()];state.cur=0;sel=null;try{localStorage.removeItem('matt_whiteboard_v2');}catch(_){}
+    clearBoardList();holdLastBoard=false;state.pages=[newPage()];state.cur=0;sel=null;try{localStorage.removeItem('matt_whiteboard_v2');}catch(_){}
     renderBoard();renderPageBar();updateUndoUI();toast('Reset');}});
 
   /* ---------- widgets: draggable ---------- */
@@ -803,7 +855,7 @@
   function syncToggleBtns(){$('wTimer').classList.toggle('on',$('timer').classList.contains('show'));
     $('wPicker').classList.toggle('on',$('picker').classList.contains('show'));}
   $('wTimer').addEventListener('click',()=>showWidget('timer',$('wTimer')));
-  $('wPicker').addEventListener('click',()=>{showWidget('picker',$('wPicker'));if(!$('roster').value)$('roster').value=loadRoster();});
+  $('wPicker').addEventListener('click',()=>{clearRoll();$('roster').style.display='none';showWidget('picker',$('wPicker'));});
 
   /* ---------- timer ---------- */
   /* keep the screen awake only while a timer runs (no-op where unsupported) */
@@ -831,17 +883,79 @@
   drawTimer();
 
   /* ---------- name picker ---------- */
-  function loadRoster(){try{return localStorage.getItem('ps_coldcall_roster')||'';}catch(_){return '';}}
-  function saveRoster(v){try{localStorage.setItem('ps_coldcall_roster',v);}catch(_){}}
-  $('roster').addEventListener('input',()=>saveRoster($('roster').value));
-  $('pEdit').addEventListener('click',()=>{const r=$('roster');r.style.display=r.style.display==='block'?'none':'block';if(r.style.display==='block'&&!r.value)r.value=loadRoster();});
-  let tierOn=false;$('pTier').addEventListener('click',()=>{tierOn=!tierOn;$('pTier').classList.toggle('sel',tierOn);$('pickTier').style.display=tierOn?'none':'none';});
-  $('pPick').addEventListener('click',()=>{const names=($('roster').value||loadRoster()).split('\n').map(s=>s.trim()).filter(Boolean);
-    if(!names.length){$('pickName').textContent='Add names →';$('pEdit').click();return;}
-    ensureAudio();let n=0;const max=reduceMotion?1:12;const iv=setInterval(()=>{
+/* Shared input contract. Strict JSON arrays and one code or name per line. */
+function classroomList(input){
+ var data=input;
+ if(typeof data==="string"){
+  data=data.trim();
+  if(data.length>64000)return [];
+  if(/^[\[\{"]/.test(data)){try{data=JSON.parse(data);}catch(_){return [];}}
+  else data=data.split(/\r\n?|\n/).filter(function(x){return x.trim();});
+ }
+ if(!Array.isArray(data)||data.length>500)return [];
+ var list=[],seen=new Set();
+ for(var i=0;i<data.length;i++){
+  var item=data[i],name=typeof item==="string"?item:item&&item.displayName;
+  if(typeof name!=="string")return [];
+  name=name.trim();
+  if(!name||name.length>120||/[\u0000-\u001f\u007f]/.test(name)||seen.has(name.toLowerCase()))return [];
+  seen.add(name.toLowerCase());list.push(name);
+ }
+ return list;
+}
+  /* No list is loaded at startup or written to a shared roster by this board. */
+  let tierOn=false,rolling=null;
+  function clearRoll(){
+    clearInterval(rolling);rolling=null;$('pickName').textContent='—';
+    $('pickTier').style.display='none';$('pickTier').textContent='';
+  }
+  function clearBoardList(){
+    clearRoll();$('roster').value='';$('roster').style.display='none';
+    tierOn=false;$('pTier').classList.remove('sel');
+  }
+  function listFrom(input){
+    return (window.MBMTeacher?.parseRoster||classroomList)(input);
+  }
+  window.mbmReplaceRoster=function(list){
+    const valid=listFrom(list);
+    if(!valid.length||!confirm('Use this list of '+valid.length+' in the picker? This clears the previous selection.'))return false;
+    clearBoardList();$('roster').value=valid.join('\n');return true;
+  };
+  $('pClear').addEventListener('click',clearBoardList);
+  $('pPrompt').addEventListener('click',()=>{
+    clearRoll();$('roster').style.display='none';
+    const ideas=['Point to a clue.','Show the first step.','What changed?','Draw an example.','What might come next?'];
+    $('pickName').textContent=ideas[Math.floor(Math.random()*ideas.length)];
+  });
+  $('roster').addEventListener('input',clearRoll);
+  $('pEdit').addEventListener('click',()=>{
+    const r=$('roster');r.style.display=r.style.display==='block'?'none':'block';
+    if(r.style.display==='block')r.focus();
+  });
+  $('pTier').addEventListener('click',()=>{tierOn=!tierOn;$('pTier').classList.toggle('sel',tierOn);$('pickTier').style.display='none';});
+  $('pPick').addEventListener('click',()=>{
+    const names=listFrom($('roster').value);clearRoll();
+    if(!names.length){$('pickName').textContent='Add unique codes';$('roster').style.display='block';return;}
+    $('roster').style.display='none';
+    ensureAudio();let n=0;const max=reduceMotion?1:12;
+    rolling=setInterval(()=>{
       $('pickName').textContent=names[Math.floor(Math.random()*names.length)];n++;
-      if(n>=max){clearInterval(iv);playPop();if(tierOn){const tiers=['Foundation','Middle','Higher'];$('pickTier').style.display='inline-block';$('pickTier').textContent=tiers[Math.floor(Math.random()*3)]+' question';}else $('pickTier').style.display='none';}
-    },reduceMotion?0:70);});
+      if(n>=max){clearInterval(rolling);rolling=null;playPop();if(tierOn){const tiers=['Foundation','Middle','Higher'];$('pickTier').style.display='inline-block';$('pickTier').textContent=tiers[Math.floor(Math.random()*3)]+' question';}}
+    },reduceMotion?0:70);
+  });
+  window.addEventListener('pagehide',()=>{
+    clearBoardList();clearTimeout(saveTimer);
+    if($('taskPreview').open)$('taskPreview').close();
+    $('taskNow').value=$('taskNext').value='';
+    $('app').style.visibility='hidden';
+  });
+  window.addEventListener('pageshow',e=>{
+    if(e.persisted&&!confirm('Return to the previous whiteboard in this tab? Cancel opens a clean board.')){
+      location.reload();return;
+    }
+    $('app').style.visibility='';
+  });
+  window.addEventListener('storage',e=>{if(!e.key||['ps_coldcall_roster','mbm.teacher.v1.context','mbm.teacher.v1.rosters'].includes(e.key))clearBoardList();});
   $('wConfetti').addEventListener('click',()=>{burstConfetti();playPop();});
 
   /* ---------- curtain ---------- */
@@ -906,15 +1020,22 @@
     try{if(loadData(JSON.parse(s[pick]))){applyTheme();renderRecent();gotoPage(state.cur);renderPageBar();toast('Opened: '+pick);}}catch(_){toast("Couldn't open that board");}}
 
   /* ---------- autosave / prefs ---------- */
-  let saveTimer=0;
+  let saveTimer=0,holdLastBoard=false,askedAboutSave=false;
   function autosaveDebounced(){clearTimeout(saveTimer);saveTimer=setTimeout(autosave,800);}
-  function autosave(){try{localStorage.setItem('matt_whiteboard_v2',serialise());}
+  function autosave(){
+    if(holdLastBoard){
+      if(askedAboutSave||!state.pages.some(p=>p.objects.length))return;
+      askedAboutSave=true;
+      if(!confirm('Replace the previous autosave on this device with your new board? Cancel keeps the previous version. Use Save whiteboard file to keep your new work separately.')){toast('Autosave off for this board. Use Save whiteboard file.');return;}
+      holdLastBoard=false;
+    }
+    try{localStorage.setItem('matt_whiteboard_v2',serialise());return true;}
     catch(err){try{const slim=JSON.parse(serialise());slim.pages.forEach(p=>p.objects=p.objects.filter(o=>o.t!=='image'));
       localStorage.setItem('matt_whiteboard_v2',JSON.stringify(slim));toast('Autosaved (images too big to store — use Save file to keep them)');}catch(_){}}}
   function persistPrefs(){try{localStorage.setItem('matt_whiteboard_prefs_v1',JSON.stringify({theme:state.theme,calm:state.calm,sounds:state.sounds}));}catch(_){}}
   function loadAll(){let raw=null;try{raw=localStorage.getItem('matt_whiteboard_v2');}catch(_){}
     try{const pf=JSON.parse(localStorage.getItem('matt_whiteboard_prefs_v1')||'{}');if(pf.theme)state.theme=pf.theme;if(pf.calm)state.calm=pf.calm;if(pf.sounds)state.sounds=pf.sounds;}catch(_){}
-    if(raw){try{loadData(JSON.parse(raw));}catch(_){}}}
+    holdLastBoard=!!raw;}
 
   /* ---------- sound + confetti ---------- */
   let AC=null;
@@ -951,7 +1072,7 @@
     'Double-click a note or text with the Select tool to edit it.');}
 
   /* ---------- keyboard ---------- */
-  window.addEventListener('keydown',e=>{const tag=(e.target.tagName||'').toUpperCase();
+  window.addEventListener('keydown',e=>{if($('taskPreview').open)return;const tag=(e.target.tagName||'').toUpperCase();
     if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT')return;const k=e.key.toLowerCase();
     if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();if(e.shiftKey)redo();else undo();return;}
     if((e.ctrlKey||e.metaKey)&&k==='y'){e.preventDefault();redo();return;}
@@ -977,5 +1098,5 @@
   boot();
 })();
 </script>
-<script defer src="teacher-workflow.js"></script><script defer src="/hud.js"></script></body>
+<script defer src="teacher-workflow.js"></script></body>
 </html>

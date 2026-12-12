@@ -68,6 +68,15 @@ input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;box-shadow:var(--shadow);max-width:92vw;text-align:center}
 @media (min-width:620px){#tallyArea.cols3{grid-template-columns:repeat(3,1fr)}#tallyArea.cols6{grid-template-columns:repeat(6,1fr)}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#passB{background:#eef1f7;color:var(--ink);min-height:52px}
+#answerKey{font:inherit;border-radius:9px;border:2px solid var(--line);padding:9px;background:white}
+#bigStat{display:block;line-height:1.48;overflow-wrap:anywhere}
+#bigStat strong{display:block;font-size:clamp(18px,3vw,23px)}
+#bigStat p{margin:.45em 0 0}
+#qDisplay,#qDisplay2{overflow-wrap:anywhere}
+.bar .bct{background:rgba(255,255,255,.93);border-radius:6px;padding:2px 6px}
+.bar .bfill{min-width:0}
+@media(max-width:550px){.tallyBtn{padding:8px 3px 12px;min-width:0;font-size:16px}.tallyBtn .ct{position:static;font-size:22px}.bar .blab{width:82px}.tallyBtn .em{font-size:26px}}
 </style>
 
 <!-- mbm-teacher-workflow:v1 -->
@@ -104,7 +113,10 @@ input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:
     <div class="row"><span style="font-size:13px;font-weight:700;color:var(--mut)">How many options?</span>
      <button class="chip on" data-opts="2">2</button><button class="chip" data-opts="3">3</button><button class="chip" data-opts="4">4</button>
     </div>
+    <div class="row"><label for="answerKey">Answer key</label><select id="answerKey"></select></div>
+    <p style="font-size:14px;margin:8px 0 0">Leave the key blank for a poll. Set it privately for a checked question. Keep names out.</p>
    </div>
+   <p id="priorSetup" hidden></p>
   </div>
   <div class="card">
    <div class="row"><button id="startB" class="go big" style="flex:1">▶ Start collecting answers</button></div>
@@ -116,6 +128,7 @@ input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:
   <div class="card"><div id="qDisplay"></div></div>
   <div id="tallyArea"></div>
   <div class="row" style="justify-content:center;margin-top:4px">
+   <button id="passB">Pass <span class="ct" data-k="pass">0</span></button>
    <button id="undoB" class="chip">↶ Undo last</button>
    <button id="resetCountB" class="chip">↺ Reset counts</button>
    <button id="resultsB" class="go big" style="min-width:180px">📊 See results</button>
@@ -128,7 +141,8 @@ input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:
    <div id="qDisplay2" style="font-size:clamp(18px,4vw,26px);font-weight:800;text-align:center;margin-bottom:6px"></div>
    <div id="resultBars"></div>
   </div>
-  <div id="bigStat"></div>
+  <div id="bigStat" role="status"></div>
+  <button id="followUpB" class="go big">Check with a fresh question</button>
   <div class="acts">
    <button id="pngB" class="primary">📷 Save snapshot</button>
    <button id="backCollectB">← Keep collecting</button>
@@ -145,10 +159,10 @@ input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:
     <ol>
       <li>Type a <b>question</b> (or leave it blank) and choose <b>how pupils answer</b> — thumbs, a 0–5 confidence scale, or A–D choice.</li>
       <li><b>Start</b>, then tap a response for each pupil as they answer — or hand the device round.</li>
-      <li>Tap <b>📊 See results</b> for an instant bar chart of the whole class's understanding.</li>
-      <li>Use it to decide: move on, or go over it again? <b>📷 Save snapshot</b> keeps a picture for your records.</li>
+      <li>Tap <b>📊 See results</b> for a chart of responses. A pass stays separate. Confidence alone cannot show what was learnt.</li>
+      <li>Use a fresh example with a key to check the answer. Each tap is one response. <b>📷 Save snapshot</b> keeps a picture for your records.</li>
     </ol>
-    <div class="tips">No names and no individual data — just the class picture. Nothing is stored once you close the page.</div>
+    <div class="tips">No names and no individual data — just the class picture. This tally stays in memory until you start again or close the page. Saved snapshots stay on the device.</div>
     <div class="acts"><button class="primary" id="helpClose" style="flex:1">Got it</button></div>
   </div>
 </div>
@@ -178,29 +192,59 @@ function responsesFor(mode,nOpts){
 /* ---- tally maths (pure, unit-tested) ---- */
 function total(counts){var t=0;for(var k in counts)if(counts.hasOwnProperty(k))t+=counts[k];return t;}
 function pct(n,tot){return tot<=0?0:Math.round(n/tot*100);}
-/* understanding score: good=1, mid=0.5, low/neutral=0 -> % across responders (thumbs & confidence) */
-function understanding(counts,responses){
- var tot=total(counts);if(tot<=0)return null;
- var acc=0;
- responses.forEach(function(r){
-  var n=counts[r.key]||0;
-  acc+=n*(r.band==="good"?1:r.band==="mid"?0.5:0);
+/* Confidence and knowledge checks stay separate. No individual or target inference. */
+function quantity(n,label){return n+" "+label+(n===1?"":"s");}
+function tallySummary(kind,counts,options,key,prior){
+ var passes=counts.pass||0,answered=total(counts)-passes;
+ var info={answered:answered,passes:passes,checked:false,leaders:[],correct:null,high:null};
+ info.counts=quantity(answered,kind==="mcq"?"answer":"rating")+" · "+passes+(passes===1?" pass":" passes");
+ if(!answered){
+  info.title="No answer yet. Understanding is unchecked.";
+  info.next="Offer pointing, speaking or writing. Keep a pass available and check again later.";
+ }else if(kind!=="mcq"){
+  info.high=options.reduce(function(sum,r){return sum+(r.band==="good"?(counts[r.key]||0):0);},0);
+  info.title=info.high+" of "+answered+(kind==="confidence"?" ratings were 4 or 5.":" chose “Got it”.")+" Understanding is unchecked.";
+  info.next=info.high*2<answered?"Model one example. Ask which clue helped, then try a new example.":"Ask a new question with a right answer. Keep responses anonymous.";
+ }else{
+  var peak=Math.max.apply(null,options.map(function(r){return counts[r.key]||0;}));
+  info.leaders=options.filter(function(r){return peak>0&&counts[r.key]===peak;}).map(function(r){return r.key;});
+  var tie=info.leaders.length>1;
+  var heading=tie?"Tie · "+info.leaders.join(" / ")+" ("+peak+" each).":"Most selected · "+info.leaders[0]+" ("+peak+").";
+  info.checked=options.some(function(r){return r.key===key;});
+  if(info.checked)info.correct=counts[key]||0;
+  info.title=heading+" "+(info.checked?info.correct+" of "+answered+" answers correct.":"Unmarked poll. Understanding is unchecked.");
+  if(tie)info.next="Ask for two anonymous reasons. Model the deciding clue, then check a fresh example.";
+  else if(!info.checked)info.next="Use an answer key on a fresh question to check the reasoning.";
+  else if(info.correct<answered)info.next="Compare two explanations. Model the deciding clue and invite a private retry.";
+  else if(prior&&prior.high*2<prior.answered)info.next="Ask which clue helped. Remove one prompt and offer a private second attempt.";
+  else info.next="Ask for the deciding clue. Try one new example without a prompt.";
+ }
+ if(prior)info.previous="Earlier confidence · "+prior.high+" of "+prior.answered+" high ratings, "+prior.passes+" passed. Separate anonymous tallies.";
+ return info;
+}
+function currentSummary(){return tallySummary(mode,counts,responses,answerKey,priorRating);}
+function keyOptions(){
+ var select=$("answerKey"),saved=select.value;select.textContent="";
+ [""].concat(responsesFor("mcq",nOpts).map(function(o){return o.key;})).forEach(function(k){
+  var op=document.createElement("option");op.value=k;op.textContent=k||"Poll · no key";select.appendChild(op);
  });
- return Math.round(acc/tot*100);
+ select.value="ABCD".slice(0,nOpts).includes(saved)?saved:"";
 }
-function topResponse(counts,responses){
- var best=null,bc=-1;
- responses.forEach(function(r){var n=counts[r.key]||0;if(n>bc){bc=n;best=r;}});
- return bc>0?best:null;
-}
-function verdict(u){
- if(u==null)return "";
- if(u>=80)return "Strong understanding — good to move on.";
- if(u>=55)return "Mostly there — a quick recap could help.";
- if(u>=30)return "Patchy — worth going over the key points again.";
- return "Lots of uncertainty — best to reteach this.";
+function questionSetup(follow){
+ var prev=currentSummary();
+ priorRating=follow&&mode!=="mcq"&&prev.answered?{high:prev.high,answered:prev.answered,passes:prev.passes}:null;
+ $("priorSetup").hidden=!priorRating;
+ $("priorSetup").textContent=priorRating?"Earlier confidence will stay separate from the new answers.":"";
+ $("questionIn").value="";$("answerKey").value="";answerKey="";
+ tapLog=[];counts={};responses=[];question="";
+ $("tallyArea").textContent="";$("resultBars").textContent="";$("bigStat").textContent="";
+ $("qDisplay").textContent="";$("qDisplay2").textContent="";$("snapCanvas").width=0;
+ if(follow)document.querySelector('[data-mode="mcq"]').click();
+ $("resultsView").classList.add("hidden");$("setupView").classList.remove("hidden");
+ $("questionIn").focus();
 }
 /* ===================== state (ephemeral) ===================== */
+var answerKey="",priorRating=null;
 var mode="thumbs",nOpts=2,responses=[],counts={},tapLog=[],question="";
 var toastT=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2400);}
@@ -211,8 +255,11 @@ function bandColor(band,key){
 
 function startCollect(){
  question=$("questionIn").value.trim();
+ answerKey=mode==="mcq"?$("answerKey").value:"";
+ if(answerKey&&!question){toast("Write the question first, or choose a poll.");$("questionIn").focus();return;}
+ if(mode!=="mcq"){priorRating=null;$("priorSetup").hidden=true;}
  responses=responsesFor(mode,nOpts);
- counts={};responses.forEach(function(r){counts[r.key]=0;});tapLog=[];
+ counts={pass:0};responses.forEach(function(r){counts[r.key]=0;});tapLog=[];updateCount("pass");
  $("qDisplay").textContent=question||"Tap your answer";
  buildTally();updateTotal();
  $("setupView").classList.add("hidden");$("collectView").classList.remove("hidden");$("resultsView").classList.add("hidden");
@@ -231,11 +278,11 @@ function buildTally(){
  });
 }
 function updateCount(key){var el=document.querySelector('.ct[data-k="'+key+'"]');if(el)el.textContent=counts[key]||0;}
-function updateTotal(){$("totalCount").textContent=total(counts)+" responses so far";}
+function updateTotal(){$("totalCount").textContent=quantity(total(counts),"response")+" · "+currentSummary().counts;}
 
 function showResults(){
  var box=$("resultBars");box.innerHTML="";
- var tot=total(counts);
+ var info=currentSummary(),tot=info.answered;
  $("qDisplay2").textContent=question||"Class results";
  responses.forEach(function(r){
   var n=counts[r.key]||0,p=pct(n,tot);
@@ -243,30 +290,27 @@ function showResults(){
   bar.innerHTML='<div class="blab">'+(r.em?r.em+" ":"")+r.label+'</div><div class="btrack"><div class="bfill" style="width:'+p+'%;background:'+bandColor(r.band,r.key)+'"></div><div class="bct">'+n+' ('+p+'%)</div></div>';
   box.appendChild(bar);
  });
- var u=understanding(counts,responses);
- var stat=$("bigStat");
- if(mode==="mcq"){
-  var topR=topResponse(counts,responses);
-  stat.innerHTML='<div><div class="v">'+tot+'</div><div class="l">responses</div></div><div style="flex:1;font-size:15px;font-weight:700">'+(topR?("Most chose "+topR.label):"No answers yet")+'</div>';
- }else{
-  stat.innerHTML='<div><div class="v">'+(u==null?"—":u+"%")+'</div><div class="l">understanding</div></div><div style="flex:1;font-size:14.5px;line-height:1.4">'+verdict(u)+'</div>';
- }
+ var stat=$("bigStat");stat.textContent="";
+ [info.title,info.counts,info.previous,info.next].filter(Boolean).forEach(function(value,i){
+  var line=document.createElement(i?"p":"strong");line.textContent=value;stat.appendChild(line);
+ });
+ $("followUpB").hidden=mode==="mcq"||!info.answered;
  $("collectView").classList.add("hidden");$("resultsView").classList.remove("hidden");
 }
 
 /* snapshot PNG */
 function savePng(){
- var tot=total(counts);
- if(tot<=0){toast("Collect some answers first");return;}
- var scale=2,W=900*scale,H=(160+responses.length*64+120)*scale;
+ var info=currentSummary(),tot=info.answered;
+ if(total(counts)<=0){toast("Collect some answers first");return;}
+ var scale=2,W=900*scale,H=(160+responses.length*64+165)*scale;
  var c=$("snapCanvas");c.width=W;c.height=H;var x=c.getContext("2d");
  x.fillStyle="#fff";x.fillRect(0,0,W,H);
  x.fillStyle="#0891b2";x.fillRect(0,0,W,8*scale);
  x.fillStyle="#15203a";x.font="800 "+(26*scale)+"px Arial";x.textAlign="left";x.textBaseline="top";
  var m=40*scale,y=34*scale;
- x.fillText(question||"Class results",m,y);y+=46*scale;
+ x.fillText(question||"Class results",m,y,W-2*m);y+=46*scale;
  x.font="600 "+(14*scale)+"px Arial";x.fillStyle="#5b6678";
- x.fillText(new Date().toLocaleString()+"  ·  "+tot+" responses",m,y);y+=34*scale;
+ x.fillText(new Date().toLocaleString()+"  ·  "+info.counts,m,y);y+=34*scale;
  responses.forEach(function(r){
   var n=counts[r.key]||0,p=pct(n,tot);
   x.fillStyle="#15203a";x.font="700 "+(15*scale)+"px Arial";x.textBaseline="middle";
@@ -277,8 +321,11 @@ function savePng(){
   x.fillStyle="#15203a";x.font="800 "+(14*scale)+"px Arial";x.textAlign="right";x.fillText(n+" ("+p+"%)",tx+tw-12*scale,y+22*scale);x.textAlign="left";
   y+=58*scale;
  });
- var u=understanding(counts,responses);
- if(mode!=="mcq"&&u!=null){y+=8*scale;x.fillStyle="#15203a";x.font="800 "+(18*scale)+"px Arial";x.fillText("Understanding: "+u+"%  —  "+verdict(u),m,y+10*scale);}
+ x.textAlign="left"; x.textBaseline="top"; x.fillStyle="#15203a";
+ [info.title,info.previous,info.next].filter(Boolean).forEach(function(value,i){
+  x.font=(i?"600 ":"800 ")+(16*scale)+"px Arial";
+  x.fillText(value,m,y+8*scale,W-2*m);y+=34*scale;
+ });
  var a=document.createElement("a");a.href=c.toDataURL("image/png");
  a.download="class-check-"+new Date().toISOString().slice(0,10)+".png";
  document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},2500);
@@ -287,25 +334,28 @@ function savePng(){
 function roundRect(x,rx,ry,w,h,r){r=Math.min(r,w/2,h/2);x.beginPath();x.moveTo(rx+r,ry);x.arcTo(rx+w,ry,rx+w,ry+h,r);x.arcTo(rx+w,ry+h,rx,ry+h,r);x.arcTo(rx,ry+h,rx,ry,r);x.arcTo(rx,ry,rx+w,ry,r);x.closePath();}
 
 function init(){
+ keyOptions();
+ $("passB").onclick=function(){counts.pass++;tapLog.push("pass");updateCount("pass");updateTotal();};
+ $("followUpB").onclick=function(){questionSetup(true);};
  document.querySelectorAll("[data-mode]").forEach(function(b){
-  b.onclick=function(){mode=b.dataset.mode;document.querySelectorAll("[data-mode]").forEach(function(x){x.classList.toggle("on",x===b);});$("mcqSetup").classList.toggle("hidden",mode!=="mcq");};
+  b.onclick=function(){mode=b.dataset.mode;if(mode!=="mcq"){$("answerKey").value="";$("priorSetup").hidden=true;}else{$("priorSetup").hidden=!priorRating;}document.querySelectorAll("[data-mode]").forEach(function(x){x.classList.toggle("on",x===b);});$("mcqSetup").classList.toggle("hidden",mode!=="mcq");};
  });
  document.querySelectorAll("[data-opts]").forEach(function(b){
-  b.onclick=function(){nOpts=+b.dataset.opts;document.querySelectorAll("[data-opts]").forEach(function(x){x.classList.toggle("on",x===b);});};
+  b.onclick=function(){nOpts=+b.dataset.opts;keyOptions();document.querySelectorAll("[data-opts]").forEach(function(x){x.classList.toggle("on",x===b);});};
  });
  $("startB").onclick=startCollect;
  $("undoB").onclick=function(){if(!tapLog.length){toast("Nothing to undo");return;}var k=tapLog.pop();counts[k]=Math.max(0,(counts[k]||0)-1);updateCount(k);updateTotal();};
- $("resetCountB").onclick=function(){responses.forEach(function(r){counts[r.key]=0;});tapLog=[];buildTally();updateTotal();};
+ $("resetCountB").onclick=function(){counts.pass=0;updateCount("pass");responses.forEach(function(r){counts[r.key]=0;});tapLog=[];buildTally();updateTotal();};
  $("resultsB").onclick=showResults;
  $("backCollectB").onclick=function(){$("resultsView").classList.add("hidden");$("collectView").classList.remove("hidden");};
- $("newQB").onclick=function(){$("resultsView").classList.add("hidden");$("setupView").classList.remove("hidden");};
+ $("newQB").onclick=function(){questionSetup(false);};
  $("pngB").onclick=savePng;
  $("fsB").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
  $("helpModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});
  document.addEventListener("keydown",function(e){
-  if($("collectView").classList.contains("hidden"))return;
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||$("collectView").classList.contains("hidden"))return;
   var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"))return;
   /* number keys map to responses */
   var idx=parseInt(e.key,10);
