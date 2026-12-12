@@ -72,6 +72,27 @@ button:disabled{opacity:.4;cursor:default}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 @media (max-width:760px){#top .lbl2{display:none}#toolbar .grp .lbl{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+#toolbar{max-height:28vh;overflow:auto}
+#toolbar .grp{max-width:100%;flex-wrap:wrap}
+#projectStrip{display:flex;gap:6px;align-items:center;background:#fff;flex-wrap:wrap;padding:6px 12px;border-top:1px solid var(--line)}
+#saveState{flex:1 1 190px;font-weight:600;font-size:13px;color:#32495b}
+#saveState.warn{color:#9c2f21}
+#projectStrip button[hidden],[hidden]{display:none!important}
+#frameDialog{border:0;color:var(--ink)}
+#frameDialog::backdrop{background:#10141fc0}
+#frameCanvas{display:block;max-width:100%;height:auto;margin:auto;outline:2px solid var(--ink)}
+#frameDialog input{width:100%;min-height:28px}
+#frameDialog [aria-pressed="true"]{background:var(--accSoft);box-shadow:inset 0 0 0 2px #8c5100}
+#compare label{display:flex;gap:8px;align-items:center;min-height:30px;text-transform:none;font-size:15px}
+.panel:focus-visible,.layer:focus-visible{outline:3px solid #0064db;outline-offset:2px}
+@media(max-width:680px),(max-height:550px){
+ #toolbar,#projectStrip{flex-wrap:nowrap;overflow-x:auto;flex-shrink:0}
+ #toolbar .grp{max-width:none;flex-wrap:nowrap}
+ #toolbar button,#projectStrip button{flex:none;white-space:nowrap}
+ #saveState{flex:0 0 170px}
+ #top{padding:5px;gap:5px}
+ #top button{padding:4px 7px}
+}
 </style>
 </head>
 <body>
@@ -85,9 +106,9 @@ button:disabled{opacity:.4;cursor:default}
     <div class="wm"><b>Comic Studio</b><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
-  <button id="newB" title="New comic">✦<span class="lbl2"> New</span></button>
-  <button id="layoutB">▦<span class="lbl2"> Layout</span></button>
-  <button id="exportB" class="primary">⬇<span class="lbl2"> Export</span></button>
+  <button id="newB" title="Clear this device’s comic and start fresh">New</button>
+  <button id="layoutB" aria-label="Layout">▦<span class="lbl2"> Layout</span></button>
+  <button id="exportB" aria-label="Export" class="primary">⬇<span class="lbl2"> Export</span></button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
 
@@ -103,21 +124,40 @@ button:disabled{opacity:.4;cursor:default}
   </div>
   <div class="grp">
     <span class="lbl">Panel</span>
-    <button class="tbtn" id="panelPhoto">🖼 Photo</button>
+    <button class="tbtn" id="panelPhoto" title="Choose a photo or a transparent cut-out from Photo Studio">🖼 Photo</button>
+    <button class="tbtn" id="panelCrop" disabled>Crop</button>
     <button class="tbtn" id="panelColour">🎨 Colour</button>
   </div>
   <div class="grp">
     <span class="lbl">Title</span>
-    <input type="text" id="titleIn" placeholder="Comic title (optional)" style="border:0;border-radius:8px;min-height:34px;padding:0 9px;font-family:inherit;font-size:13px;font-weight:700;background:#fff;width:150px">
+    <input type="text" id="titleIn" maxlength="500" autocomplete="off" placeholder="Comic title (optional)" style="border:0;border-radius:8px;min-height:34px;padding:0 9px;font-family:inherit;font-size:13px;font-weight:700;background:#fff;width:150px">
   </div>
 </div>
 
+<div id="projectStrip">
+  <span id="saveState" role="status" aria-live="polite">Ready. Changes save in this browser.</span>
+  <button class="tbtn" id="restoreDraft" hidden>Open saved comic</button>
+  <button class="tbtn accB" id="saveHere" hidden>Save here</button>
+  <button class="tbtn" id="saveProject" title="Editable copy including uncropped panel photos">Download project</button>
+  <button class="tbtn" id="loadProject">Open project…</button>
+  <input id="projectInput" type="file" accept=".json,application/json" hidden>
+</div>
+<dialog id="frameDialog" class="sheet" aria-labelledby="frameHeading">
+ <h3 id="frameHeading">Panel photo</h3>
+ <canvas id="frameCanvas" width="1" height="1" role="img" aria-label="Preview of the panel background"></canvas>
+ <div class="tips" id="frameInfo"></div>
+ <div class="acts"><button class="tbtn" id="whole">Show whole</button><button class="tbtn" id="fill">Fill panel</button></div>
+ <label for="frameZoom">Zoom <span id="frameValue"></span></label><input type="range" id="frameZoom" min="100" max="350" value="100">
+ <label for="frameX">Across</label><input type="range" id="frameX" min="0" max="100" value="50">
+ <label for="frameY">Up and down</label><input type="range" id="frameY" min="0" max="100" value="50">
+ <div class="acts"><button id="frameCancel">Cancel</button><button class="primary" id="frameApply">Apply photo</button></div>
+</dialog>
 <div id="stageWrap"><div id="page"></div></div>
 
 <div class="modal" id="layoutModal">
   <div class="sheet">
     <h3>Choose a layout</h3>
-    <p style="font-size:13px;color:var(--mut);margin:0">Pick how many panels. Your bubbles stay put; only empty panels change.</p>
+    <p style="font-size:13px;color:var(--mut);margin:0">Pick how many panels. Keep the first panels in order. A smaller layout can remove panels at the end.</p>
     <div class="layoutGrid" id="layoutList"></div>
     <div class="acts"><button id="layoutCancel">Cancel</button></div>
   </div>
@@ -126,8 +166,15 @@ button:disabled{opacity:.4;cursor:default}
 <div class="modal" id="textModal">
   <div class="sheet">
     <h3 id="textTitle">Edit text</h3>
-    <label for="textArea">Words</label>
-    <textarea id="textArea" rows="3" maxlength="220"></textarea>
+    <label id="wordsLabel" for="textArea">Words</label>
+    <textarea id="textArea" rows="3" maxlength="220" autocomplete="off"></textarea>
+    <div id="compare" hidden>
+     <label for="alternateCaption">Caption B</label><textarea id="alternateCaption" rows="3" maxlength="220" autocomplete="off"></textarea>
+     <div class="tips">Which version adds more to the picture? Only your chosen caption will be kept.</div>
+     <label><input type="radio" name="keepCaption" id="keepA" checked> Keep A</label>
+     <label><input type="radio" name="keepCaption" id="keepB"> Keep B</label>
+     <div role="status" id="captionMessage"></div>
+    </div>
     <label id="sizeLab">Text size</label>
     <input type="range" id="sizeR" min="12" max="60" value="16">
     <div id="tailRow"><label>Pointing tail</label>
@@ -162,7 +209,7 @@ button:disabled{opacity:.4;cursor:default}
   <div class="sheet">
     <h3>Export your comic</h3>
     <label for="expName">File name</label>
-    <input type="text" id="expName" value="my-comic">
+    <input type="text" id="expName" autocomplete="off" value="my-comic">
     <label>Format</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="chip tbtn on" data-fmt="png">🖼 PNG picture</button>
@@ -178,19 +225,19 @@ button:disabled{opacity:.4;cursor:default}
     <h3>How to make a comic</h3>
     <ol>
       <li>Pick a <b>▦ Layout</b> (2, 3, 4 or 6 panels). Tap a panel to select it.</li>
-      <li>Give the panel a background: <b>🖼 Photo</b> imports a picture, <b>🎨 Colour</b> sets a flat colour.</li>
+      <li>Choose a panel colour first, then <b>Photo</b> for a picture or a cut-out PNG saved from Photo Studio. <b>Crop</b> changes the framing later.</li>
       <li>Add <b>💬 speech</b>, <b>💭 think</b>, <b>💥 shout</b> bubbles, <b>captions</b>, <b>text</b> and <b>😀 stickers</b>. Drag them anywhere; double-tap a bubble to edit the words.</li>
       <li>Give a speech bubble a <b>pointing tail</b> so readers know who's talking. Drag the blue corner to resize.</li>
       <li><b>⬇ Export</b> saves your finished comic as a PNG or PDF.</li>
     </ol>
-    <div class="tips">Your comic autosaves on this device. Photos you add live inside the comic — nothing is uploaded anywhere.</div>
+    <div class="tips">Check the save message. Download project keeps the full panel photos and editable captions. Keep that file private. Export a finished PNG or PDF for sharing. Choose New to clear the comic before another pupil uses the browser.</div>
     <div class="acts"><button class="primary" id="helpClose">Got it</button></div>
   </div>
 </div>
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="picFile" accept="image/*" hidden>
+<input type="file" id="picFile" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp" hidden>
 
 <script id="app">
 "use strict";
@@ -298,27 +345,204 @@ function busy(m){var b=$("busy");if(m){$("busyMsg").textContent=m;b.classList.ad
 function panelById(id){for(var i=0;i<COMIC.panels.length;i++)if(COMIC.panels[i].id===id)return COMIC.panels[i];return null;}
 function layerById(pan,id){for(var i=0;i<pan.layers.length;i++)if(pan.layers[i].id===id)return pan.layers[i];return null;}
 
+/* Single-write autosave, with a separate editable file if browser storage is full. */
+var draftKey="comic_state",oldImages="comic_imgs",savedText=null,holdDraft=false,dirty=false,storageBlocked=false;
+var maxDraft=24*1024*1024,revision=0;
+function statusText(text,warn){
+ $("saveState").textContent=text;$("saveState").classList.toggle("warn",!!warn);
+}
+function validPicture(value){
+ return typeof value==="string"&&value.length<maxDraft&&/^data:image\/(?:png;base64,iVBORw0KGgo|jpeg;base64,\/9j\/)/.test(value)&&!(/[^A-Za-z0-9+/=]/.test(value.slice(value.indexOf(",")+1)));
+}
+/* Check encoded dimensions before handing a project photo to the browser decoder. */
+function checkImageHeader(value){
+ var encoded=value.slice(value.indexOf(",")+1);
+ check(encoded.length%4===0);
+ var raw=atob(encoded.slice(0,87380));
+ function pair(i){return raw.charCodeAt(i)*256+raw.charCodeAt(i+1);}
+ function bounded(w,h){check(w>0&&h>0&&w<=1100&&h<=1100);}
+ if(value.startsWith("data:image/png;")){
+  check(raw.slice(12,16)==="IHDR"&&pair(16)===0&&pair(20)===0);
+  bounded(pair(18),pair(22));return;
+ }
+ for(var i=2;i+8<raw.length;){
+  check(raw.charCodeAt(i++)===255);
+  var marker=raw.charCodeAt(i++),length=pair(i);
+  check(length>=2);
+  if(marker>=192&&marker<=194){bounded(pair(i+5),pair(i+3));return;}
+  check(marker!==218);i+=length;
+ }
+ throw Error("Missing image size");
+}
+function project(){
+ var images={};
+ COMIC.panels.forEach(function(p){
+  if(p.bg.type==="photo"){
+   var key=p.bg.value;
+   if(!validPicture(IMGS[key]))throw Error("Missing image");
+   images[key]=IMGS[key];
+  }
+ });
+ return {format:"mbm-comic",version:1,comic:COMIC,images:images};
+}
 function persist(){
- try{localStorage.setItem("comic_state",JSON.stringify(COMIC));localStorage.setItem("comic_imgs",JSON.stringify(IMGS));}catch(e){}
+ revision++;dirty=true;
+ try{
+  var draft=project();IMGS=draft.images;
+  if(storageBlocked)throw Error();
+  if(holdDraft){
+   statusText("Not saved. Choose Save here or download an editable copy.",true);
+   return;
+  }
+  var raw=JSON.stringify(draft);
+  if(raw.length>maxDraft||localStorage.getItem(draftKey)!==savedText){holdDraft=true;$("saveHere").hidden=false;throw Error();}
+  localStorage.setItem(draftKey,raw);
+  savedText=raw;dirty=false;
+  $("restoreDraft").hidden=false;
+  statusText("Saved on this device.");
+  try{localStorage.removeItem(oldImages);}catch(_){statusText("Saved. Older photo data could not be removed.",true);}
+ }catch(_){
+  statusText("Not saved. Download an editable copy before closing.",true);
+ }
+}
+function saveProject(){
+ try{
+  if(Object.keys(IMGS).length&&!confirm("The editable file includes the full panel photos, even outside the crop. Keep it private. Download it?"))return;
+  var file=new Blob([JSON.stringify(project())],{type:"application/json"});
+  if(file.size>maxDraft){toast("Too large for a project file. Use smaller pictures or export a finished copy.");return;}
+  var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download="my-comic.mbm-comic.json";
+  a.dataset.comicDownload="";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+  toast("Check your downloads. Your project includes the full panel images.");
+ }catch(_){toast("Could not save the project. Keep this page open.");}
+}
+function validCrop(f){
+ return f&&["cover","contain"].includes(f.fit)&&Number.isInteger(f.zoom)&&f.zoom>=100&&f.zoom<=350&&
+  [f.x,f.y].every(function(n){return Number.isInteger(n)&&n>=0&&n<=100;});
+}
+function check(ok){if(!ok)throw Error("Unreadable project");}
+async function unpack(data,g){
+ check(data&&data.format==="mbm-comic"&&data.version===1);
+ var doc=data.comic,source=data.images;
+ check(doc&&typeof doc.title==="string"&&doc.title.length<=500&&typeof doc.layout==="string"&&Object.hasOwn(LAYOUTS,doc.layout)&&Array.isArray(doc.panels));
+ var lay=LAYOUTS[doc.layout],copy={title:doc.title,layout:doc.layout,panels:[]},images={},count=0;
+ check(doc.panels.length===lay.n);
+ for(var i=0;i<lay.n;i++){
+  var p=doc.panels[i],bg=p.bg,next={id:uid(),fr:lay.rects[i],layers:[]};
+  check(Array.isArray(p.layers)&&p.layers.length<=250);
+  if(bg.type==="colour"){
+   check(typeof bg.value==="string"&&/^#[0-9a-f]{6}$/i.test(bg.value));
+   next.bg={type:"colour",value:bg.value};
+  }else{
+   check(bg.type==="photo"&&typeof bg.value==="string"&&/^pic\d+$/.test(bg.value)&&validPicture(source[bg.value]));
+   checkImageHeader(source[bg.value]);
+   var img=new Image();img.src=source[bg.value];await img.decode();check(g===job);
+   check(img.width>0&&img.height>0&&img.width<=1100&&img.height<=1100);
+   check(bg.crop===undefined||validCrop(bg.crop));
+   check(bg.paper===undefined||typeof bg.paper==="string"&&/^#[0-9a-f]{6}$/i.test(bg.paper));
+   var id="pic"+(++count),f=bg.crop||homeFrame();
+   images[id]=source[bg.value];
+   next.bg={type:"photo",value:id,width:img.width,height:img.height,paper:bg.paper||"#dde3ea",crop:{fit:f.fit,zoom:f.zoom,x:f.x,y:f.y}};
+  }
+  p.layers.forEach(function(l){
+   check(["text","sticker","bubble"].includes(l.kind)&&typeof l.text==="string"&&l.text.length<=220);
+   check([l.x,l.y,l.w,l.h,l.size].every(function(n){return Number.isFinite(n)&&n>=0&&n<=2000;})&&l.size>=12&&l.size<=160);
+   var out={id:uid(),kind:l.kind,x:l.x,y:l.y,w:l.w,h:l.h,text:l.text,size:l.size};
+   if(l.kind!=="sticker"){check(typeof l.color==="string"&&/^#[0-9a-f]{6}$/i.test(l.color));out.color=l.color;}
+   if(l.kind==="bubble"){
+    check(["caption","speech","think","shout"].includes(l.sub)&&["none","bl","br","bc"].includes(l.tail));
+    out.sub=l.sub;out.tail=l.tail;
+   }
+   next.layers.push(out);
+  });
+  copy.panels.push(next);
+ }
+ return {comic:copy,images:images};
+}
+async function restoreProject(file){
+ var g=++job,current=revision;
+ try{
+  if(file)check(file.size>0&&file.size<=maxDraft);
+  var raw=file?await file.text():localStorage.getItem(draftKey);
+  check(raw&&raw.length<=maxDraft&&g===job);
+  var draft=JSON.parse(raw);
+  if(!file&&draft&&!draft.format&&draft.panels)draft={format:"mbm-comic",version:1,comic:draft,images:JSON.parse(localStorage.getItem(oldImages)||"{}")};
+  var ready=await unpack(draft,g);check(g===job);
+  if(current!==revision){toast("The current comic changed. Open the project again when ready.");return;}
+  if(!confirm("Open this "+ready.comic.panels.length+"-panel comic here? The current screen will be replaced. Check who can see your work."))return;
+  discardEditors();COMIC=ready.comic;IMGS=ready.images;imgN=Object.keys(IMGS).length;
+  selPanel=COMIC.panels[0].id;selLayer=null;$("titleIn").value=COMIC.title;
+  if(!file)savedText=raw;
+  holdDraft=!!file;dirty=false;$("saveHere").hidden=!holdDraft;
+  statusText(file?"File opened. Choose Save here to enable autosave.":"Saved comic opened.");render();
+ }catch(_){if(g===job)toast("Could not open this comic. The current screen is unchanged.");}
+}
+var exportSession=0;
+function discardEditors(){
+ exportSession++;busy(false);$("captionMessage").textContent="";
+ document.querySelectorAll("a[data-comic-download]").forEach(function(a){
+  if(a.href.startsWith("blob:"))URL.revokeObjectURL(a.href);a.remove();
+ });
+ cancelFrame();editTarget=null;pendingCaption=null;selPanel=selLayer=null;
+ $("textArea").value=$("alternateCaption").value=$("titleIn").value=$("picFile").value=$("projectInput").value="";
+ $("expName").value="my-comic";$("toast").textContent="";$("page").replaceChildren();
+ document.querySelectorAll(".modal.open").forEach(function(m){m.classList.remove("open");});
+}
+function blankComic(){
+ discardEditors();IMGS={};imgN=0;COMIC={title:"",layout:"4",panels:[]};applyLayout("4",true);dirty=false;
+}
+function cleanStart(){
+ if(!confirm("Clear this comic and its saved pictures from this browser for the next pupil? Download a copy first if you need it."))return;
+ try{
+  if(localStorage.getItem(draftKey)!==savedText){
+   blankComic();holdDraft=true;$("saveHere").hidden=$("restoreDraft").hidden=false;
+   statusText("Screen cleared. A different save remains in another tab. Check it before sharing.",true);return;
+  }
+  localStorage.removeItem(oldImages);localStorage.removeItem(draftKey);
+  check(localStorage.getItem(draftKey)===null&&localStorage.getItem(oldImages)===null);
+  storageBlocked=false;holdDraft=false;savedText=null;$("saveHere").hidden=$("restoreDraft").hidden=true;
+  blankComic();statusText("Fresh comic. Remember to remove any private downloads.");
+ }catch(_){
+  storageBlocked=true;blankComic();statusText("Screen cleared. Device storage could not be cleared. Ask an adult before sharing.",true);
+ }
+}
+function initProject(){
+ blankComic();
+ try{
+  savedText=localStorage.getItem(draftKey);holdDraft=savedText!==null;
+  $("restoreDraft").hidden=$("saveHere").hidden=!holdDraft;
+  if(holdDraft)statusText("A saved comic is on this device. Open it or choose Save here to replace it.");
+ }catch(_){storageBlocked=true;statusText("Storage unavailable. Use Download project.",true);}
+ $("saveHere").onclick=function(){
+  if(!confirm("Replace this browser’s saved comic and turn on autosave?"))return;
+  try{savedText=localStorage.getItem(draftKey);storageBlocked=false;holdDraft=false;$("saveHere").hidden=true;persist();}
+  catch(_){statusText("Storage unavailable. Download an editable copy.",true);}
+ };
+ $("restoreDraft").onclick=function(){restoreProject(null);};
+ $("saveProject").onclick=saveProject;$("loadProject").onclick=function(){$("projectInput").click();};
+ $("projectInput").onchange=function(){var f=this.files[0];this.value="";if(f)restoreProject(f);};
+ $("newB").onclick=cleanStart;
+ window.addEventListener("beforeunload",function(e){if(dirty){e.preventDefault();e.returnValue="";}});
 }
 
 /* ---- build / rebuild panels for a layout, keeping existing panel content by index ---- */
-function applyLayout(key){
+function applyLayout(key,skipSave){
  var lay=LAYOUTS[key];if(!lay)return;
  var old=COMIC.panels;
+ if(old.slice(lay.n).some(function(p){return p.layers.length||p.bg.type==="photo";})&&!confirm("This layout removes later panels. Continue?"))return;
+ job++;
  COMIC.layout=key;
  COMIC.panels=lay.rects.map(function(fr,i){
   if(old[i]){old[i].fr=fr;return old[i];}
   return{id:uid(),fr:fr,bg:{type:"colour",value:PALETTE[i%PALETTE.length]},layers:[]};
  });
  selPanel=COMIC.panels[0]?COMIC.panels[0].id:null;selLayer=null;
- render();persist();
+ render();if(!skipSave)persist();
 }
 var PALETTE=["#dbeafe","#fde68a","#bbf7d0","#fbcfe8","#e9d5ff","#fed7aa","#c7d2fe","#fecaca","#cffafe","#f5f5f4","#15203a","#fef08a"];
 
 /* ===================== rendering ===================== */
 function render(){
- var page=$("page");
+ var page=$("page");$("panelCrop").disabled=panelById(selPanel)?.bg.type!=="photo";
  var scale=pageScale();
  page.style.width=PAGE_W*scale+"px";page.style.height=PAGE_H*scale+"px";
  page.innerHTML="";
@@ -329,9 +553,16 @@ function render(){
   el.style.left=px.x*scale+"px";el.style.top=px.y*scale+"px";
   el.style.width=px.w*scale+"px";el.style.height=px.h*scale+"px";
   el.dataset.pid=pan.id;
+  el.tabIndex=0;el.setAttribute("role","group");el.setAttribute("aria-label","Panel "+(COMIC.panels.indexOf(pan)+1));
+  el.addEventListener("keydown",function(e){
+   if(e.target===el&&(e.key==="Enter"||e.key===" ")){
+    e.preventDefault();selPanel=pan.id;selLayer=null;render();
+    $("page").children[COMIC.panels.indexOf(pan)].focus();
+   }
+  });
   var bg=document.createElement("div");bg.className="bg";
   if(pan.bg.type==="colour")bg.style.background=pan.bg.value;
-  else if(pan.bg.type==="photo"&&IMGS[pan.bg.value])bg.style.backgroundImage="url("+IMGS[pan.bg.value]+")";
+  else if(pan.bg.type==="photo"&&IMGS[pan.bg.value])imageStyle(bg,pan.bg,px);
   el.appendChild(bg);
   if(!pan.layers.length&&pan.bg.type==="colour"){
    var hint=document.createElement("div");hint.className="panelHint";hint.textContent="Tap to select \u00b7 add a photo, colour, or speech bubbles";el.appendChild(hint);
@@ -355,6 +586,12 @@ function renderLayer(panelEl,pan,L,px,scale){
  wrap.className="layer"+(L.id===selLayer?" sel":"");
  wrap.style.left=L.x*scale+"px";wrap.style.top=L.y*scale+"px";
  wrap.dataset.lid=L.id;
+ if(L.kind!=="sticker"){
+  wrap.tabIndex=0;wrap.setAttribute("role","button");wrap.setAttribute("aria-label","Edit "+(L.sub||"text")+". "+L.text);
+  wrap.addEventListener("keydown",function(e){
+   if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();selPanel=pan.id;selLayer=L.id;openEditor(L);}
+  });
+ }
  var inner;
  if(L.kind==="bubble"){
   inner=document.createElement("div");
@@ -393,7 +630,7 @@ function renderLayer(panelEl,pan,L,px,scale){
  }
  wrap.addEventListener("pointerdown",function(e){
   if(e.target.className==="handle"||e.target.className==="delDot")return;
-  selPanel=pan.id;selLayer=L.id;
+  selPanel=pan.id;selLayer=L.id;$("panelCrop").disabled=pan.bg.type!=="photo";
   startDrag(e,pan,L,wrap,scale);
  });
  var lastTap=0;
@@ -457,19 +694,23 @@ function px2(pan){return panelPx(pan.fr,PAGE_W,PAGE_H);}
 /* ===================== adding layers ===================== */
 function addBubble(sub){
  if(!ensurePanel())return;
+ if(panelById(selPanel).layers.length>=250){toast("That panel is full. Choose another panel.");return;}
  var pan=panelById(selPanel),px=px2(pan);
  var L={id:uid(),kind:"bubble",sub:sub,x:px.w*0.18,y:px.h*0.12,w:Math.min(180,px.w*0.6),h:54,text:sub==="caption"?"Caption...":"Hello!",size:16,tail:sub==="speech"?"bc":"none",color:"#15203a"};
- pan.layers.push(L);selLayer=L.id;render();persist();
+ if(sub==="caption"){pendingCaption={layer:L,pan:pan};L.text="";}
+ else{pan.layers.push(L);selLayer=L.id;render();persist();}
  openEditor(L);
 }
 function addText(){
  if(!ensurePanel())return;
+ if(panelById(selPanel).layers.length>=250){toast("That panel is full. Choose another panel.");return;}
  var pan=panelById(selPanel),px=px2(pan);
  var L={id:uid(),kind:"text",x:px.w*0.2,y:px.h*0.4,w:160,h:40,text:"BOOM",size:30,color:"#15203a"};
  pan.layers.push(L);selLayer=L.id;render();persist();openEditor(L);
 }
 function placeSticker(emoji){
  if(!ensurePanel())return;
+ if(panelById(selPanel).layers.length>=250){toast("That panel is full. Choose another panel.");return;}
  var pan=panelById(selPanel),px=px2(pan);
  var L={id:uid(),kind:"sticker",x:px.w*0.4,y:px.h*0.35,w:60,h:60,text:emoji,size:54};
  pan.layers.push(L);selLayer=L.id;render();persist();
@@ -481,10 +722,19 @@ function ensurePanel(){
 }
 
 /* ===================== editor modal ===================== */
+var pendingCaption=null;
+function closeEditor(){
+ $("textModal").classList.remove("open");editTarget=null;pendingCaption=null;
+ $("textArea").value=$("alternateCaption").value="";$("captionMessage").textContent="";
+}
 function openEditor(L){
  if(L.kind==="sticker")return;
  editTarget=L;
- $("textTitle").textContent=L.kind==="text"?"Edit text":"Edit bubble";
+ var comparing=L.sub==="caption";
+ $("wordsLabel").textContent=comparing?"Caption A":"Words";
+ $("textTitle").textContent=comparing?"Choose a caption":L.kind==="text"?"Edit text":"Edit bubble";
+ $("compare").hidden=!comparing;$("keepA").checked=true;$("keepB").checked=false;
+ $("alternateCaption").value="";$("captionMessage").textContent="";
  $("textArea").value=L.text||"";
  $("sizeR").value=L.size;
  $("tailRow").style.display=(L.kind==="bubble"&&L.sub!=="caption")?"block":"none";
@@ -494,29 +744,101 @@ function openEditor(L){
 }
 function saveEditor(){
  if(!editTarget)return;
- editTarget.text=$("textArea").value;
+ var words=editTarget.sub==="caption"&&$("keepB").checked?$("alternateCaption"):$("textArea");
+ if(editTarget.sub==="caption"&&!words.value.trim()){$("captionMessage").textContent="Write the chosen caption first.";words.focus();return;}
+ editTarget.text=words.value;
+ if(pendingCaption&&pendingCaption.layer===editTarget){
+  pendingCaption.pan.layers.push(editTarget);selPanel=pendingCaption.pan.id;selLayer=editTarget.id;
+ }
  editTarget.size=+$("sizeR").value;
  var on=document.querySelector("#tailRow [data-tail].on");
  if(editTarget.kind==="bubble")editTarget.tail=on?on.dataset.tail:"none";
- $("textModal").classList.remove("open");editTarget=null;render();persist();
+ closeEditor();render();persist();
 }
 
 /* ===================== panel backgrounds ===================== */
-function importPhoto(file){
- if(!ensurePanel())return;
- var img=new Image();
- img.onload=function(){
-  var d=scaleDims(img.width,img.height,1100);
-  var c=document.createElement("canvas");c.width=d[0];c.height=d[1];
-  c.getContext("2d").drawImage(img,0,0,d[0],d[1]);
-  URL.revokeObjectURL(img.src);
-  var id="pic"+(++imgN);IMGS[id]=c.toDataURL("image/jpeg",0.82);
-  var pan=panelById(selPanel);pan.bg={type:"photo",value:id};
-  render();persist();toast("Photo set as panel background");
- };
- img.onerror=function(){toast("Couldn\u2019t read that photo");};
- img.src=URL.createObjectURL(file);
+/* Reframe one processed picture. Keep its pixels intact until the background changes. */
+var frameDraft=null,job=0;
+function homeFrame(fit){return {fit:fit||"cover",zoom:100,x:50,y:50};}
+function frameRect(sw,sh,dw,dh,crop){
+ var f=crop||homeFrame(),base=fitRect(sw,sh,dw,dh,f.fit),w=base[2]*f.zoom/100,h=base[3]*f.zoom/100;
+ return [(dw-w)*f.x/100,(dh-h)*f.y/100,w,h];
 }
+function imageStyle(el,bg,px){
+ el.style.backgroundColor=bg.paper||"#dde3ea";
+ el.style.backgroundImage="url("+IMGS[bg.value]+")";el.style.backgroundRepeat="no-repeat";
+ if(bg.crop){
+  var rect=frameRect(bg.width,bg.height,px.w,px.h,bg.crop);
+  el.style.backgroundSize=rect[2]*100/px.w+"% "+rect[3]*100/px.h+"%";
+  el.style.backgroundPosition=bg.crop.x+"% "+bg.crop.y+"%";
+ }
+}
+function placeImage(x,im,w,h,bg){
+ var rect=frameRect(im.width,im.height,w,h,bg.crop);
+ x.fillStyle=bg.paper||"#dde3ea";x.fillRect(0,0,w,h);
+ x.drawImage(im,rect[0],rect[1],rect[2],rect[3]);
+}
+function updateFrame(){
+ if(!frameDraft)return;
+ var d=frameDraft,c=$("frameCanvas"),px=px2(d.pan),scale=Math.min(370/px.w,248/px.h);
+ c.width=Math.round(px.w*scale);c.height=Math.round(px.h*scale);
+ d.crop={fit:$("whole").getAttribute("aria-pressed")==="true"?"contain":"cover",zoom:+$("frameZoom").value,x:+$("frameX").value,y:+$("frameY").value};
+ $("frameValue").textContent=d.crop.zoom+"%";
+ placeImage(c.getContext("2d"),d.image,c.width,c.height,d);
+}
+function setFrame(f){
+ $("whole").setAttribute("aria-pressed",String(f.fit==="contain"));$("fill").setAttribute("aria-pressed",String(f.fit==="cover"));
+ $("frameZoom").value=f.zoom;$("frameX").value=f.x;$("frameY").value=f.y;updateFrame();
+}
+function cancelFrame(){
+ job++;frameDraft=null;$("frameCanvas").width=1;
+ if($("frameDialog").open)$("frameDialog").close();
+}
+function startFrame(file){
+ if(!ensurePanel())return;
+ var pan=panelById(selPanel),bg=pan.bg,g=++job;
+ if(!file&&bg.type!=="photo"){toast("Choose a panel with a photo.");return;}
+ if(file&&(file.size>16*1024*1024||!/^image\/(png|jpeg|webp|gif|bmp)$/i.test(file.type))){toast("Choose a PNG, JPG, WebP, GIF or BMP up to 16 MB.");return;}
+ var img=new Image(),url=file?URL.createObjectURL(file):IMGS[bg.value];
+ function done(){if(file)URL.revokeObjectURL(url);return g===job&&panelById(pan.id)===pan&&pan.bg===bg;}
+ img.onerror=function(){if(done())toast("Could not open this image. The panel is unchanged.");};
+ img.onload=function(){
+  if(!done())return;
+  try{
+   if(!img.width||!img.height||img.width*img.height>24000000)throw Error();
+   var preview=img,src=null;
+   if(file){
+    var size=scaleDims(img.width,img.height,1100);
+    preview=document.createElement("canvas");preview.width=size[0];preview.height=size[1];
+    preview.getContext("2d").drawImage(img,0,0,size[0],size[1]);
+    src=preview.toDataURL(file.type==="image/jpeg"?"image/jpeg":"image/png",0.84);
+    if(!validPicture(src))throw Error();
+   }
+   frameDraft={pan:pan,image:preview,src:src,paper:bg.type==="colour"?bg.value:bg.paper||"#dde3ea"};
+   $("frameHeading").textContent="Panel "+(COMIC.panels.indexOf(pan)+1)+" · Photo";
+   $("frameInfo").textContent=file?"Check the whole picture. Apply replaces this panel’s background. You can change the crop later.":"Adjust the framing. Text and stickers stay in place.";
+   setFrame(file?homeFrame(file.type==="image/png"?"contain":"cover"):bg.crop||homeFrame());
+   $("frameDialog").showModal();
+  }catch(_){cancelFrame();toast("Choose a smaller picture, up to 24 million pixels.");}
+ };
+ img.src=url;
+}
+function applyFrame(){
+ if(!frameDraft)return;
+ var d=frameDraft,id=d.src?"pic"+(++imgN):d.pan.bg.value;
+ if(d.src)IMGS[id]=d.src;
+ d.pan.bg={type:"photo",value:id,width:d.image.width,height:d.image.height,crop:d.crop,paper:d.paper};
+ selPanel=d.pan.id;selLayer=null;cancelFrame();render();persist();
+}
+function initFrame(){
+ $("panelCrop").onclick=function(){startFrame(null);};
+ ["frameZoom","frameX","frameY"].forEach(function(id){$(id).oninput=updateFrame;});
+ $("whole").onclick=function(){setFrame(homeFrame("contain"));};
+ $("fill").onclick=function(){setFrame(homeFrame("cover"));};
+ $("frameCancel").onclick=cancelFrame;$("frameApply").onclick=applyFrame;
+ $("frameDialog").addEventListener("cancel",cancelFrame);
+}
+
 function openColour(){
  if(!ensurePanel())return;
  var box=$("swatchList");box.innerHTML="";
@@ -543,7 +865,7 @@ function drawComic(scale){
  }
  var oy=titleH;
  return Promise.all(COMIC.panels.map(function(pan){
-  return new Promise(function(res){
+  return new Promise(function(res,reject){
    var px=px2(pan);
    var rx=px.x*scale,ry=oy+px.y*scale,rw=px.w*scale,rh=px.h*scale;
    function paintFrameAndLayers(){
@@ -554,15 +876,15 @@ function drawComic(scale){
     x.lineWidth=Math.max(2,3*scale);x.strokeStyle="#15203a";x.strokeRect(rx,ry,rw,rh);
     res();
    }
+   if(pan.bg.type==="photo"&&!IMGS[pan.bg.value]){reject(Error("Missing picture"));return;}
    if(pan.bg.type==="photo"&&IMGS[pan.bg.value]){
     var im=new Image();
     im.onload=function(){
-     var fr=fitRect(im.width,im.height,rw,rh,"cover");
      x.save();x.beginPath();x.rect(rx,ry,rw,rh);x.clip();
-     x.drawImage(im,rx+fr[0],ry+fr[1],fr[2],fr[3]);x.restore();
+     x.translate(rx,ry);placeImage(x,im,rw,rh,pan.bg);x.restore();
      paintFrameAndLayers();
     };
-    im.onerror=function(){x.fillStyle="#dde3ea";x.fillRect(rx,ry,rw,rh);paintFrameAndLayers();};
+    im.onerror=function(){reject(Error("Unreadable picture"));};
     im.src=IMGS[pan.bg.value];
    }else{
     x.fillStyle=pan.bg.type==="colour"?pan.bg.value:"#dde3ea";x.fillRect(rx,ry,rw,rh);
@@ -639,19 +961,21 @@ function doExport(){
  $("exportModal").classList.remove("open");
  busy("Drawing your comic\u2026");
  var save=$("titleIn").value;COMIC.title=save;
+ var session=++exportSession;
  drawComic(1.7).then(function(c){
+  if(session!==exportSession)return;
   if(expFmt==="png"){
    var a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=name+".png";
-   document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},3000);
+   a.dataset.comicDownload="";document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},3000);
    busy(false);toast("Saved "+name+".png \u2713");
   }else{
    var jpeg=b64ToBytes(c.toDataURL("image/jpeg",0.9).split(",")[1]);
    var pdf=buildPdf([{jpeg:jpeg,w:c.width,h:c.height}],595,Math.round(595*c.height/c.width));
    var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([pdf],{type:"application/pdf"}));a.download=name+".pdf";
-   document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+   a.dataset.comicDownload="";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
    busy(false);toast("Saved "+name+".pdf \u2713");
   }
- }).catch(function(){busy(false);toast("Couldn\u2019t export that one");});
+ }).catch(function(){if(session!==exportSession)return;busy(false);toast("Couldn\u2019t export that one");});
 }
 
 /* ===================== stickers list ===================== */
@@ -671,7 +995,7 @@ function init(){
  };
  $("panelPhoto").onclick=function(){if(ensurePanel())$("picFile").click();};
  $("panelColour").onclick=openColour;
- $("picFile").addEventListener("change",function(){if(this.files.length)importPhoto(this.files[0]);this.value="";});
+ $("picFile").addEventListener("change",function(){if(this.files.length)startFrame(this.files[0]);this.value="";});
  $("titleIn").addEventListener("input",function(){COMIC.title=this.value;persist();});
  $("layoutB").onclick=function(){
   var box=$("layoutList");box.innerHTML="";
@@ -685,7 +1009,7 @@ function init(){
  };
  $("layoutCancel").onclick=function(){$("layoutModal").classList.remove("open");};
  $("textSave").onclick=saveEditor;
- $("textCancel").onclick=function(){$("textModal").classList.remove("open");editTarget=null;};
+ $("textCancel").onclick=closeEditor;
  document.querySelectorAll("#tailRow [data-tail]").forEach(function(b){b.onclick=function(){document.querySelectorAll("#tailRow [data-tail]").forEach(function(x){x.classList.toggle("on",x===b);});};});
  $("colourCancel").onclick=function(){$("colourModal").classList.remove("open");};
  $("stickerCancel").onclick=function(){$("stickerModal").classList.remove("open");};
@@ -693,27 +1017,19 @@ function init(){
  document.querySelectorAll("#exportModal [data-fmt]").forEach(function(b){b.onclick=function(){expFmt=b.dataset.fmt;document.querySelectorAll("#exportModal [data-fmt]").forEach(function(x){x.classList.toggle("on",x===b);});};});
  $("exportGo").onclick=doExport;
  $("exportCancel").onclick=function(){$("exportModal").classList.remove("open");};
- $("newB").onclick=function(){
-  if(COMIC.panels.length&&!confirm("Start a new comic? This clears the current one. Export first if you want to keep it!"))return;
-  IMGS={};imgN=0;COMIC={title:"",layout:"4",panels:[]};$("titleIn").value="";applyLayout("4");toast("Fresh comic \u2014 pick your panels");
- };
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
- ["layoutModal","textModal","colourModal","stickerModal","exportModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
+ ["layoutModal","textModal","colourModal","stickerModal","exportModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===$(id)){if(id==="textModal")closeEditor();else $(id).classList.remove("open");}});});
  document.addEventListener("keydown",function(e){
+  if($("frameDialog").open)return;
+  var modal=document.querySelector(".modal.open");
+  if(modal){if(e.key==="Escape"){if(modal.id==="textModal")closeEditor();else modal.classList.remove("open");}return;}
   var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
   if((e.key==="Delete"||e.key==="Backspace")&&selLayer){var p=panelById(selPanel),L=layerById(p,selLayer);if(L){p.layers.splice(p.layers.indexOf(L),1);selLayer=null;render();persist();}}
   if(e.key==="Escape"){selLayer=null;render();}
  });
  window.addEventListener("resize",render);
- /* restore */
- try{
-  IMGS=JSON.parse(localStorage.getItem("comic_imgs")||"{}");
-  Object.keys(IMGS).forEach(function(k){var n=+k.replace("pic","");if(n>imgN)imgN=n;});
-  var s=JSON.parse(localStorage.getItem("comic_state")||"null");
-  if(s&&s.panels&&s.panels.length){COMIC=s;$("titleIn").value=s.title||"";selPanel=COMIC.panels[0].id;render();}
-  else applyLayout("4");
- }catch(e){applyLayout("4");}
+ initFrame();initProject();
 }
 function layoutSvg(key){
  var rects=LAYOUTS[key].rects.map(function(fr){

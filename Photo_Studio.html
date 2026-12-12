@@ -93,6 +93,15 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
  #rail{order:2;width:auto;height:auto;flex-direction:row;border-right:0;border-top:1px solid var(--line);padding:7px 8px}
  .tool{min-width:60px;min-height:50px}
 }
+#top{flex-wrap:wrap}
+#expModal .sheet,#newModal .sheet{touch-action:pan-y pinch-zoom}
+#comicTransfer{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+#comicTransfer h4{margin:0}
+#comicTransfer p{font-size:14px;line-height:1.5;margin:8px 0}
+#comicTransfer a{color:#244d8a;font-weight:700}
+#cutPreview{display:block;max-width:100%;max-height:155px;margin:12px auto;background:repeating-conic-gradient(#dce4ef 0 25%,#fff 0 50%) 0 / 16px 16px;border:1px solid var(--line)}
+#cutPreview[hidden]{display:none}
+#cutSave{background:#243d60;color:white;min-height:44px}
 </style>
 </head>
 <body>
@@ -120,7 +129,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
     <canvas id="disp"></canvas>
     <div id="cursor"></div>
     <div id="emptyHint"><button id="emptyAdd">➕ Add a photo to start</button></div>
-    <div id="textWrap"><textarea id="textArea" aria-label="Type your caption"></textarea><button id="textDone">Done ✓</button></div>
+    <div id="textWrap"><textarea autocomplete="off" id="textArea" aria-label="Type your caption"></textarea><button id="textDone">Done ✓</button></div>
   </div>
   <aside id="panel" aria-label="Options">
     <div class="sec" id="colourSec">
@@ -190,16 +199,16 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
     <h3>New picture</h3>
     <label>Canvas size</label>
     <div class="chips" id="sizeChips"></div>
-    <div class="tips">Starting fresh clears everything. Save first if you want to keep your work. (Tip: on a fresh canvas, the first photo you add sets the canvas size automatically.)</div>
+    <div class="tips">Save your work first. Start new clears photos, captions and Undo for the next pupil. Files already in Downloads stay on the device.</div>
     <div class="acts"><button class="quiet" id="newCancel">Cancel</button><button class="primary" id="newGo">Start new</button></div>
   </div>
 </div>
 
-<div class="modal" id="expModal">
+<div class="modal" id="expModal" role="dialog" aria-modal="true" aria-labelledby="expTitle">
   <div class="sheet">
-    <h3>Save picture</h3>
+    <h3 id="expTitle" tabindex="-1">Save the whole picture</h3>
     <label for="expName">File name</label>
-    <input type="text" id="expName" value="my-photo.png">
+    <input type="text" id="expName" autocomplete="off" value="my-photo.png">
     <label>Background</label>
     <div class="seg" id="expBgSeg">
       <button data-bg="paper" class="on">Paper</button>
@@ -211,7 +220,15 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       <button data-t="png" class="on">PNG</button>
       <button data-t="jpg">JPG</button>
     </div>
-    <div class="acts"><button class="quiet" id="expCancel">Cancel</button><button class="primary" id="expGo">Save ⬇</button></div>
+    <div class="acts"><button class="quiet" id="expCancel">Cancel</button><button class="primary" id="expGo">Save picture</button></div>
+    <section id="comicTransfer" aria-labelledby="cutTitle">
+      <h4 id="cutTitle">Take a cut-out to Comic Studio</h4>
+      <p id="cutInfo" role="status"></p>
+      <canvas id="cutPreview" width="1" height="1" hidden aria-label="Selected cut-out on a transparent background"></canvas>
+      <button id="cutSave" disabled>Download cut-out PNG</button>
+      <p>Check the preview and download the PNG. Then <a href="./Comic_Studio.html" target="_blank" rel="noopener noreferrer">open Comic Studio in a new tab</a>, select a panel, choose <b>Photo</b> and pick the PNG from Downloads.</p>
+      <p>Only the cut-out goes into this file. Scribbles, stickers and captions stay here, even if they cover part of the photo.</p>
+    </section>
   </div>
 </div>
 
@@ -295,11 +312,21 @@ function bake(o){
  x.filter=filterStr(o);
  x.drawImage(o.img,c.sx,c.sy,c.sw,c.sh,0,0,bw,bh);
  x.restore();x.filter="none";
- if(o.adj.warm){x.globalCompositeOperation="overlay";x.globalAlpha=Math.min(.5,Math.abs(o.adj.warm)/200);x.fillStyle=o.adj.warm>0?"#ff8a3c":"#3c8aff";x.fillRect(0,0,bw,bh);x.globalCompositeOperation="source-over";x.globalAlpha=1;}
- if(o.filter==="poster"){try{var im=x.getImageData(0,0,bw,bh);posterize(im.data);x.putImageData(im,0,0);}catch(e){}}
+ if(o.adj.warm||o.filter==="poster"){
+  // Overlay also changes opacity. Retain the photo’s alpha for transparent PNGs.
+  var original=o.adj.warm?x.getImageData(0,0,bw,bh).data:null;
+  if(original){
+   x.save();x.globalCompositeOperation="overlay";x.globalAlpha=Math.min(.5,Math.abs(o.adj.warm)/200);
+   x.fillStyle=o.adj.warm>0?"#ff8a3c":"#3c8aff";x.fillRect(0,0,bw,bh);x.restore();
+  }
+  var im=x.getImageData(0,0,bw,bh);
+  if(original)for(var j=3;j<original.length;j+=4)im.data[j]=original[j];
+  if(o.filter==="poster")posterize(im.data);
+  x.putImageData(im,0,0);
+ }
  o.baked=cv;
 }
-function bakeSoon(o){if(o._bq)return;o._bq=1;requestAnimationFrame(function(){o._bq=0;bake(o);render();});}
+function bakeSoon(o){if(o._bq)return;var session=photoSession;o._bq=1;requestAnimationFrame(function(){if(session!==photoSession)return;o._bq=0;bake(o);render();});}
 
 /* ---- drawing objects ---- */
 var mcv=document.createElement("canvas"),mctx=mcv.getContext("2d");
@@ -669,7 +696,7 @@ function openText(obj,x,y){
  ta.value=obj?obj.text:"";
  ta.style.fontSize=clamp(fpx,12,90)+"px";ta.style.color=obj?obj.color:S.color;
  ta.style.width="190px";ta.style.height="52px";
- setTimeout(function(){ta.focus();},30);
+ setTimeout(function(){if(T.open)ta.focus();},30);
 }
 function commitText(){
  if(!T.open)return;
@@ -690,12 +717,20 @@ function commitText(){
 }
 
 /* ===================== photos ===================== */
+var photoSession=0,loadingPhotos=new Map(),downloadURLs=new Set();
 function importFiles(files){
  for(var i=0;i<files.length;i++)if(/^image\//.test(files[i].type)||/\.(png|jpe?g|webp|gif|bmp)$/i.test(files[i].name))importPhoto(files[i]);
 }
 function importPhoto(file){
- var img=new Image();
+ var img=new Image(),url=URL.createObjectURL(file),session=photoSession;
+ loadingPhotos.set(img,url);
+ function finish(){
+  if(session!==photoSession||!loadingPhotos.delete(img))return false;
+  img.onload=img.onerror=null;URL.revokeObjectURL(url);
+  return true;
+ }
  img.onload=function(){
+  if(!finish())return;
   if(pristine&&!objs.length&&!inkUsed){
    var ar=img.width/img.height;
    if(ar>=1){DOC.w=1440;DOC.h=Math.round(1440/ar);}else{DOC.h=1440;DOC.w=Math.round(1440*ar);}
@@ -711,8 +746,8 @@ function importPhoto(file){
   o.x=DOC.w/2+(first?0:((n%3)-1)*44);o.y=DOC.h/2+(first?0:((n%3)-1)*44);
   bake(o);addObj(o);render();
  };
- img.onerror=function(){toast("Couldn't load that image (HEIC photos need converting to JPG first)");};
- img.src=URL.createObjectURL(file);
+ img.onerror=function(){if(finish())toast("Couldn't load that image (HEIC photos need converting to JPG first)");};
+ img.src=url;
 }
 
 /* ===================== panel sync ===================== */
@@ -859,26 +894,108 @@ function flatten(bgChoice){
  x.drawImage(ink,0,0);
  return c;
 }
+/* The checkerboard is CSS only. The preview canvas is the entire download. */
+function clearCut(){
+ var c=$("cutPreview");
+ c.width=c.height=1;c.hidden=true;
+ $("cutInfo").textContent="";$("cutSave").disabled=true;
+}
+function previewCut(){
+ clearCut();
+ var o=sel,c=$("cutPreview"),note=$("cutInfo");
+ if(!o||o.type!=="photo"||!o.mask||!["circle","round","star","heart","hex","free"].includes(o.mask.kind)){
+  note.textContent="Select a photo, choose a shape or use Cut out, then open Save again.";
+  return;
+ }
+ try{
+  if(o._bq)bake(o);
+  var cos=Math.abs(Math.cos(o.rot)),sin=Math.abs(Math.sin(o.rot));
+  var w=o.w*cos+o.h*sin,h=o.w*sin+o.h*cos,scale=Math.min(1,1100/Math.max(w,h));
+  c.width=Math.min(1100,Math.ceil(w*scale));c.height=Math.min(1100,Math.ceil(h*scale));
+  var x=c.getContext("2d");
+  x.translate(c.width/2,c.height/2);x.scale(scale,scale);
+  drawObject(x,Object.assign({},o,{x:0,y:0}));
+  // Trim empty borders, especially for small freehand selections.
+  var pixels=x.getImageData(0,0,c.width,c.height),data=pixels.data;
+  var left=c.width,top=c.height,right=-1,bottom=-1;
+  for(var i=3;i<data.length;i+=4){
+   if(!data[i])continue;
+   var col=(i>>2)%c.width,row=Math.floor((i>>2)/c.width);
+   left=Math.min(left,col);right=Math.max(right,col);top=Math.min(top,row);bottom=row;
+  }
+  if(right<0){note.textContent="This cut-out is empty. Draw around a visible part of the photo.";return;}
+  if(left||top||right<c.width-1||bottom<c.height-1){
+   c.width=right-left+1;c.height=bottom-top+1;x.putImageData(pixels,-left,-top);
+  }
+  c.hidden=false;
+  note.textContent=c.width+" × "+c.height+" px · The checked area will be transparent.";
+  $("cutSave").disabled=false;
+ }catch(_){clearCut();note.textContent="Could not prepare this cut-out. Try another selection.";}
+}
+function closeSave(){
+ clearCut();$("expModal").classList.remove("open");
+ $("top").inert=$("body").inert=false;$("exportB").focus();
+}
+function openSave(){
+ commitText();previewCut();
+ $("top").inert=$("body").inert=true;
+ $("expModal").classList.add("open");
+ $("expTitle").focus();
+}
+function revokeDownload(url){
+ if(downloadURLs.delete(url))URL.revokeObjectURL(url);
+}
+function downloadCanvas(c,name,mime,cut){
+ var session=photoSession;
+ busy("Saving…");
+ function failed(){busy(false);toast("Save failed. Please try again.");}
+ try{
+  c.toBlob(function(blob){
+   if(session!==photoSession)return;
+   if(!blob||!blob.size){failed();return;}
+   try{
+    var a=document.createElement("a"),url=URL.createObjectURL(blob);
+    downloadURLs.add(url);setTimeout(function(){revokeDownload(url);},4000);
+    a.href=url;a.download=name;
+    document.body.appendChild(a);try{a.click();}finally{a.remove();}
+    busy(false);toast(cut?"Check Downloads for comic-cutout.png":"Check your downloads for the picture");
+   }catch(_){failed();}
+  },mime,mime==="image/jpeg"?0.92:undefined);
+ }catch(_){failed();}
+}
 function doExport(){
  var name=($("expName").value||"my-photo").trim().replace(/\.(png|jpg|jpeg)$/i,"");
  var c=flatten(expBg);
  if(expType==="jpg"&&expBg==="transparent"){var c2=document.createElement("canvas");c2.width=DOC.w;c2.height=DOC.h;var x2=c2.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,DOC.w,DOC.h);x2.drawImage(c,0,0);c=c2;}
- $("expModal").classList.remove("open");busy("Saving…");
- c.toBlob(function(b){
-  if(!b){busy(false);toast("Save failed");return;}
-  var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name+(expType==="jpg"?".jpg":".png");
-  document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
-  busy(false);toast("Saved — check your downloads ✓");
- },expType==="jpg"?"image/jpeg":"image/png",expType==="jpg"?0.92:undefined);
+ closeSave();
+ downloadCanvas(c,name+(expType==="jpg"?".jpg":".png"),expType==="jpg"?"image/jpeg":"image/png",false);
 }
 function newCanvas(){
  var i=+($("sizeChips").dataset.sel||0),d=SIZES[i];
+ photoSession++;
+ loadingPhotos.forEach(function(url,img){img.onload=img.onerror=null;URL.revokeObjectURL(url);});
+ loadingPhotos.clear();downloadURLs.forEach(revokeDownload);
+ pointers.clear();op=G=pinch=SELUI=null;
+ T={open:false,obj:null,x:0,y:0};
+ $("textWrap").style.display="none";$("textArea").value="";$("photoFile").value="";
+ $("expName").value="my-photo.png";expBg="paper";expType="png";
+ clearCut();busy(false);clearTimeout(toastT);$("toast").style.display="none";$("toast").textContent="";
+ document.querySelectorAll(".modal.open").forEach(function(m){m.classList.remove("open");});
+ $("top").inert=$("body").inert=false;
+ document.body.classList.remove("panelopen");
  DOC.w=d[1];DOC.h=d[2];
  objs=[];sel=null;undoStack=[];redoStack=[];touched=false;S.mode=null;previewFn=null;pristine=false;_id=0;
  resetInk();
- $("newModal").classList.remove("open");
- fitView();syncPanel();updEmpty();updUndoBtns();render();
+ S={tool:"select",color:"#d9488b",size:14,sticker:"star",mode:null,tsize:64,bold:false,pill:false};
+ bg={mode:"white",color:"#ffffff"};$("bgColor").value=bg.color;
+ $("bgColorRow").classList.add("hidden");
+ ["bgSeg","expBgSeg","expTypeSeg"].forEach(function(id){
+  Array.from($(id).children).forEach(function(b,i){b.classList.toggle("on",i===0);});
+ });
+ ["bri","con","sat","warm"].forEach(function(k){$(k+"R").value="0";$(k+"V").textContent="0";});
+ $("sizeR").value=S.size;$("sizeV").textContent=S.size;
+ setColor(S.color);buildRail();buildStickGrid();updateCursor(null);
+ fitView();syncPanel();updEmpty();updUndoBtns();render();$("emptyAdd").focus();
 }
 
 /* ===================== chrome ===================== */
@@ -886,6 +1003,10 @@ function busy(msg){var b=$("busy");if(msg){$("busyMsg").textContent=msg;b.classL
 var toastT=null;
 function toast(msg){var t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2900);}
 function onKey(e){
+ if($("expModal").classList.contains("open")){
+  if(e.key==="Escape")closeSave();
+  return;
+ }
  var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable))return;
  var k=(e.key||"").toLowerCase();
  if((e.ctrlKey||e.metaKey)&&k==="z"){e.preventDefault();if(e.shiftKey)doRedo();else doUndo();return;}
@@ -923,8 +1044,11 @@ function init(){
  $("textDone").onclick=commitText;
  $("textArea").addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();$("textWrap").style.display="none";T.open=false;T.obj=null;}});
  $("undoB").onclick=doUndo;$("redoB").onclick=doRedo;
- $("exportB").onclick=function(){commitText();$("expModal").classList.add("open");};
- $("calmB").onclick=function(){var on=!document.body.classList.contains("calm");document.body.classList.toggle("calm",on);$("calmB").textContent=on?"☀️":"🌙";try{localStorage.setItem("photostudio_calm",on?"1":"0");}catch(e){}render();};
+ $("exportB").onclick=openSave;
+ $("cutSave").onclick=function(){
+  if(!this.disabled&&!$("cutPreview").hidden)downloadCanvas($("cutPreview"),"comic-cutout.png","image/png",true);
+ };
+ $("calmB").onclick=function(){var on=!document.body.classList.contains("calm");document.body.classList.toggle("calm",on);$("calmB").textContent=on?"☀️":"🌙";render();};
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
  $("panelToggle").onclick=function(){document.body.classList.toggle("panelopen");};
@@ -945,10 +1069,10 @@ function init(){
  $("newGo").onclick=newCanvas;
  Array.prototype.forEach.call($("expBgSeg").children,function(b){b.onclick=function(){expBg=b.dataset.bg;Array.prototype.forEach.call($("expBgSeg").children,function(x){x.classList.toggle("on",x===b);});};});
  Array.prototype.forEach.call($("expTypeSeg").children,function(b){b.onclick=function(){expType=b.dataset.t;Array.prototype.forEach.call($("expTypeSeg").children,function(x){x.classList.toggle("on",x===b);});};});
- $("expCancel").onclick=function(){$("expModal").classList.remove("open");};
+ $("expCancel").onclick=closeSave;
+ $("expModal").onclick=function(e){if(e.target===this)closeSave();};
  $("expGo").onclick=doExport;
- ["newModal","expModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
- try{if(localStorage.getItem("photostudio_calm")==="1"){document.body.classList.add("calm");$("calmB").textContent="☀️";}}catch(e){}
+ ["newModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
  document.addEventListener("keydown",onKey);
  var rz=null;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){fitDisp();clampPan();render();},150);});
  window.addEventListener("beforeunload",function(e){if(touched){e.preventDefault();e.returnValue="";}});

@@ -117,6 +117,18 @@ button:disabled{opacity:.4;cursor:default}
     <label for="expName">File name</label>
     <input type="text" id="expName" value="my-animation">
     <div class="tips" id="expInfo"></div>
+    <details class="tips" id="previewBox">
+      <summary style="cursor:pointer;font-weight:800">Make a short clip for Video Studio</summary>
+      <p>Choose up to four seconds. This low-resolution copy includes the visible frames. Keep your originals for the full film.</p>
+      <label for="previewFrom">First frame</label>
+      <input id="previewFrom" type="number" min="1" value="1" style="width:7em;padding:8px">
+      <button type="button" id="previewMake">Play preview</button>
+      <canvas id="previewCanvas" width="320" height="180" class="hidden" aria-label="Selected animation preview" style="max-width:100%;height:auto;margin-top:8px"></canvas>
+      <p id="previewNote" role="status"></p>
+      <button type="button" id="previewSave" disabled>Save clip for Video Studio</button>
+      <p>In Video Studio, choose Project, then Add animation. This clip stays on your device.</p>
+    </details>
+
     <div class="acts"><button id="expCancel">Cancel</button><button class="primary" id="expGo">Export .webm ⬇</button></div>
   </div>
 </div>
@@ -452,11 +464,54 @@ function testLast(){
  playFilm(ORDER.length-n,ORDER.length,true);
 }
 
+/* A short, local picture sequence. The finished WebM remains a separate export. */
+var previewJob=0,previewClip=null;
+function discardPreview(){
+ previewJob++;previewClip=null;
+ $("previewSave").disabled=true;$("previewMake").disabled=false;
+ $("previewCanvas").classList.add("hidden");$("previewNote").textContent="";
+}
+async function previewAnimation(){
+ discardPreview();
+ var token=previewJob,first=Number($("previewFrom").value)-1,rate=FPS;
+ if(!Number.isInteger(first)||first<0||first>=ORDER.length){
+  $("previewNote").textContent="Choose a starting frame from 1 to "+ORDER.length+".";return;
+ }
+ var ids=ORDER.slice(first,first+rate*4),frames=[],canvas=$("previewCanvas"),ctx=canvas.getContext("2d");
+ $("previewMake").disabled=true;canvas.classList.remove("hidden");
+ try{
+  for(var i=0;i<ids.length;i++){
+   var image=await getBitmap(ids[i]);
+   if(token!==previewJob)return;
+   if(!image)throw new Error("A frame is missing. Choose another range.");
+   ctx.drawImage(image,0,0,320,180);
+   frames.push(canvas.toDataURL("image/jpeg",0.75));
+   $("previewNote").textContent="Frame "+(first+i+1)+" of "+(first+ids.length);
+   await new Promise(function(done){setTimeout(done,1000/rate);});
+  }
+  if(token!==previewJob)return;
+  var file=new Blob([JSON.stringify({format:"mbm-sequence",version:1,fps:rate,frames:frames})],{type:"application/json"});
+  if(file.size>3*1024*1024)throw new Error("This preview is too large. Choose a later start.");
+  previewClip=file;
+  $("previewNote").textContent=filmLabel(ids.length,rate)+" · 320 × 180 · "+Math.ceil(file.size/1024)+" KB";
+  $("previewSave").disabled=false;
+ }catch(error){if(token===previewJob)$("previewNote").textContent=error.message||"Could not prepare this clip.";}
+ finally{if(token===previewJob)$("previewMake").disabled=false;}
+}
+function saveAnimationPreview(){
+ if(!previewClip)return;
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(previewClip);a.download="animation.mbm-sequence.json";
+ document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+ $("previewNote").textContent="Check Downloads for animation.mbm-sequence.json. Keep this file with your project.";
+}
+
 /* ===================== export ===================== */
 var expRec=null;
 function startExport(){
  if(expRec)return;
  if(!ORDER.length){toast("Capture some frames first");return;}
+ discardPreview();
  var name=($("expName").value||"my-animation").trim().replace(/\.webm$/i,"");
  $("expModal").classList.remove("open");
  stopPlay();MODE="play";$("modeTag").textContent="EXPORTING";
@@ -544,17 +599,26 @@ function init(){
  $("exportB").onclick=function(){
   if(!ORDER.length){toast("Capture some frames first");return;}
   stopPlay();
+  discardPreview();$("previewFrom").max=ORDER.length;$("previewFrom").value=selId?ORDER.indexOf(selId)+1:1;
   $("expInfo").textContent=filmLabel(ORDER.length,FPS)+" \u2014 export takes about "+Math.max(1,Math.ceil(ORDER.length/FPS))+" seconds. The film plays through on screen while it records.";
   $("expModal").classList.add("open");
  };
+ $("previewMake").onclick=previewAnimation;
+ $("previewSave").onclick=saveAnimationPreview;
+ $("previewFrom").oninput=discardPreview;
+ $("previewBox").ontoggle=function(){if(!this.open)discardPreview();};
  $("expGo").onclick=startExport;
- $("expCancel").onclick=function(){$("expModal").classList.remove("open");};
+ $("expCancel").onclick=function(){discardPreview();$("expModal").classList.remove("open");};
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
- ["expModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
+ ["expModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this){discardPreview();this.classList.remove("open");}});});
  document.addEventListener("keydown",function(e){
+  if($("expModal").classList.contains("open")||$("helpModal").classList.contains("open")){
+   if(e.key==="Escape"){discardPreview();$("expModal").classList.remove("open");$("helpModal").classList.remove("open");}
+   return;
+  }
   var t=e.target;
-  if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
+  if(t&&(t.tagName==="BUTTON"||t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
   if(e.key===" "&&MODE==="live"){e.preventDefault();capture();}
   if(e.key==="Escape"){stopPlay();setMode("live");}
  });

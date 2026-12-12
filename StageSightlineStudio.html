@@ -308,6 +308,15 @@ body.present .resetview{bottom:110px}
   body{display:block;background:#fff;color:#000}
   .bar,.timeline,.inspect,.hint,.toast{display:none !important}
 }
+#placement{max-width:min(94vw,450px);color:#fff;background:#15233d;border:1px solid #91b5d0;border-radius:12px;padding:1rem}
+#placement::backdrop{background:#081224ce}#placement label{display:flex;justify-content:space-between;align-items:center;margin:.6rem 0;gap:12px}
+#placement input,#placement select{width:55%;font:inherit;color:#15233d;background:white;border-radius:6px;min-height:42px;padding:.4rem}
+#placement .btn{margin:4px;min-height:42px}
+#neutralPlot,body.present>:not(#neutralPlot):not(#presentBar){display:none!important}
+body.present #neutralPlot{display:block!important;position:fixed;inset:0;width:100%;height:calc(100dvh - 122px);background:#f8fafc;object-fit:contain}
+body.present #presentBar{max-height:120px;overflow:auto}
+@media(max-width:660px){body.present #presentBar .pbtn{min-width:58px;min-height:44px;padding:6px}body.present .pbtn svg{display:none}}
+@media print{body>:not(#neutralPlot){display:none!important}body #neutralPlot,body.present #neutralPlot{display:block!important;position:static;width:100%;height:auto}}
 </style>
 
 <!-- mbm-teacher-workflow:v1 -->
@@ -352,21 +361,22 @@ body.present .resetview{bottom:110px}
   <div class="grow"></div>
 
   <div class="barwrap">
-    <button class="btn" id="bPresent" aria-pressed="false" title="Presenter mode (P)">Present</button>
+    <button class="btn key" id="bPositions">Place by number</button>
+    <button class="btn" id="bPresent" aria-pressed="false" title="Preview positions only (P)">Numbered preview</button>
     <select class="sel" id="preset" aria-label="Space">
       <option value="stage">Stage 12×8 m</option>
       <option value="pitch">Pitch 40×25 m</option>
       <option value="court">Court 18×10 m</option>
       <option value="room">Room 9×7 m</option>
     </select>
-    <button class="btn" id="bSave" title="Save the plot as a file">Save plot</button>
+    <button class="btn" id="bSave" title="Download a numbered plot without names or notes">Save numbered plot</button>
     <button class="btn" id="bOpen" title="Open a saved plot">Open</button>
     <button class="btn" id="bDrill" aria-expanded="false" title="Set up a drill challenge (D)">Drill</button>
     <button class="btn key" id="bPlaybook" title="Build a printable drill card">Drill card</button>
     <button class="btn ghost" id="bMore" aria-expanded="false" title="More">···</button>
   </div>
   <div class="barwrap" id="more" hidden>
-    <button class="btn" id="bPng">Save picture</button>
+    <button class="btn" id="bPng">Save numbered picture</button>
     <button class="btn" id="bDemo">Load demo</button>
     <button class="btn danger" id="bClear">Clear plot</button>
   </div>
@@ -472,6 +482,19 @@ body.present .resetview{bottom:110px}
   </div>
 </div>
 
+<canvas id="neutralPlot" width="1600" height="1000" role="img" aria-label="Numbered positions and facing directions"></canvas>
+<dialog id="placement" aria-labelledby="placeTitle">
+ <h2 id="placeTitle">Place a seat or actor</h2>
+ <label>Position <select id="placeWhich"></select></label>
+ <label>From left <input id="placeX" type="number" min="0" step=".1"></label>
+ <label>From front <input id="placeY" type="number" min="0" step=".1"></label>
+ <label>Facing angle <input id="placeAngle" type="number" step="5"></label>
+ <p id="placeHint" role="status"></p>
+ <button class="btn" id="placeLate">Suggest a late seat</button>
+ <button class="btn key" id="placeApply">Apply position</button>
+ <button class="btn" id="placeView">Preview this sightline</button>
+ <button class="btn" id="placeCancel">Cancel</button>
+</dialog>
 <div class="present-bar" id="presentBar" hidden>
   <button class="pbtn" id="bPrev" aria-label="Previous beat">
     <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M15 5v14l-9-7z"/><rect x="4" y="5" width="2.5" height="14" rx="1"/></svg>
@@ -1075,6 +1098,7 @@ body.present .resetview{bottom:110px}
   }
 
   function resize() {
+    if(present)return;
     var r = $('stagewrap').getBoundingClientRect();
     var dpr = Math.min(window.devicePixelRatio || 1, 3);
     view.cw = Math.max(1, r.width); view.ch = Math.max(1, r.height); view.dpr = dpr;
@@ -2671,7 +2695,127 @@ body.present .resetview{bottom:110px}
     return notes;
   }
 
+  // Only positional data and fixed labels may cross the projection or download boundary.
+  function sharePlot(source) {
+    var clean=blankState(['stage','pitch','court','room'].includes(source.preset)?source.preset:'stage');
+    var ids=new Map(),zones=new Map();
+    function numbers(from,keys) {
+      var out={};
+      keys.forEach(function(k){out[k]=Number.isFinite(+from[k])?+from[k]:0;});
+      return out;
+    }
+    clean.field=numbers(source.field,['w','h']);
+    Object.assign(clean,numbers(source,['duration','speed','ballSpeed','horizon','grid']));
+    clean.interp=['ease','linear','spline'].includes(source.interp)?source.interp:'linear';
+    clean.loop=!!source.loop;
+    Object.keys(clean.opts).forEach(function(k){clean.opts[k]=!!source.opts[k];});
+    clean.agents=source.agents.map(function(a,i){
+      var id='a'+(i+1);ids.set(a.id,id);
+      return Object.assign(numbers(a,['x','y','a','fov','range','r','gap','closingSpeed','reach']),
+        {id:id,name:'Position '+(i+1),team:['A','B','N'].includes(a.team)?a.team:'N',guard:!!a.guard});
+    });
+    clean.ball=ids.get(source.ball)||null;
+    clean.blocks=source.blocks.map(function(b,i){return Object.assign(numbers(b,['x','y','w','h']),{id:'b'+i,label:'Block '+(i+1)});});
+    clean.zones=source.zones.map(function(z,i){zones.set(z.id,'z'+i);return Object.assign(numbers(z,['x','y','w','h']),{id:'z'+i,label:'Zone '+(i+1)});});
+    clean.keys=source.keys.map(function(k){
+      var p={};
+      ids.forEach(function(id,old){if(Object.hasOwn(k.p,old)&&k.p[old])p[id]=numbers(k.p[old],['x','y','a']);});
+      return {t:Number(k.t)||0,p:p,note:''};
+    });
+    clean.drill={on:!!source.drill.on,title:'Movement practice',rules:[]};
+    source.drill.rules.forEach(function(r,i){
+      if(['receive','options','hidden','space','inzone'].includes(r.type))clean.drill.rules.push({
+        id:'r'+i,type:r.type,a:ids.get(r.a)||'',b:ids.get(r.b)||'any',n:Number(r.n)||1,zone:zones.get(r.zone)||''});
+    });
+    return clean;
+  }
+
+  // Paint onto a fresh surface. Do not copy pixels from the editor.
+  function neutralBoard(canvas,observer) {
+    var g=canvas.getContext('2d'),w=canvas.width,h=canvas.height,F=S.field;
+    var scale=Math.min((w-80)/F.w,(h-100)/F.h),ox=(w-F.w*scale)/2,oy=(h-F.h*scale)/2+12;
+    function x(n){return ox+n*scale;}function y(n){return oy+n*scale;}
+    g.fillStyle='#f8fafc';g.fillRect(0,0,w,h);g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#183556';g.font='bold 26px system-ui';g.fillText('FRONT',w/2,oy-30);
+    g.fillStyle='#fff';g.fillRect(ox,oy,F.w*scale,F.h*scale);
+    g.strokeStyle='#54748b';g.lineWidth=3;g.strokeRect(ox,oy,F.w*scale,F.h*scale);
+    g.fillStyle='#e0e8f2';S.zones.forEach(function(z){g.fillRect(x(z.x),y(z.y),scale*z.w,scale*z.h);});
+    g.fillStyle='#6a7580';S.blocks.forEach(function(b){g.fillRect(x(b.x),y(b.y),scale*b.w,scale*b.h);});
+    var selected=S.agents[observer];
+    if(selected){
+      var fan=castFan(selected.x,selected.y,selected.a,selected.fov,selected.range,segments(),circlesExcept(selected.id));
+      g.beginPath();g.moveTo(x(selected.x),y(selected.y));fan.forEach(function(p){g.lineTo(x(p[0]),y(p[1]));});
+      g.closePath();g.fillStyle='#b3e7dc';g.fill();
+    }
+    S.agents.forEach(function(a,i){
+      var cx=x(a.x),cy=y(a.y),r=clamp(scale*a.r,14,43);
+      g.fillStyle='#224b6c';g.strokeStyle='#224b6c';g.lineWidth=4;g.beginPath();g.arc(cx,cy,r,0,TAU);g.fill();
+      g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+(r+10)*Math.cos(a.a),cy+(r+10)*Math.sin(a.a));g.stroke();
+      g.fillStyle='#fff';g.font='bold '+Math.floor(r*0.95)+'px system-ui';g.fillText(String(i+1),cx,cy);
+    });
+  }
+  var sightIndex=-1;
+  function clearSpot(x,y,r,existing){
+    return x>=r&&y>=r&&x<=S.field.w-r&&y<=S.field.h-r&&
+      S.agents.every(function(a){return a===existing||Math.hypot(x-a.x,y-a.y)>=r+a.r;})&&
+      S.blocks.every(function(b){return Math.hypot(x-clamp(x,b.x,b.x+b.w),y-clamp(y,b.y,b.y+b.h))>=r;});
+  }
+  function lateSeat(){
+    // A free position near the edge needs no changes to the existing plan.
+    for(var y=S.field.h-.6;y>=.5;y-=1){
+      for(var k=0;k<S.field.w-1;k++){
+        var x=k%2?S.field.w-.6-Math.floor(k/2):.6+Math.floor(k/2);
+        if(clearSpot(x,y,.35,null))return {x:round1(x),y:round1(y)};
+      }
+    }
+    return null;
+  }
+  function positionFields(){
+    var i=Number($('placeWhich').value),a=S.agents[i];
+    $('placeX').max=S.field.w;$('placeY').max=S.field.h;
+    $('placeX').value=a?round1(a.x):round1(S.field.w/2);
+    $('placeY').value=a?round1(a.y):round1(S.field.h/2);
+    $('placeAngle').value=a?Math.round(a.a/DEG):-90;
+    $('placeHint').textContent='From the left and front, in metres. Front is −90°. Numbers stay the same in preview.';
+  }
+  $('bPositions').onclick=function(){
+    setPlaying(false);
+    var list=$('placeWhich');list.replaceChildren();
+    ['New seat','New actor A','New actor B'].forEach(function(t,i){list.add(new Option(t,String(-i-1)));});
+    S.agents.forEach(function(a,i){list.add(new Option('Position '+(i+1),String(i)));});
+    list.value='-1';positionFields();$('placement').showModal();list.focus();
+  };
+  $('placeWhich').onchange=positionFields;
+  $('placeLate').onclick=function(){
+    var p=lateSeat();
+    if(!p){$('placeHint').textContent='No free position found. Check the layout privately.';return;}
+    $('placeWhich').value='-1';positionFields();$('placeX').value=p.x;$('placeY').value=p.y;
+    $('placeHint').textContent='Possible position with no other moves. Check the route and view before using it.';
+  };
+  $('placeApply').onclick=function(){
+    var i=Number($('placeWhich').value),a=S.agents[i],x=$('placeX').valueAsNumber,y=$('placeY').valueAsNumber,angle=$('placeAngle').valueAsNumber;
+    if(!Number.isFinite(angle)||!clearSpot(x,y,a?a.r:.35,a)){$('placeHint').textContent='Use numbers inside the space and leave other positions clear.';return;}
+    if(!a){a=mkAgent(i===-2?'A':i===-3?'B':'N',x,y);S.agents.push(a);}
+    a.x=x;a.y=y;a.a=angle*DEG;
+    autoKey(a);multiSel=[];sel={type:'agent',id:a.id};
+    setTool('select');dirty=true;heatDirty=true;renderInspector();renderDrill();refreshStats();save();commit();
+    $('placement').close();$('bPositions').focus();
+  };
+  $('placeView').onclick=function(){
+    var i=Number($('placeWhich').value);
+    if(!S.agents[i]){$('placeHint').textContent='Place the new position first, then select its number.';return;}
+    $('placement').close();setPresent(true,false,i);
+  };
+  $('placeCancel').onclick=function(){$('placement').close();};
+  window.addEventListener('beforeprint',function(){neutralBoard($('neutralPlot'),-1);});
+  window.addEventListener('afterprint',function(){if(present)updatePresent();});
+
   function buildPlaybook() {
+    var editor=S;
+    try {S=sharePlot(editor);return numberedPlaybook();}
+    finally {S=editor;}
+  }
+  function numberedPlaybook() {
     var times = frameTimes(), pxPerM = Math.max(14, Math.min(46, 560 / S.field.w));
     var cards = [], i, j2;
     for (i = 0; i < times.length; i++) {
@@ -2839,8 +2983,9 @@ body.present .resetview{bottom:110px}
     $('presentNum').textContent = S.keys.length
       ? 'Beat ' + (idx + 1 || 1) + ' of ' + S.keys.length + ' · ' + time.toFixed(1) + 's'
       : time.toFixed(1) + 's';
-    $('presentCap').textContent = (k && k.note) ? k.note : '';
-    $('presentCap').hidden = !(k && k.note);
+    $('presentCap').textContent = sightIndex>=0?'Sightline · Position '+(sightIndex+1):'Numbered preview';
+    $('presentCap').hidden=false;
+    neutralBoard($('neutralPlot'),sightIndex);
     $('bPrev').disabled = idx <= 0;
     $('bNext').disabled = idx >= S.keys.length - 1;
   }
@@ -2855,19 +3000,24 @@ body.present .resetview{bottom:110px}
     updatePresent();
   }
 
-  function setPresent(on) {
+  function setPresent(on,restoring,observer) {
+    if(present&&!on&&!window.confirm('Stop sharing first. Show the private editor with names and notes?'))return;
+    sightIndex=Number.isInteger(observer)?observer:-1;
     present = on;
+    if(on)setHelp(false);
     document.body.classList.toggle('present', on);
     $('presentBar').hidden = !on;
     $('bPresent').setAttribute('aria-pressed', on ? 'true' : 'false');
     try {
-      if (on && document.documentElement.requestFullscreen && !document.fullscreenElement) {
-        document.documentElement.requestFullscreen();
+      if (on && !restoring && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        var full=document.documentElement.requestFullscreen();if(full&&full.catch)full.catch(function(){});
       } else if (!on && document.fullscreenElement && document.exitFullscreen) {
         document.exitFullscreen();
       }
     } catch (err) { /* fullscreen is a nicety, not a requirement */ }
-    setTimeout(function () { resize(); updatePresent(); }, 60);
+    if(on)$('bExitPresent').focus();
+    else {$('bPresent').focus();resize();}
+    setTimeout(function () { if(!present)resize(); updatePresent(); }, 60);
     updatePresent();
   }
 
@@ -2967,8 +3117,8 @@ body.present .resetview{bottom:110px}
 
   $('bSave').addEventListener('click', function () {
     download('Stage_Sightline_' + S.preset + '_' + new Date().toISOString().slice(0, 10) + '.json',
-      'application/json', JSON.stringify(S, null, 1));
-    toast('Plot saved to your downloads');
+      'application/json', JSON.stringify(sharePlot(S), null, 1));
+    toast('Numbered plot saved. Names and notes stay in the editor.');
   });
   $('bOpen').addEventListener('click', function () { $('fileIn').click(); });
   $('fileIn').addEventListener('change', function (e) {
@@ -2996,13 +3146,8 @@ body.present .resetview{bottom:110px}
   });
 
   $('bPng').addEventListener('click', function () {
-    var scale = 2;
     var c = document.createElement('canvas');
-    c.width = view.cw * scale; c.height = view.ch * scale;
-    var g = c.getContext('2d');
-    g.fillStyle = '#0B0F1E'; g.fillRect(0, 0, c.width, c.height);
-    g.drawImage(base, 0, 0, c.width, c.height);
-    g.drawImage(fx, 0, 0, c.width, c.height);
+    c.width=1600;c.height=1000;neutralBoard(c,-1);
     c.toBlob(function (blob) {
       var url = URL.createObjectURL(blob);
       var a = document.createElement('a');
@@ -3028,6 +3173,7 @@ body.present .resetview{bottom:110px}
   });
 
   document.addEventListener('keyup', function (e) {
+    if(present||$('placement').open||e.target.tagName==='BUTTON')return;
     if (e.key === ' ') {
       var tag0 = (e.target.tagName || '').toLowerCase();
       panKey = false;
@@ -3038,6 +3184,14 @@ body.present .resetview{bottom:110px}
   });
 
   document.addEventListener('keydown', function (e) {
+    if($('placement').open)return;
+    if(present){
+      if(e.key==='Escape'||e.key.toLowerCase()==='p'){e.preventDefault();setPresent(false);}
+      else if(['ArrowRight','PageDown','ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();stepBeat(['ArrowRight','PageDown'].includes(e.key)?1:-1);}
+      else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();setPlaying(!playing);}
+      return;
+    }
+    if(e.target.tagName==='BUTTON'&&e.key===' ')return;
     var tag = (e.target.tagName || '').toLowerCase();
     var mod = e.ctrlKey || e.metaKey;
     if (mod && (e.key === 'z' || e.key === 'Z')) {
@@ -3162,9 +3316,10 @@ body.present .resetview{bottom:110px}
     hist = []; hpos = -1; commit();
   }
 
-  if (!load()) S = demo();
+  var restored=load();if(!restored)S=demo();
   setTool('select');
   bootUI();
+  if(restored)setPresent(true,true);
   requestAnimationFrame(frame);
 
   /* exposed for testing harnesses only */

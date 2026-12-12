@@ -88,6 +88,11 @@ body.light .chip.on{color:#7a1f33}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#10141f;color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 @media (max-width:760px){#top .lbl2{display:none}.ctl label{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+.cell:focus-visible{outline:3px solid var(--txt);outline-offset:-4px;box-shadow:inset 0 0 0 5px var(--panel)}
+#localNote{margin-bottom:8px;padding:10px;border:2px solid var(--acc);border-radius:8px}
+#musicPreview{width:150px;max-width:100%;height:55px;background:#151928;border-radius:6px}
+#musicUndo[hidden]{display:none}
+#musicFiles{margin:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 </style>
 </head>
 <body>
@@ -103,7 +108,7 @@ body.light .chip.on{color:#7a1f33}
   <button id="themeB" title="Light / dark">🌗</button>
   <button id="clearB" title="Clear this pattern">🧹</button>
   <button id="patB" title="Quick patterns">🎲</button>
-  <button id="saveB" class="primary">💾<span class="lbl2"> Save WAV</span></button>
+  <button id="saveB" class="primary" aria-label="Save WAV or open an editable music project">💾 Save / Open</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
 
@@ -129,6 +134,8 @@ body.light .chip.on{color:#7a1f33}
 </div>
 
 <div id="main">
+  <div id="localNote" role="alert" hidden>Autosave is unavailable. Use Save / Open to keep an editable copy before closing.</div>
+  <div class="hintbar" id="gridHelp" style="margin:0 0 10px">Tab to a track. Use arrow keys to move and Space to change a beat. Space outside the controls starts or stops playback.</div>
   <div id="tracksHost"></div>
   <div id="songPanel">
     <h3>Song — chain your patterns into a full track</h3>
@@ -158,7 +165,15 @@ body.light .chip.on{color:#7a1f33}
     <h3>Save your music</h3>
     <label for="saveName">File name</label>
     <input type="text" id="saveName" value="my-track">
-    <label>What to save</label>
+    <div id="musicFiles">
+      <canvas id="musicPreview" width="288" height="110" aria-label="Current pattern thumbnail"></canvas>
+      <button id="musicSave" class="primary">Save editable project</button>
+      <button id="musicOpen">Open project</button>
+      <button id="musicUndo" hidden>Undo last open</button>
+      <input type="file" id="musicFile" hidden accept=".json,application/json">
+    </div>
+    <div class="hintbar" id="musicFileNote"></div>
+    <label>Finished audio · WAV</label>
     <div id="whatRow" style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="chip on" data-what="song">🎬 Whole song</button>
       <button class="chip" data-what="pattern">▦ Just this pattern</button>
@@ -183,9 +198,9 @@ body.light .chip.on{color:#7a1f33}
       <li><b>Drums</b> keep time. <b>Bass</b>, <b>Melody</b> and <b>Lead</b> play notes (higher row = higher note). <b>Chords</b> play three notes at once for instant harmony.</li>
       <li>Pick a <b>Key</b> and <b>Scale</b> up top — pentatonic scales mean there are no wrong notes. Set each track's <b>fader</b>, <b>mute</b> 🔊 or <b>solo</b> ★.</li>
       <li>Build different <b>patterns</b> (A, B, C, D) using the tabs, then in <b>Song</b> add them in order to make a full arrangement.</li>
-      <li><b>💾 Save WAV</b> renders the whole song (or one pattern) to an audio file for Video Studio. It's all built on the device — 100% yours, no copyright.</li>
+      <li><b>💾 Save / Open → Save WAV</b> renders the whole song (or one pattern) to an audio file for Video Studio. It's all built on the device — 100% yours, no copyright.</li>
     </ol>
-    <div class="tips">Spacebar plays/stops. Your work autosaves on this device.</div>
+    <div class="tips">On a beat, Space changes the note. Outside the controls it plays or stops. Save / Open keeps an editable project for another device.</div>
     <div class="acts"><button class="primary" id="helpClose">Got it</button></div>
   </div>
 </div>
@@ -408,14 +423,150 @@ function renderGlob(){
 }
 function patObj(id){return{bars:PATTERNS[id].bars,data:PATTERNS[id].data};}
 
+/* Local project integrity check for accidental damage. */
+function projectCRC(bytes){
+ var table=projectCRC.table;
+ if(!table){
+  table=projectCRC.table=new Uint32Array(256);
+  for(var i=0;i<256;i++){var c=i;for(var k=0;k<8;k++)c=c&1?(c>>>1)^0xedb88320:c>>>1;table[i]=c;}
+ }
+ var n=0xffffffff;
+ for(var j=0;j<bytes.length;j++)n=table[(n^bytes[j])&255]^(n>>>8);
+ return (~n)>>>0;
+}
+function projectCheck(ok){if(!ok)throw new Error("Invalid project");}
+function projectFields(x,keys){
+ projectCheck(x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(function(k){return Object.prototype.hasOwnProperty.call(x,k);}));
+}
+function projectName(v){return (v||"studio").replace(/[^A-Za-z0-9_-]+/g,"-").slice(0,64)||"studio";}
+var musicRollback=null;
+function musicData(){
+ return {glob:glob,curPat:curPat,song:SONG,patterns:PATTERNS,
+  tracks:TRACKS.map(function(t){
+   var meta={id:t.id,gain:t.gain,mute:t.mute,solo:t.solo};
+   if(t.kind!=="drums")meta.wave=t.wave;
+   return meta;
+  })};
+}
+function musicValid(s){
+ projectFields(s,["glob","curPat","song","patterns","tracks"]);
+ var g=s.glob;
+ projectFields(g,["tempo","swing","bars","key","scale","master","kit"]);
+ projectCheck(Number.isInteger(g.tempo)&&g.tempo>=60&&g.tempo<=180&&Number.isInteger(g.swing)&&g.swing>=0&&g.swing<=60);
+ projectCheck([1,2].includes(g.bars)&&Object.keys(KEY_MIDI).includes(g.key)&&Object.keys(SCALES).includes(g.scale)&&Object.keys(KITS).includes(g.kit));
+ projectCheck(Number.isFinite(g.master)&&g.master>=0&&g.master<=1&&PAT_IDS.includes(s.curPat));
+ projectCheck(Array.isArray(s.song)&&s.song.length<=2048&&s.song.every(function(id){return PAT_IDS.includes(id);}));
+ projectCheck(Array.isArray(s.tracks)&&s.tracks.length===TRACKS.length);
+ s.tracks.forEach(function(meta,i){
+  var tr=TRACKS[i];
+  projectFields(meta,tr.kind==="drums"?["id","gain","mute","solo"]:["id","gain","mute","solo","wave"]);
+  projectCheck(meta.id===tr.id&&Number.isFinite(meta.gain)&&meta.gain>=0&&meta.gain<=1&&typeof meta.mute==="boolean"&&typeof meta.solo==="boolean");
+  if(tr.kind!=="drums")projectCheck(["sine","tri","square","saw"].includes(meta.wave));
+ });
+ projectFields(s.patterns,PAT_IDS);
+ PAT_IDS.forEach(function(id){
+  var p=s.patterns[id];projectFields(p,["bars","data"]);projectCheck(p.bars===g.bars);
+  projectFields(p.data,TRACKS.map(function(t){return t.id;}));
+  TRACKS.forEach(function(t){
+   var rows=p.data[t.id];projectCheck(Array.isArray(rows)&&rows.length===t.nrows);
+   rows.forEach(function(row){
+    projectCheck(Array.isArray(row)&&row.length===p.bars*STEPS_PER_BAR&&row.every(function(v){return Number.isInteger(v)&&v>=0&&v<=3;}));
+   });
+  });
+ });
+ return s;
+}
+function musicProjectText(){
+ var data=musicValid(musicData());
+ return JSON.stringify({format:"mbm-music",version:1,data:data,crc:projectCRC(new TextEncoder().encode(JSON.stringify(data)))});
+}
+function parseMusic(text){
+ projectCheck(text.length<=262144);
+ var p=JSON.parse(text);
+ projectFields(p,["format","version","data","crc"]);
+ projectCheck(p.format==="mbm-music"&&p.version===1&&p.crc===projectCRC(new TextEncoder().encode(JSON.stringify(p.data))));
+ return musicValid(p.data);
+}
+function installMusic(s){
+ musicValid(s);stop();
+ glob=s.glob;curPat=s.curPat;SONG=s.song;PATTERNS=s.patterns;
+ s.tracks.forEach(function(meta,i){Object.assign(TRACKS[i],meta);});
+ ensurePatterns();buildPatTabs();buildTracks();buildSong();syncTransport();
+}
 function persist(){
  try{
-  localStorage.setItem("music2_state",JSON.stringify({
-   glob:glob,curPat:curPat,song:SONG,
-   tracks:TRACKS.map(function(t){return{id:t.id,gain:t.gain,mute:t.mute,solo:t.solo,wave:t.wave};}),
-   patterns:PATTERNS
-  }));
- }catch(e){}
+  localStorage.setItem("music2_state",JSON.stringify(musicData()));
+  $("localNote").hidden=true;
+ }catch(e){$("localNote").hidden=false;}
+}
+function exportMusic(){
+ try{
+  var blob=new Blob([musicProjectText()],{type:"application/json"}),a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download=projectName($("saveName").value||"my-track")+".music.json";
+  document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},15000);
+  toast("Check your downloads for the editable project.");
+ }catch(e){toast("The project could not be saved. Check the patterns and song length.");}
+}
+async function importMusic(file){
+ if(!file)return;
+ var data;
+ try{
+  projectCheck(file.size>0&&file.size<=262144);
+  data=parseMusic(await file.text());
+ }catch(e){toast("Choose an intact Music Studio project. Your work is unchanged.");return;}
+ var n=data.song.length;
+ if(!confirm("Open this editable project? "+data.glob.tempo+" bpm, "+data.glob.bars+" bar pattern, "+n+" song blocks. This replaces the current patterns and local autosave. You can undo this open until the next open or reload."))return;
+ musicRollback=JSON.parse(JSON.stringify(musicData()));
+ installMusic(data);persist();
+ $("musicUndo").hidden=false;$("saveModal").classList.remove("open");toast("Project opened.");
+}
+function musicSavePreview(){
+ var preview=$("musicPreview"),ctx=preview.getContext("2d"),y=1;
+ ctx.clearRect(0,0,preview.width,preview.height);
+ TRACKS.forEach(function(t){
+  ctx.fillStyle=t.color;
+  curData()[t.id].forEach(function(row){
+   var width=preview.width/row.length;
+   row.forEach(function(v,i){if(v)ctx.fillRect(i*width,y,width-2,2);});
+   y+=3;
+  });y+=3;
+ });
+ var kb=(new Blob([JSON.stringify(musicData())]).size/1024).toFixed(1);
+ $("musicFileNote").textContent="Pattern "+curPat+" shown. About "+kb+" KB. All four patterns, song order, instruments, mix and tempo stay editable.";
+}
+function musicKey(e){
+ var t=e.target;
+ if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==="Escape"){stop();return;}
+ if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY)$/.test(t.tagName)))return;
+ if(e.key===" "&&!e.repeat&&!document.querySelector(".modal.open")){
+  e.preventDefault();playMode==="song"?playSong():play();
+ }
+}
+function beatKeys(e){
+ var c=e.currentTarget,r=+c.dataset.r,s=+c.dataset.s;
+ if(e.altKey||e.ctrlKey||e.metaKey)return;
+ switch(e.key){
+  case "ArrowLeft":s--;break;
+  case "ArrowRight":s++;break;
+  case "ArrowUp":r--;break;
+  case "ArrowDown":r++;break;
+  case "Home":s=0;break;
+  case "End":s=steps()-1;break;
+  default:return; // Space and Enter retain native button behaviour.
+ }
+ e.preventDefault();
+ var next=c.parentNode.querySelector('[data-r="'+r+'"][data-s="'+s+'"]');
+ if(next)next.focus();
+}
+function wireMusicFiles(){
+ $("musicSave").onclick=exportMusic;
+ $("musicOpen").onclick=function(){$("musicFile").click();};
+ $("musicFile").onchange=function(){var file=this.files[0];this.value="";importMusic(file);};
+ $("musicUndo").onclick=function(){
+  if(!musicRollback||!confirm("Return to the project from before the last open? Changes since opening will be discarded."))return;
+  installMusic(musicRollback);musicRollback=null;this.hidden=true;persist();$("saveModal").classList.remove("open");
+ };
 }
 var toastT=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2800);}
@@ -430,12 +581,12 @@ function buildTracks(){
   head.innerHTML='<span class="swatch" style="background:'+tr.color+'"></span><span class="nm">'+tr.name+'</span>';
   // kit selector on drums; wave selector on tonal
   if(tr.kind==="drums"){
-   var ks=document.createElement("select");ks.className="kit";
+   var ks=document.createElement("select");ks.className="kit";ks.setAttribute("aria-label","Drum kit");
    [["acoustic","Acoustic"],["electro","Electro"],["lofi","Lo-fi"]].forEach(function(k){var o=document.createElement("option");o.value=k[0];o.textContent=k[1];if(k[0]===glob.kit)o.selected=true;ks.appendChild(o);});
    ks.onchange=function(){glob.kit=ks.value;persist();};
    head.appendChild(ks);
   }else{
-   var ws=document.createElement("select");
+   var ws=document.createElement("select");ws.setAttribute("aria-label",tr.name+" sound");
    [["sine","Smooth"],["tri","Mellow"],["square","Retro"],["saw","Buzzy"]].forEach(function(w){var o=document.createElement("option");o.value=w[0];o.textContent=w[1];if(w[0]===tr.wave)o.selected=true;ws.appendChild(o);});
    ws.onchange=function(){tr.wave=ws.value;persist();};
    head.appendChild(ws);
@@ -444,24 +595,31 @@ function buildTracks(){
   var fi=document.createElement("input");fi.type="range";fi.min=0;fi.max=100;fi.value=Math.round(tr.gain*100);fi.setAttribute("aria-label",tr.name+" volume");
   fi.oninput=function(){tr.gain=(+this.value)/100;persist();};
   fader.appendChild(fi);head.appendChild(fader);
-  var mute=document.createElement("button");mute.className="mini"+(tr.mute?" on":"");mute.textContent="🔊";mute.title="Mute";
-  mute.onclick=function(){tr.mute=!tr.mute;mute.className="mini"+(tr.mute?" on":"");persist();};
-  var solo=document.createElement("button");solo.className="mini solo"+(tr.solo?" on":"");solo.textContent="★";solo.title="Solo";
-  solo.onclick=function(){tr.solo=!tr.solo;solo.className="mini solo"+(tr.solo?" on":"");persist();};
+  var mute=document.createElement("button");mute.className="mini"+(tr.mute?" on":"");mute.textContent="🔊";mute.title="Mute";mute.setAttribute("aria-label","Mute "+tr.name);mute.setAttribute("aria-pressed",String(tr.mute));
+  mute.onclick=function(){tr.mute=!tr.mute;mute.setAttribute("aria-pressed",String(tr.mute));mute.className="mini"+(tr.mute?" on":"");persist();};
+  var solo=document.createElement("button");solo.className="mini solo"+(tr.solo?" on":"");solo.textContent="★";solo.title="Solo";solo.setAttribute("aria-label","Solo "+tr.name);solo.setAttribute("aria-pressed",String(tr.solo));
+  solo.onclick=function(){tr.solo=!tr.solo;solo.setAttribute("aria-pressed",String(tr.solo));solo.className="mini solo"+(tr.solo?" on":"");persist();};
   head.appendChild(mute);head.appendChild(solo);
   card.appendChild(head);
 
   var wrap=document.createElement("div");wrap.className="gridWrap";
   var grid=document.createElement("div");grid.className="grid";
+  grid.setAttribute("role","group");grid.setAttribute("aria-label",tr.name+" beats");grid.setAttribute("aria-describedby","gridHelp");
   var st=steps(),rows=curData()[tr.id];
   grid.style.gridTemplateColumns="34px repeat("+st+",minmax(28px,1fr))";
   rows.forEach(function(row,r){
    var lab=document.createElement("div");lab.className="rowLab";lab.textContent=tr.labels[r]||"";grid.appendChild(lab);
    for(var s=0;s<st;s++)(function(s){
     var cell=document.createElement("button");
-    applyCellClass(cell,tr,row[s],s);
     cell.dataset.t=tr.id;cell.dataset.r=r;cell.dataset.s=s;
-    cell.setAttribute("aria-label",tr.name+" "+(tr.labels[r]||"")+" step "+(s+1));
+    cell.type="button";cell.tabIndex=r===0&&s===0?0:-1;
+    cell.onkeydown=beatKeys;
+    cell.onfocus=function(){
+     var prev=grid.querySelector('button[tabindex="0"]');
+     if(prev&&prev!==cell)prev.tabIndex=-1;
+     cell.tabIndex=0;
+    };
+    applyCellClass(cell,tr,row[s],s);
     cell.onclick=function(){
      row[s]=(row[s]+1)%4;                /* off -> on -> long -> accent -> off */
      applyCellClass(cell,tr,row[s],s);
@@ -479,6 +637,8 @@ function buildTracks(){
 function applyCellClass(cell,tr,v,s){
  cell.className="cell"+(s%4===0?" beat":"")+(v>0?" on":"")+((v===2||v===3)?" long":"")+(v===3?" accent":"");
  cell.style.background=v>0?tr.color:"";
+ cell.setAttribute("aria-pressed",v>0?"true":"false");
+ cell.setAttribute("aria-label",tr.name+" "+(tr.labels[+cell.dataset.r]||"")+", step "+(s+1)+", "+["off","on","long","accent"][v]);
 }
 function previewHit(tr,r,v){
  var ac=ensureAC();if(!ac)return;
@@ -605,6 +765,7 @@ function blockColor(id){return{A:"#e8516f",B:"#3aa0e0",C:"#ffd166",D:"#5fd0a0"}[
 
 /* ===================== save / render ===================== */
 function openSave(){
+ musicSavePreview();
  var sd=stepDurNow(),secs;
  if(saveWhat==="song"){
   if(!SONG.length){secs=0;}
@@ -716,24 +877,16 @@ function init(){
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
  ["patModal","saveModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
- document.addEventListener("keydown",function(e){
-  var t=e.target;if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"))return;
-  if(e.key===" "){e.preventDefault();playMode==="song"?playSong():play();}
-  if(e.key==="Escape")stop();
- });
+ document.addEventListener("keydown",musicKey);
+ wireMusicFiles();
  document.addEventListener("visibilitychange",function(){if(document.hidden&&playing)stop();});
  try{if(localStorage.getItem("music2_light")==="1")document.body.classList.add("light");}catch(e){}
  /* restore */
  try{
   var s=JSON.parse(localStorage.getItem("music2_state")||"null");
-  if(s&&s.glob){
-   glob=s.glob;curPat=s.curPat||"A";SONG=s.song||[];
-   (s.tracks||[]).forEach(function(sv){var t=trk(sv.id);if(t){t.gain=sv.gain;t.mute=sv.mute;t.solo=sv.solo;if(sv.wave)t.wave=sv.wave;}});
-   if(s.patterns)PATTERNS=s.patterns;
-   ensurePatterns();
-   buildPatTabs();buildTracks();buildSong();syncTransport();
-  }else{QUICK[0].apply(curData());buildTracks();persist();}
- }catch(e){}
+  if(s)installMusic(s);
+  else{QUICK[0].apply(curData());buildTracks();persist();}
+ }catch(e){$("localNote").hidden=false;$("localNote").textContent="Could not restore local work. Open a saved project or save this version before closing.";}
 }
 init();
 

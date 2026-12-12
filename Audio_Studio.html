@@ -65,6 +65,16 @@ input[type=range]{accent-color:var(--acc);width:100%;height:30px}
 body.calm{--acc:#5b6678;--accSoft:#e4e7ec}
 body.calm *{animation-duration:.01s!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
+#secEd .editField{display:flex;flex-direction:column;gap:5px;min-width:110px;flex:1;font-size:13px;font-weight:700}
+.editField input{width:100%;font:inherit;background:white;color:#15203a;min-height:42px;padding:8px;border:1px solid #8290a8;border-radius:9px}
+#cueList .cueLine{padding-top:10px;border-top:1px solid var(--line);margin-top:10px}
+.cueLine span,.versionSlot span{overflow-wrap:anywhere;flex:1 1 160px;font-size:14px}
+#secEd details{border-top:1px solid var(--line);padding-top:8px;margin-top:12px}
+#secEd summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
+#secEd summary:focus-visible{outline:3px solid #bf7300}
+#captionNow,#compareCaption{min-height:1.6em;font-weight:700;font-size:1.05rem;overflow-wrap:anywhere}
+#edName{overflow-wrap:anywhere}
+#cancelCueEdit[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -121,14 +131,29 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
  <div class="wrap hidden" id="secEd">
   <div class="card">
    <h3 id="edName">Editor — nothing loaded</h3>
-   <canvas id="wcv"></canvas>
+   <canvas id="wcv" aria-label="Waveform. Use the start and end controls below to select by keyboard."></canvas>
+   <div id="captionNow"></div>
    <div class="row" style="margin-top:10px">
     <button id="playB2" class="big go">▶ Play selection</button>
     <button class="chip" id="loopChip">🔁 Loop</button>
     <span id="selLab" class="valbox" style="min-width:120px;text-align:left"></span>
    </div>
-   <div class="row">
+   <details><summary>Set a section and add caption cues</summary>
+    <div class="row">
+     <label class="editField">Start (seconds)<input type="number" id="rangeStart" min="0" step="any" inputmode="decimal"></label>
+     <label class="editField">End (seconds)<input type="number" id="rangeEnd" min="0" step="any" inputmode="decimal"></label>
+     <button id="setRange">Select section</button>
+    </div>
+    <div class="row">
+     <label class="editField">Caption or cue<input type="text" id="captionText" maxlength="96" placeholder="Example • Music pauses"></label>
+     <button id="addCue">Keep cue</button><button id="addGap">Add quiet gap</button><button id="cancelCueEdit" hidden>Cancel cue edit</button>
+    </div>
+    <div class="note">Select a section first. A quiet gap silences the selection while keeping time. Removing or unmuting its cue brings the sound back. Captions appear while playing here.</div>
+    <div id="cueList"></div>
+   </details>
+   <div class="row" style="margin-top:10px">
     <button id="trimB">✂ Trim to selection</button>
+    <button id="restoreEdges" disabled>Restore edges</button>
     <button id="silenceB">🤫 Auto-trim silence</button>
     <button id="normB">📈 Normalise</button>
     <button id="undoEdB" disabled>↩ Undo</button>
@@ -142,7 +167,29 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
     <button id="wavB" class="big go">💾 Export WAV</button>
     <button id="toPadB">🎛 Send to pad</button>
    </div>
-   <div class="note">Drag on the waveform to select. Fades and volume are applied when you export or send to a pad.</div>
+   <div class="note">Drag on the waveform or set a section above. Listen to your edits before exporting. A WAV includes the current trim, fades, gain and gaps. Captions stay in the project.</div>
+   <details><summary>Compare A and B</summary>
+    <p class="note">Select a section and keep A. Change it or open a different recording, then keep B. Hear each saved section on its own. Editing a version leaves its saved copy intact.</p>
+    <div class="row versionSlot">
+     <button id="keepA">Keep A</button><span id="slotA"></span>
+     <button id="hearA">▶ Hear A</button><button id="useA">Edit A</button><button id="forgetA">Clear A</button>
+    </div>
+    <div class="row versionSlot">
+     <button id="keepB">Keep B</button><span id="slotB"></span>
+     <button id="hearB">▶ Hear B</button><button id="useB">Edit B</button><button id="forgetB">Clear B</button>
+    </div>
+    <div class="row"><button id="stopCompare" disabled>■ Stop comparison</button><span role="status" id="compareLabel"></span></div>
+    <div id="compareCaption"></div>
+   </details>
+  </div>
+  <div class="card">
+   <h3>Keep editing later</h3>
+   <div class="row">
+    <button id="saveAudioProject">Save editable project</button>
+    <button id="openAudioProject">Open project</button>
+    <input type="file" accept=".mbmaudio" hidden id="audioProjectFile">
+   </div>
+   <div class="note"><strong id="audioSize"></strong> The private .mbmaudio file contains complete original recordings, even trimmed or muted parts, captions, edit settings and A/B versions. Up to 64 MiB of source audio. Other takes and soundboard pads stay separate. Share a finished WAV if you only want the audible edit.</div>
   </div>
  </div>
 
@@ -365,7 +412,7 @@ function setTab(k){
   $("tab"+d[0]).classList.toggle("on",k===d[0]);
   $(d[1]).classList.toggle("hidden",k!==d[0]);
  });
- if(k==="Ed")edDraw();
+ if(k==="Ed")edDraw();else stopCompare();
  if(k!=="Meter"&&meterOn)stopMeter();
 }
 
@@ -491,6 +538,7 @@ function renderTakes(){
  });
 }
 function previewTake(t,btn){
+ stopCompare();
  if(curPrev&&curPrev.t===t){stopPreview();return;}
  stopPreview();
  var el=new Audio(t.url);
@@ -530,15 +578,15 @@ function copyChansFrom(buf){
  return out;
 }
 function openInEditor(t){
+ if(ED.chans&&audioDirty&&!confirm("Replace the editor with this take? Keep A or B or save your current edits first. The comparison versions stay available."))return;
+ var serial=++openSerial;
  ensureAC();
  if(!AC){toast("Audio engine unavailable");return;}
  var go=function(buf){
+  if(serial!==openSerial)return;
   t.buffer=buf;
-  ED.chans=copyChansFrom(buf);ED.sr=buf.sampleRate;
-  ED.dur=buf.duration;ED.name=t.name;
-  ED.selA=0;ED.selB=ED.dur;ED.prev=null;$("undoEdB").disabled=true;
-  stopEdPlay();
-  $("edName").textContent="Editor — "+t.name;
+  showEdit(originalTake({chans:copyChansFrom(buf),sr:buf.sampleRate,name:String(t.name||"clip").slice(0,128)}),null);
+  audioDirty=true;
   setTab("Ed");edDraw();
  };
  if(t.buffer)go(t.buffer);
@@ -554,45 +602,364 @@ function edDraw(playT){
   pk=peaks(ED.chans[0],Math.min(W,900));
  }
  drawWave($("wcv"),pk,edDur(),ED.selA,ED.selB,playT);
+ if(ED.chans&&ED.cues.length){
+  var cv=$("wcv"),ctx=cv.getContext("2d");
+  ED.cues.forEach(function(cue){
+   var from=Math.max(0,cue.start-ED.left),to=Math.min(ED.right-ED.left,cue.end-ED.left);
+   if(to<=from)return;
+   var width=cv.width/(ED.right-ED.left);
+   ctx.fillStyle=cue.quiet?"#f3a3b2":"#b5d7ff";
+   ctx.fillRect(from*width,cv.height-6,Math.max(2,(to-from)*width),5);
+  });
+ }
+ if(playT==null&&ED.chans){
+  $("rangeStart").value=+ED.selA.toFixed(6);$("rangeEnd").value=+ED.selB.toFixed(6);
+  $("rangeStart").max=$("rangeEnd").max=edDur();
+ }
+ var frame=playT==null?-1:ED.left+Math.floor(playT*ED.sr);
+ $("captionNow").textContent=frame<0?"":ED.cues.filter(function(cue){return cue.start<=frame&&frame<cue.end;}).map(function(cue){return cue.label;}).join(" · ");
  $("selLab").textContent=ED.chans?(fmtSec(ED.selA)+" – "+fmtSec(ED.selB)+"  ("+fmtSec(ED.selB-ED.selA)+")"):"";
 }
-function edPush(){ED.prev={chans:ED.chans,selA:ED.selA,selB:ED.selB};$("undoEdB").disabled=false;}
+/* Local project integrity check for accidental damage. */
+function projectCRC(bytes){
+ var table=projectCRC.table;
+ if(!table){
+  table=projectCRC.table=new Uint32Array(256);
+  for(var i=0;i<256;i++){var c=i;for(var k=0;k<8;k++)c=c&1?(c>>>1)^0xedb88320:c>>>1;table[i]=c;}
+ }
+ var n=0xffffffff;
+ for(var j=0;j<bytes.length;j++)n=table[(n^bytes[j])&255]^(n>>>8);
+ return (~n)>>>0;
+}
+function projectCheck(ok){if(!ok)throw new Error("Invalid project");}
+function projectFields(x,keys){
+ projectCheck(x&&typeof x==="object"&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(function(k){return Object.prototype.hasOwnProperty.call(x,k);}));
+}
+function projectName(v){return (v||"studio").replace(/[^A-Za-z0-9_-]+/g,"-").slice(0,64)||"studio";}
+/* Original PCM never changes. Trim and cue positions are absolute sample
+   boundaries in that source, so undo and extending the trim preserve timing. */
+var editingCue=-1,compareFrame=0;
+var compareSlots={A:null,B:null},compareSource=null,openSerial=0,audioDirty=false;
+function originalTake(source){
+ return {source:source,left:0,right:source.chans[0].length,sel0:0,sel1:source.chans[0].length,
+  normal:1,gain:1,fadeIn:false,fadeOut:false,loop:false,cues:[]};
+}
+function editSnapshot(){
+ var width=ED.right-ED.left;
+ var a=clamp(Math.round(ED.selA*ED.sr),0,width-1),b=clamp(Math.round(ED.selB*ED.sr),a+1,width);
+ return {source:ED.source,left:ED.left,right:ED.right,sel0:a,sel1:b,
+  normal:ED.normal,gain:ED.gain,fadeIn:ED.fadeIn,fadeOut:ED.fadeOut,loop:ED.loop,
+  cues:ED.cues.map(function(c){return Object.assign({},c);})};
+}
+function editSamples(take){
+ var out=take.source.chans.map(function(row){return row.slice(take.left,take.right);});
+ if(take.normal!==1)applyGain(out,take.normal);
+ var edge=Math.max(1,Math.round(take.source.sr*.005)),length=out[0].length;
+ take.cues.forEach(function(cue){
+  if(!cue.quiet||cue.end<=take.left||cue.start>=take.right)return;
+  var a=Math.max(0,cue.start-take.left),b=Math.min(length,cue.end-take.left);
+  out.forEach(function(row){
+   row.fill(0,a,b);
+   for(var i=0;i<edge;i++){
+    if(a>i)row[a-1-i]*=i/edge;
+    if(b+i<length)row[b+i]*=i/edge;
+   }
+  });
+ });
+ return out;
+}
+function mixSamples(chans,take){
+ applyGain(chans,take.gain);
+ applyFades(chans,take.source.sr,take.fadeIn?0.6:0,take.fadeOut?0.9:0);
+ return chans;
+}
+function showEdit(take,prev){
+ var samples=editSamples(take);
+ stopEdPlay();stopPreview();
+ ED.prev=prev||null;ED.source=take.source;ED.sr=take.source.sr;ED.name=take.source.name;
+ ED.chans=samples;ED.left=take.left;ED.right=take.right;ED.normal=take.normal;
+ ED.cues=take.cues.map(function(c){return Object.assign({},c);});
+ ED.dur=edDur();ED.selA=take.sel0/ED.sr;ED.selB=take.sel1/ED.sr;
+ ED.gain=take.gain;ED.fadeIn=take.fadeIn;ED.fadeOut=take.fadeOut;ED.loop=take.loop;
+ $("edName").textContent="Editor — "+ED.name;
+ $("undoEdB").disabled=!ED.prev;
+ $("gainR").value=Math.round(ED.gain*100);$("gainV").textContent=$("gainR").value+"%";
+ $("fadeInChip2").classList.toggle("on",ED.fadeIn);
+ $("fadeOutChip2").classList.toggle("on",ED.fadeOut);
+ $("loopChip").classList.toggle("on",ED.loop);
+ finishCueEdit();
+ renderCues();renderCompare();edDraw();
+}
+function editChange(take){
+ var previous=editSnapshot();showEdit(take,previous);audioDirty=true;
+}
 function edUndo(){
  if(!ED.prev)return;
- ED.chans=ED.prev.chans;ED.selA=ED.prev.selA;ED.selB=ED.prev.selB;
- ED.prev=null;$("undoEdB").disabled=true;
- stopEdPlay();ED.dur=edDur();edDraw();
+ showEdit(ED.prev,null);audioDirty=true;
+}
+function cropEdit(start,end){
+ var t=editSnapshot();
+ t.left+=start;t.right=t.left+end-start;
+ t.sel0=0;t.sel1=end-start;editChange(t);
 }
 function edTrim(){
  if(!ED.chans)return;
- if(ED.selB-ED.selA<0.02){toast("Drag a selection on the waveform first");return;}
- edPush();
- ED.chans=trimRange(ED.chans,ED.sr,ED.selA,ED.selB);
- ED.dur=edDur();ED.selA=0;ED.selB=ED.dur;
- stopEdPlay();edDraw();toast("Trimmed ✂");
+ var t=editSnapshot();
+ if((t.sel1-t.sel0)/ED.sr<0.02){toast("Choose at least 0.02 seconds first");return;}
+ cropEdit(t.sel0,t.sel1);toast("Trimmed. Restore edges brings the full source back.");
 }
 function edSilence(){
  if(!ED.chans)return;
- var b=findSilenceBounds(ED.chans[0],ED.sr,0.02);
- if(!b){toast("It's all quiet — nothing to keep");return;}
- if(b.start===0&&b.end===ED.chans[0].length){toast("No leading or trailing silence found");return;}
- edPush();
- ED.chans=ED.chans.map(function(c){return c.slice(b.start,b.end);});
- ED.dur=edDur();ED.selA=0;ED.selB=ED.dur;
- stopEdPlay();edDraw();toast("Silence trimmed 🤫");
+ var start=ED.chans[0].length,end=0;
+ ED.chans.forEach(function(row){
+  var b=findSilenceBounds(row,ED.sr,0.02);
+  if(b){start=Math.min(start,b.start);end=Math.max(end,b.end);}
+ });
+ if(!end){toast("It's all quiet — nothing to keep");return;}
+ if(!start&&end===ED.chans[0].length){toast("No leading or trailing silence found");return;}
+ cropEdit(start,end);toast("Silence trimmed");
 }
 function edNorm(){
  if(!ED.chans)return;
- edPush();
- ED.chans=ED.chans.map(function(c){return c.slice();});
- var g=normalizeBuf(ED.chans);
- edDraw();toast("Normalised ×"+(Math.round(g*100)/100));
+ var t=editSnapshot(),peak=peakOf(ED.chans);
+ if(peak<1e-6){toast("There is no audible signal to normalise.");return;}
+ var factor=.98/peak;
+ if(!Number.isFinite(t.normal*factor)||t.normal*factor>1000000){toast("Level too low to normalise safely.");return;}
+ t.normal*=factor;editChange(t);toast("Normalised ×"+(Math.round(factor*100)/100));
 }
-function processedChans(){
- var out=ED.chans.map(function(c){return c.slice();});
- applyGain(out,ED.gain);
- applyFades(out,ED.sr,ED.fadeIn?0.6:0,ED.fadeOut?0.9:0);
- return out;
+function processedChans(){return mixSamples(ED.chans.map(function(row){return row.slice();}),ED);}
+function restoreEdges(){
+ if(!ED.chans)return;
+ var t=editSnapshot();
+ t.sel0+=t.left;t.sel1+=t.left;t.left=0;t.right=t.source.chans[0].length;
+ editChange(t);
+}
+function finishCueEdit(){
+ editingCue=-1;$("captionText").value="";$("cancelCueEdit").hidden=true;
+ $("addCue").textContent="Keep cue";$("addGap").textContent="Add quiet gap";
+}
+function markCaption(quiet){
+ if(!ED.chans){toast("Open a take first.");return;}
+ var t=editSnapshot(),name=$("captionText").value.trim().slice(0,96);
+ if(t.cues.length>=64&&editingCue<0){toast("This project supports up to 64 cues per take.");return;}
+ if((t.sel1-t.sel0)/ED.sr<.01){toast("Select at least 0.01 seconds.");return;}
+ if(quiet&&t.sel0===0&&t.sel1===t.right-t.left&&!confirm("Silence the whole current clip? Use Cancel to choose a shorter section."))return;
+ var index=editingCue<0?t.cues.length:editingCue;
+ t.cues[index]={label:name||(quiet?"Caption gap":"Cue "+(index+1)),start:t.left+t.sel0,end:t.left+t.sel1,quiet:quiet};
+ editChange(t);
+ toast(quiet?"Quiet gap saved. Use Undo or remove the cue to bring back the sound.":"Cue saved.");
+}
+function selectAudio(start,end){
+ if(!ED.chans)return false;
+ if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end>edDur()+.000001||end-start<.01){
+  toast("Choose a start and end within the clip, at least 0.01 seconds apart.");return false;
+ }
+ stopEdPlay();ED.selA=start;ED.selB=Math.min(edDur(),end);edDraw();audioDirty=true;return true;
+}
+function cueAction(index,action){
+ var t=editSnapshot(),cue=t.cues[index];if(!cue)return;
+ if(action==="remove"){t.cues.splice(index,1);editChange(t);return;}
+ if(action==="toggle"){
+  if(!cue.quiet&&cue.start<=t.left&&cue.end>=t.right&&!confirm("Silence this whole clip?"))return;
+  cue.quiet=!cue.quiet;editChange(t);return;
+ }
+ var a=Math.max(0,cue.start-t.left),b=Math.min(t.right-t.left,cue.end-t.left);
+ if(a>=b){toast("This cue is outside the trim. Restore edges first.");return;}
+ if(action==="edit"&&(cue.start<t.left||cue.end>t.right)){
+  toast("Restore edges before editing a partially trimmed cue.");return;
+ }
+ if(!selectAudio(a/ED.sr,b/ED.sr))return;
+ if(action==="play")edPlay();
+ if(action==="edit"){
+  editingCue=index;$("captionText").value=cue.label;$("cancelCueEdit").hidden=false;
+  $("addCue").textContent="Update cue with sound";$("addGap").textContent="Update as quiet gap";
+  $("captionText").focus();
+ }
+}
+function renderCues(){
+ var host=$("cueList");host.textContent="";
+ ED.cues.forEach(function(cue,i){
+  var row=document.createElement("div");row.className="row cueLine";
+  var name=document.createElement("span"),a=Math.max(0,cue.start-ED.left),b=Math.min(ED.right-ED.left,cue.end-ED.left);
+  name.textContent=cue.label+" · "+(a<b?fmtSec(a/ED.sr)+"–"+fmtSec(b/ED.sr):"Outside trim")+(cue.quiet?" · quiet":"");
+  row.appendChild(name);
+  [["Edit","edit"],["Select","select"],["▶ Cue","play"],[cue.quiet?"Unmute":"Quiet gap","toggle"],["Remove","remove"]].forEach(function(pair){
+   var btn=document.createElement("button");btn.textContent=pair[0];btn.setAttribute("aria-label",pair[0]+" · "+cue.label);
+   btn.onclick=function(){cueAction(i,pair[1]);};row.appendChild(btn);
+  });
+  host.appendChild(row);
+ });
+ $("restoreEdges").disabled=ED.left===0&&ED.right===ED.source.chans[0].length;
+}
+function stopCompare(){
+ var old=compareSource;compareSource=null;
+ if(compareFrame)cancelAnimationFrame(compareFrame);compareFrame=0;
+ $("compareCaption").textContent="";
+ if(old){try{old.stop();}catch(e){}}
+ $("stopCompare").disabled=true;$("compareLabel").textContent="";
+}
+function keepCompare(key){
+ if(!ED.chans){toast("Open a take in the editor first.");return;}
+ if(compareSlots[key]&&!confirm("Replace the saved "+key+" version?"))return;
+ compareSlots[key]=editSnapshot();audioDirty=true;renderCompare();
+}
+function chooseCompare(key){
+ var t=compareSlots[key];if(!t)return;
+ editChange(t);toast("Version "+key+" is now in the editor. Undo restores your previous edit.");
+}
+function playCompare(key){
+ var take=compareSlots[key];if(!take)return;
+ stopEdPlay();stopPreview();if(padPlaying.length)stopAllPads();
+ var ac=ensureAC();if(!ac){toast("Audio playback unavailable.");return;}
+ try{
+  var chans=mixSamples(editSamples(take),take);
+  var buf=ac.createBuffer(chans.length,take.sel1-take.sel0,take.source.sr);
+  chans.forEach(function(row,i){buf.copyToChannel(row.subarray(take.sel0,take.sel1),i);});
+  var src=ac.createBufferSource();src.buffer=buf;src.connect(ac.destination);
+  src.onended=function(){if(compareSource===src)stopCompare();};
+  compareSource=src;src.start();
+  var began=ac.currentTime;
+  function captionFrame(){
+   if(compareSource!==src)return;
+   var frame=take.left+take.sel0+Math.floor((ac.currentTime-began)*take.source.sr);
+   var text=take.cues.filter(function(c){return c.start<=frame&&frame<c.end;}).map(function(c){return c.label;}).join(" · ");
+   if($("compareCaption").textContent!==text)$("compareCaption").textContent=text;
+   compareFrame=requestAnimationFrame(captionFrame);
+  }
+  captionFrame();
+  $("stopCompare").disabled=false;$("compareLabel").textContent="Playing "+key+" · selected section";
+ }catch(err){stopCompare();toast("Could not play that selection.");}
+}
+function renderCompare(){
+ ["A","B"].forEach(function(key){
+  var t=compareSlots[key];
+  $("slot"+key).textContent=t?(t.source.name+" · "+fmtSec(t.sel0/t.source.sr)+"–"+fmtSec(t.sel1/t.source.sr)):"No version saved";
+  $("hear"+key).disabled=$("use"+key).disabled=$("forget"+key).disabled=!t;
+ });
+ var sources=new Set([ED.source]);
+ ["A","B"].forEach(function(k){if(compareSlots[k])sources.add(compareSlots[k].source);});
+ var total=0;sources.forEach(function(s){if(s)total+=s.chans.length*s.chans[0].byteLength;});
+ var keep=["A","B"].filter(function(k){return !!compareSlots[k];});
+ $("audioSize").textContent=total?"About "+(total/1048576).toFixed(2)+" MiB · "+sources.size+" original recording"+(sources.size===1?"":"s")+(keep.length?" · Includes "+keep.join(" and "):"")+".":"Open a take to begin.";
+ $("saveAudioProject").disabled=!total||total>AUDIO_MAX;
+ if(total>AUDIO_MAX)$("audioSize").textContent+=" Over the project limit. Clear any unneeded comparisons or export a WAV.";
+}
+/* MBA1: 12-byte header, checksummed JSON edit decisions padded to four
+   bytes, then one copy of each source in planar little-endian Float32 PCM. */
+var AUDIO_MAX=64*1024*1024,HEADER_MAX=128*1024;
+function audioLayout(meta){
+ projectFields(meta,["version","sources","current","A","B"]);
+ projectCheck(meta.version===1&&Array.isArray(meta.sources)&&meta.sources.length>=1&&meta.sources.length<=3);
+ var used=new Set(),bytes=0;
+ meta.sources.forEach(function(src){
+  projectFields(src,["name","channels","frames","sr","crc"]);
+  projectCheck(typeof src.name==="string"&&src.name.length<=128&&Number.isInteger(src.channels)&&src.channels>=1&&src.channels<=8);
+  projectCheck(Number.isInteger(src.frames)&&src.frames>0&&Number.isInteger(src.sr)&&src.sr>=8000&&src.sr<=192000);
+  projectCheck(Array.isArray(src.crc)&&src.crc.length===src.channels&&src.crc.every(function(x){return Number.isInteger(x)&&x>=0&&x<=0xffffffff;}));
+  bytes+=src.frames*src.channels*4;projectCheck(bytes<=AUDIO_MAX);
+ });
+ ["current","A","B"].forEach(function(key){
+  var t=meta[key];if(key!=="current"&&t===null)return;
+  projectFields(t,["source","left","right","sel0","sel1","normal","gain","fadeIn","fadeOut","loop","cues"]);
+  projectCheck(Number.isInteger(t.source)&&t.source>=0&&t.source<meta.sources.length);used.add(t.source);
+  var n=meta.sources[t.source].frames;
+  projectCheck([t.left,t.right,t.sel0,t.sel1].every(Number.isInteger)&&t.left>=0&&t.left<t.right&&t.right<=n);
+  projectCheck(t.sel0>=0&&t.sel0<t.sel1&&t.sel1<=t.right-t.left);
+  projectCheck(Number.isFinite(t.normal)&&t.normal>0&&t.normal<=1000000&&Number.isFinite(t.gain)&&t.gain>=.1&&t.gain<=2);
+  projectCheck([t.fadeIn,t.fadeOut,t.loop].every(function(x){return typeof x==="boolean";}));
+  projectCheck(Array.isArray(t.cues)&&t.cues.length<=64);
+  t.cues.forEach(function(c){
+   projectFields(c,["label","start","end","quiet"]);
+   projectCheck(typeof c.label==="string"&&c.label.length<=96&&typeof c.quiet==="boolean");
+   projectCheck(Number.isInteger(c.start)&&Number.isInteger(c.end)&&c.start>=0&&c.start<c.end&&c.end<=n);
+  });
+ });
+ projectCheck(used.size===meta.sources.length);
+ return bytes;
+}
+function sourceCRC(row){
+ for(var i=0;i<row.length;i++)projectCheck(Number.isFinite(row[i])&&Math.abs(row[i])<=128);
+ return projectCRC(new Uint8Array(row.buffer,row.byteOffset,row.byteLength));
+}
+function audioProject(){
+ projectCheck(new Uint8Array(new Uint32Array([1]).buffer)[0]===1);
+ var sources=[];
+ function pack(t){
+  if(!t)return null;
+  if(sources.indexOf(t.source)<0)sources.push(t.source);
+  return Object.assign({},t,{source:sources.indexOf(t.source)});
+ }
+ var meta={version:1,current:pack(editSnapshot()),A:pack(compareSlots.A),B:pack(compareSlots.B)};
+ var pcm=[],size=0;
+ meta.sources=sources.map(function(s){
+  var frames=s.chans[0].length;
+  size+=frames*s.chans.length*4;projectCheck(size<=AUDIO_MAX);
+  var crc=s.chans.map(function(row){projectCheck(row.length===frames);pcm.push(row);return sourceCRC(row);});
+  return {name:s.name,channels:s.chans.length,frames:frames,sr:s.sr,crc:crc};
+ });
+ audioLayout(meta);
+ var body=new TextEncoder().encode(JSON.stringify(meta));projectCheck(body.length<=HEADER_MAX);
+ var header=new Uint8Array(12+Math.ceil(body.length/4)*4),view=new DataView(header.buffer);
+ header.set([77,66,65,49]);view.setUint32(4,body.length,true);view.setUint32(8,projectCRC(body),true);header.set(body,12);
+ return new Blob([header].concat(pcm),{type:"application/octet-stream"});
+}
+function parseAudio(buffer){
+ projectCheck(new Uint8Array(new Uint32Array([1]).buffer)[0]===1&&buffer.byteLength>=16&&buffer.byteLength<=AUDIO_MAX+HEADER_MAX+12);
+ var v=new DataView(buffer);projectCheck(v.getUint32(0)===0x4d424131);
+ var n=v.getUint32(4,true);projectCheck(n>0&&n<=HEADER_MAX&&12+n<=v.byteLength);
+ var body=new Uint8Array(buffer,12,n);projectCheck(projectCRC(body)===v.getUint32(8,true));
+ var meta=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(body)),offset=12+Math.ceil(n/4)*4;
+ projectCheck(offset+audioLayout(meta)===buffer.byteLength);
+ var sources=meta.sources.map(function(s){
+  var chans=s.crc.map(function(crc){
+   var row=new Float32Array(buffer,offset,s.frames);offset+=s.frames*4;
+   projectCheck(sourceCRC(row)===crc);return row;
+  });
+  return {name:s.name,sr:s.sr,chans:chans};
+ });
+ ["current","A","B"].forEach(function(k){if(meta[k])meta[k].source=sources[meta[k].source];});
+ return meta;
+}
+function saveAudioProject(){
+ if(!ED.chans){toast("Open a take first.");return;}
+ try{
+  var blob=audioProject();
+  saveBlob(blob,projectName(ED.name)+".mbmaudio");
+  audioDirty=false;toast("Check downloads for the private editable project.");
+ }catch(err){toast("Could not save project. Use up to 64 MiB of source audio, or export a finished WAV.");}
+}
+async function openAudioProject(file){
+ if(!file)return;
+ var serial=++openSerial,meta;
+ try{
+  projectCheck(file.size>0&&file.size<=AUDIO_MAX+HEADER_MAX+12);
+  meta=parseAudio(await file.arrayBuffer());
+ }catch(err){toast("Choose an intact .mbmaudio project. Current work was kept.");return;}
+ if(serial!==openSerial)return;
+ var t=meta.current;
+ if(!confirm("Open "+t.source.name+"? "+fmtSec((t.right-t.left)/t.source.sr)+", "+t.cues.length+" cues, "+(Number(!!meta.A)+Number(!!meta.B))+" comparison versions. The editor and A/B versions will be replaced. Save the current project first if needed. Recorder takes and pads stay here."))return;
+ showEdit(t,null);compareSlots={A:meta.A,B:meta.B};renderCompare();audioDirty=false;
+ setTab("Ed");toast("Editable audio project opened.");
+}
+function wireAudioFiles(){
+ $("cancelCueEdit").onclick=finishCueEdit;
+ $("saveAudioProject").onclick=saveAudioProject;
+ $("openAudioProject").onclick=function(){$("audioProjectFile").click();};
+ $("audioProjectFile").onchange=function(){var file=this.files[0];this.value="";openAudioProject(file);};
+ $("setRange").onclick=function(){selectAudio($("rangeStart").valueAsNumber,$("rangeEnd").valueAsNumber);};
+ $("restoreEdges").onclick=restoreEdges;
+ $("addCue").onclick=function(){markCaption(false);};$("addGap").onclick=function(){markCaption(true);};
+ $("stopCompare").onclick=stopCompare;
+ ["A","B"].forEach(function(key){
+  $("keep"+key).onclick=function(){keepCompare(key);};
+  $("hear"+key).onclick=function(){playCompare(key);};
+  $("use"+key).onclick=function(){chooseCompare(key);};
+  $("forget"+key).onclick=function(){
+   if(!compareSlots[key]||!confirm("Remove version "+key+" from this project?"))return;
+   stopCompare();compareSlots[key]=null;audioDirty=true;renderCompare();
+  };
+ });
+ renderCompare();
 }
 function edExportWav(){
  if(!ED.chans){toast("Open a take in the editor first");return;}
@@ -606,27 +973,27 @@ function edToPad(){
  blobToPad(new Blob([wav],{type:"audio/wav"}),ED.name);
 }
 function stopEdPlay(){
+ stopCompare();$("captionNow").textContent="";
  if(ED.src){try{ED.src.stop();}catch(e){}ED.src=null;}
  if(ED.raf)cancelAnimationFrame(ED.raf);ED.raf=null;
  $("playB2").textContent="▶ Play selection";
 }
 function edPlay(){
  if(!ED.chans)return;
+ stopCompare();stopPreview();if(padPlaying.length)stopAllPads();
  if(ED.src){stopEdPlay();edDraw();return;}
  ensureAC();if(!AC)return;
- var n=ED.chans[0].length,buf=AC.createBuffer(ED.chans.length,n,ED.sr),c;
- for(c=0;c<ED.chans.length;c++)buf.copyToChannel(ED.chans[c],c);
- var src=AC.createBufferSource();src.buffer=buf;
- var g=AC.createGain();g.gain.value=ED.gain;
- src.connect(g);g.connect(AC.destination);
- var a=ED.selA,b=Math.max(ED.selA+0.01,ED.selB);
+ var processed=processedChans(),n=processed[0].length,buf=AC.createBuffer(processed.length,n,ED.sr),c;
+ for(c=0;c<processed.length;c++)buf.copyToChannel(processed[c],c);
+ var src=AC.createBufferSource();src.buffer=buf;src.connect(AC.destination);
+ var snapshot=editSnapshot(),a=snapshot.sel0/ED.sr,b=snapshot.sel1/ED.sr;
  if(ED.loop){src.loop=true;src.loopStart=a;src.loopEnd=b;src.start(0,a);}
  else src.start(0,a,b-a);
  ED.src=src;ED.playT0=AC.currentTime;ED.playOff=a;
  src.onended=function(){if(ED.src===src){ED.src=null;$("playB2").textContent="▶ Play selection";edDraw();}};
  $("playB2").textContent="■ Stop";
  var loop=function(){
-  if(!ED.src)return;
+  if(ED.src!==src)return;
   var t=ED.playOff+(AC.currentTime-ED.playT0);
   if(ED.loop&&t>b)t=a+((t-a)%(b-a));
   edDraw(t);
@@ -642,7 +1009,7 @@ function wcvSec(e){
 function wcvDown(e){
  if(!ED.chans)return;
  e.preventDefault();
- $("wcv").setPointerCapture(e.pointerId);
+ stopEdPlay();$("wcv").setPointerCapture(e.pointerId);
  var s=wcvSec(e),r=$("wcv").getBoundingClientRect();
  var tol=12/Math.max(1,r.width)*edDur();
  if(Math.abs(s-ED.selA)<tol)dragH="a";
@@ -658,7 +1025,7 @@ function wcvMove(e){
 }
 function wcvUp(){
  if(!dragH)return;
- dragH=null;
+ dragH=null;audioDirty=true;
  if(ED.selB<ED.selA){var t=ED.selA;ED.selA=ED.selB;ED.selB=t;}
  if(ED.selB-ED.selA<0.01){ED.selA=0;ED.selB=edDur();}
  edDraw();
@@ -815,6 +1182,7 @@ function onKey(e){
  if(n>=1&&n<=9&&!$("secPad").classList.contains("hidden")){padTap(n-1,$("padGrid").children[n-1]);}
 }
 function init(){
+ wireAudioFiles();
  renderTakes();renderPads();loadPads();
  drawLevel($("mcv"),0);drawNoise($("ncv"),0,true);edDraw();
  $("tabRec").onclick=function(){setTab("Rec");};
@@ -830,14 +1198,14 @@ function init(){
  $("impB").onclick=function(){$("audFile").click();};
  $("audFile").addEventListener("change",function(){if(this.files.length)importAudio(this.files[0]);this.value="";});
  $("playB2").onclick=edPlay;
- $("loopChip").onclick=function(){ED.loop=!ED.loop;this.classList.toggle("on",ED.loop);};
+ $("loopChip").onclick=function(){audioDirty=true;ED.loop=!ED.loop;this.classList.toggle("on",ED.loop);};
  $("trimB").onclick=edTrim;
  $("silenceB").onclick=edSilence;
  $("normB").onclick=edNorm;
  $("undoEdB").onclick=edUndo;
- $("fadeInChip2").onclick=function(){ED.fadeIn=!ED.fadeIn;this.classList.toggle("on",ED.fadeIn);};
- $("fadeOutChip2").onclick=function(){ED.fadeOut=!ED.fadeOut;this.classList.toggle("on",ED.fadeOut);};
- $("gainR").addEventListener("input",function(){ED.gain=(+this.value)/100;$("gainV").textContent=this.value+"%";});
+ $("fadeInChip2").onclick=function(){audioDirty=true;ED.fadeIn=!ED.fadeIn;this.classList.toggle("on",ED.fadeIn);};
+ $("fadeOutChip2").onclick=function(){audioDirty=true;ED.fadeOut=!ED.fadeOut;this.classList.toggle("on",ED.fadeOut);};
+ $("gainR").addEventListener("input",function(){audioDirty=true;ED.gain=(+this.value)/100;$("gainV").textContent=this.value+"%";});
  $("wavB").onclick=edExportWav;
  $("toPadB").onclick=edToPad;
  var w=$("wcv");
@@ -876,7 +1244,7 @@ function init(){
  ["padPickModal","padEditModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});});
  document.addEventListener("keydown",onKey);
  window.addEventListener("resize",function(){drawLevel($("mcv"),0);edDraw();if(!meterOn)drawNoise($("ncv"),0,true);});
- window.addEventListener("beforeunload",function(e){if(takes.length||rec||scr){e.preventDefault();e.returnValue="";}});
+ window.addEventListener("beforeunload",function(e){if(takes.length||rec||scr||(ED.chans&&audioDirty)){e.preventDefault();e.returnValue="";}});
 }
 init();
 

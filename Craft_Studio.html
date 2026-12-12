@@ -92,6 +92,7 @@ button:disabled{opacity:.45;cursor:default}
   <button id="lvlB">🗺<span class="lbl2"> Levels</span></button>
   <button id="sandB">🧱<span class="lbl2"> Sandbox</span></button>
   <button id="evB" title="Save code + world as a picture">📷<span class="lbl2"> Evidence</span></button>
+  <button id="fixStart" type="button">Fix one thing</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
 
@@ -158,6 +159,75 @@ button:disabled{opacity:.45;cursor:default}
 </div>
 
 <div id="toast" role="status"></div>
+
+<style>
+#oneFix{width:min(810px,96vw);max-height:94dvh;overflow:auto;border:none;border-radius:16px;padding:clamp(12px,3vw,24px);background:#f1f6fa;color:#142640;font:1rem/1.45 system-ui,sans-serif}
+#oneFix::backdrop{background:#12253c}
+#oneFix :is(h2,h3,p){margin:.45em 0}
+#oneFix :is(button,select,input[type=text]){min-height:44px;max-width:100%;font:inherit;border:1px solid #8195a6;border-radius:9px;background:white;color:#102d41;padding:7px 12px}
+#oneFix :is(button,select,label){cursor:pointer}
+#oneFix button.go{background:#145557;color:white;font-weight:650}
+#oneFix button:disabled{opacity:.56;cursor:default}
+#oneFix :focus-visible{outline:3px solid #9a5200;outline-offset:3px}
+#oneFix [hidden]{display:none!important}
+#oneFix .fixRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:.55em 0}
+#oneFix .fixGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:10px}
+#oneFix .fixBox{background:#fff;border:1px solid #b9cad6;border-radius:12px;padding:12px;min-width:0}
+#oneFix pre{background:#eaf1f4;color:#142640;white-space:pre-wrap;overflow-wrap:anywhere;padding:9px}
+#oneFix pre span{display:block}#oneFix pre .trace{background:#fce19c;color:#392008;font-weight:700}
+#oneFix .fixPoster{border:2px solid #15706e;padding:10px;border-radius:8px;background:#effcfb;color:#165552}
+#oneFix .fixPoster b{display:block;font-size:1.32em}
+#oneFix .fixMap{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;max-width:260px;margin:auto}
+#oneFix .fixMap span{display:grid;place-items:center;border-radius:4px;background:#dedfc8;aspect-ratio:1;color:#192a40;font-weight:bold}
+#oneFix .fixMap .wall{background:#586777;color:#fff}
+#oneFix .fixMap .gold{background:#ffdc70}
+#oneFix .fixMap .bot{background:#0d615e;color:#fff}
+#oneFix .fixResult{border-left:5px solid #15706e;padding:.7em;background:#fff;overflow-wrap:anywhere}
+#fixPrintStrip{display:none}
+@media print{
+ body.fixOpen:not(.fixPrinting)>*{display:none!important}
+ body.fixPrinting{display:block!important;height:auto!important;overflow:visible!important;background:#fff!important;color:#000!important}
+ body.fixPrinting>:not(#fixPrintStrip){display:none!important}
+ body.fixPrinting #fixPrintStrip{display:block!important;border:1px solid #111;padding:12pt;break-inside:avoid}
+ #fixPrintStrip pre{white-space:pre-wrap;font:12pt/1.3 monospace}
+ #fixPrintStrip p{font:12pt/1.4 system-ui;overflow-wrap:anywhere}
+ #oneFix{display:none!important}
+}
+</style>
+<dialog id="oneFix" aria-labelledby="fixTitle">
+  <div class="fixRow"><h2 id="fixTitle" style="flex:1">Fix one thing</h2><button id="fixClose">Close</button></div>
+  <p id="fixGoal"></p>
+  <div class="fixGrid">
+    <section class="fixBox"><h3>Before</h3><div id="fixBefore"></div></section>
+    <section class="fixBox"><h3>Your version</h3><div id="fixAfter"></div></section>
+  </div>
+  <div class="fixRow"><label for="fixChoice">Change line 2</label><select id="fixChoice"></select>
+    <button id="fixTrace">Trace from start</button><button id="fixPrev">Back one step</button><button id="fixNext">Next step</button><button id="fixRun">See finish</button>
+  </div>
+  <p id="fixNote" role="status"></p>
+  <section class="fixBox" id="fixExplain" hidden>
+    <h3>What changed?</h3>
+    <div class="fixRow"><label for="fixMode">Explain it</label><select id="fixMode">
+      <option value="">Choose how</option><option value="point">Point to the change</option>
+      <option value="speak">Tell an adult</option><option value="type">Type my reason</option>
+    </select></div>
+    <div id="fixReasonBox" hidden><label for="fixReason">Why did this work? Leave out names and contact details.</label>
+      <input type="text" id="fixReason" maxlength="140" style="width:100%" autocomplete="off">
+      <label class="fixRow"><input id="fixCheck" type="checkbox">I checked my reason and left out personal details.</label>
+    </div>
+    <p id="fixCue"></p>
+    <button id="fixReview" class="go">Preview my strip</button>
+    <div id="fixReady" hidden>
+      <div id="fixSummary" class="fixResult"></div>
+      <p>Only the two sample versions and this explanation are included. Keep the file private.</p>
+      <div class="fixRow"><button id="fixSave" class="go">Save both versions</button><button id="fixPrint">Print one strip</button></div>
+    </div>
+  </section>
+  <div class="fixRow"><button id="fixReset">Start again</button><button id="fixLoad">Reopen a saved fix</button>
+    <input id="fixInput" type="file" accept=".json,application/json" hidden></div>
+  <p>Your usual project stays untouched. This practice task clears when you close it.</p>
+</dialog>
+<section id="fixPrintStrip"></section>
 
 <script id="app">
 "use strict";
@@ -828,6 +898,159 @@ function init(){
  loadLevel(first);
 }
 init();
+/* ONE_FIX_BEGIN */
+(()=>{
+  'use strict';
+  // One bounded example per studio. Keep it independent of the live draft, evidence and progress.
+    const activity='corner',choices=['turnRight()','move(1)','turnLeft()'];
+  const goal='The robot starts facing right. Get it round the hill to the gold square. Trace one step at a time, then change just the second line.';
+  const point='Point to the turn and the gold square. Which way is the robot facing now?';
+  const reason='A left turn at the corner faces the robot towards the gold.';
+  function version(choice){
+    const lines=['move(4)',choice,'move(3)'],source=lines.join('\n');
+    const level=LEVELS.find(l=>l.id==='l2'),parsed=parse(source);
+    const run=simulate(parsed.ast,buildWorld(level.rows),level.agent,level.goal);
+    const frames=[{...level.agent,l:0,caption:'Start · facing right'}];
+    for(const op of run.ops){
+      if(op.k==='win')continue;
+      const f={...frames.at(-1),l:op.l};
+      if(op.k==='move')Object.assign(f,op.to);
+      if(op.k==='turn')f.dir=op.dir;
+      const action=op.k==='move'?'Move':op.k==='turn'?'Turn':'Blocked';
+      f.caption='Line '+op.l+' · '+action+' · facing '+['up','right','down','left'][f.dir];
+      frames.push(f);
+    }
+    return {source,frames,success:run.win,rows:level.rows,caption:run.win?'Gold reached':'Stopped short of the gold'};
+  }
+  function draw(parent,model,step){
+    const frame=model.frames[step],grid=add(parent,'div','','fixMap');
+    grid.setAttribute('aria-hidden','true');
+    model.rows.forEach((row,y)=>[...row].forEach((tile,x)=>{
+      const bot=frame.x===x&&frame.y===y,wall=tile!=='g'&&tile!=='.';
+      add(grid,'span',bot?['↑','→','↓','←'][frame.dir]:tile==='g'?'★':wall?'·':'',bot?'bot':tile==='g'?'gold':wall?'wall':'');
+    }));
+    codeLines(parent,model.source,frame.l);
+    add(parent,'p',frame.caption+' · column '+(frame.x+1)+', row '+(frame.y+1));
+  }
+  function canStart(){if(!running)return true;toast('Stop the current run before starting a fix.');return false;}
+
+  const dialog=$('oneFix'),choice=$('fixChoice'),mode=$('fixMode'),note=$('fixNote');
+  const first=version(choices[0]);
+  let step=first.frames.length-1,reviewed='',epoch=0;
+  function add(parent,tag,text='',cls=''){
+    const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.appendChild(el);return el;
+  }
+  function codeLines(parent,source,current){
+    const pre=add(parent,'pre');source.split('\n').forEach((line,i)=>add(pre,'span',(i+1)+'  '+line,current===i+1?'trace':''));
+  }
+  function current(){return version(choices.includes(choice.value)?choice.value:choices[0]);}
+  function invalidate(){
+    epoch++;reviewed='';$('fixReady').hidden=true;$('fixSummary').replaceChildren();
+  }
+  function display(){
+    invalidate();
+    const next=current(),last=next.frames.length-1;
+    step=Math.max(0,Math.min(last,step));
+    $('fixBefore').replaceChildren();$('fixAfter').replaceChildren();
+    draw($('fixBefore'),first,first.frames.length-1);draw($('fixAfter'),next,step);
+    $('fixPrev').disabled=step===0;$('fixNext').disabled=$('fixRun').disabled=step===last;
+    $('fixExplain').hidden=!(next.success&&step===last);
+    note.textContent=step!==last?'Step '+step+' of '+last+' · '+next.frames[step].caption:
+      next.success?'It works. Explain what made the difference.':next.caption+'. Try another value on line 2.';
+  }
+  function explain(){
+    invalidate();
+    $('fixReasonBox').hidden=mode.value!=='type';
+    if(mode.value!=='type'){$('fixReason').value='';$('fixCheck').checked=false;}
+    $('fixCue').textContent=mode.value==='point'?point:mode.value==='speak'?'Tell an adult what changed and why it worked. No recording is made.':'';
+  }
+  function reset(){
+    step=first.frames.length-1;choice.value=choices[0];mode.value='';
+    $('fixReason').value='';$('fixCheck').checked=false;explain();display();
+  }
+  function report(method=mode.value,typed=$('fixReason').value.trim()){
+    const correct=current();
+    if(!correct.success||step!==correct.frames.length-1||!['point','speak','type'].includes(method))throw Error('Finish the fix and choose how to explain it.');
+    if(method==='type'&&(!typed||typed.length>140||/[<>@\u0000-\u001F]|https?:|(?:\d[ -]?){8}/i.test(typed)||!$('fixCheck').checked))
+      throw Error('Use a short reason with no personal details and tick the check.');
+    const explanation=method==='type'?typed:(method==='point'?'Point to the change. ':'Explain aloud. ')+reason;
+    return {format:'studio-fix-v1',activity,before:first.source,after:correct.source,
+      ...(first.html?{html:first.html}:{}),method,explanation};
+  }
+  function summary(target,r){
+    target.replaceChildren();add(target,'h3',activity==='corner'?'Robot route':'Code club poster');
+    if(r.html)add(target,'pre',r.html);
+    add(target,'strong','Before · '+first.caption);add(target,'pre',r.before);
+    add(target,'strong','After · '+current().caption);add(target,'pre',r.after);
+    add(target,'p','What changed? '+r.explanation);
+  }
+  function preview(){
+    invalidate();
+    try{
+      const data=report();reviewed=JSON.stringify(data,null,2);
+      summary($('fixSummary'),data);$('fixReady').hidden=false;
+      note.textContent='Ready to check · '+new Blob([reviewed]).size+' bytes';
+    }catch(e){note.textContent=e.message;}
+  }
+  function checked(action){
+    try{
+      const r=report();
+      if(!reviewed||reviewed!==JSON.stringify(r,null,2))throw Error('Preview the current version first.');
+      action(r);
+    }catch(e){invalidate();note.textContent=e.message;}
+  }
+  function save(){
+    const url=URL.createObjectURL(new Blob([reviewed],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=activity+'-fix.json';document.body.appendChild(a);
+    try{a.click();note.textContent='Download requested. Reopen the file with Fix one thing.';}
+    finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+  }
+  function print(r){
+    const target=$('fixPrintStrip');summary(target,r);
+    const done=()=>{target.replaceChildren();document.body.classList.remove('fixPrinting');window.removeEventListener('afterprint',done);};
+    document.body.classList.add('fixPrinting');window.addEventListener('afterprint',done);
+    try{window.print();}catch(e){done();throw e;}
+  }
+  function inspect(data){
+    const answer=choices.find(c=>version(c).success);
+    if(!data||data.format!=='studio-fix-v1'||data.activity!==activity||data.before!==first.source||
+       data.after!==version(answer).source||data.html!==first.html||!['point','speak','type'].includes(data.method)||
+       typeof data.explanation!=='string'||!data.explanation.trim()||data.explanation.length>140||
+       /[<>@\u0000-\u001F]|https?:|(?:\d[ -]?){8}/i.test(data.explanation))throw Error('Invalid fix');
+    return {answer,method:data.method,typed:data.method==='type'?data.explanation:''};
+  }
+  async function load(file){
+    const guard=++epoch;
+    try{
+      if(!file||file.size>4096)throw Error('File too large');
+      const r=inspect(JSON.parse(await file.text()));
+      if(guard!==epoch||!dialog.open)return;
+      if((mode.value||choice.value!==choices[0])&&!window.confirm('Replace this practice attempt with the saved comparison?'))return;
+      choice.value=r.answer;mode.value=r.method;step=current().frames.length-1;
+      $('fixReason').value=r.typed;$('fixCheck').checked=false;
+      explain();display();note.textContent='Comparison reopened. Check your explanation before sharing it again.';
+    }catch(e){if(guard===epoch)note.textContent='Choose a small saved fix from this studio. The current attempt is unchanged.';}
+  }
+  $('fixGoal').textContent=goal;
+  for(const key of choices){const option=add(choice,'option',key);option.value=key;}
+  for(const id of ['fixTrace','fixPrev','fixNext','fixRun'])$(id).hidden=first.frames.length===1;
+  $('fixStart').onclick=()=>{if(canStart()){reset();dialog.showModal();document.body.classList.add('fixOpen');choice.focus();}};
+  $('fixClose').onclick=()=>dialog.close();
+  dialog.addEventListener('keydown',e=>e.stopPropagation());
+  dialog.addEventListener('close',()=>{if(!dialog.open){document.body.classList.remove('fixOpen');reset();}});
+  $('fixTrace').onclick=()=>{step=0;display();};
+  $('fixPrev').onclick=()=>{step--;display();};$('fixNext').onclick=()=>{step++;display();};
+  $('fixRun').onclick=()=>{step=current().frames.length-1;display();};
+  choice.onchange=()=>{step=current().frames.length-1;mode.value='';$('fixReason').value='';$('fixCheck').checked=false;explain();display();};
+  mode.onchange=explain;
+  $('fixReason').oninput=()=>{$('fixCheck').checked=false;invalidate();};
+  $('fixCheck').onchange=invalidate;
+  $('fixReset').onclick=reset;$('fixReview').onclick=preview;
+  $('fixSave').onclick=()=>checked(save);$('fixPrint').onclick=()=>checked(print);
+  $('fixLoad').onclick=()=>$('fixInput').click();
+  $('fixInput').onchange=()=>{const f=$('fixInput').files?.[0];$('fixInput').value='';if(f)return load(f);};
+})();
+/* ONE_FIX_END */
 
 </script>
 <script defer src="/hud.js"></script></body>
