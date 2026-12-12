@@ -103,7 +103,7 @@ MANIFEST_PINS = {
     # Ruled onto the pin 2026-08-12 (Ruling 3): the deck install is a
     # resources.json edit, and the blanket rule forbade it the same way it
     # once forbade studio adds. Same pattern, same tool, same commit rule.
-    "resources.json": "e2ba70d4b246f9e826321c45cd556f6eebabf01fdea35e170f3818d49b7acb23"
+    "resources.json": "fca91fb12a8ae291f0a9ace237eb58674e4a2f6d9a92c879a1094913501dee94"
 }
 PIN_COMMAND = "python3 tools/pin_manifests.py   (from either checkout — it writes both gate copies or neither)"
 
@@ -3697,7 +3697,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Pre-cut 2026-11-08 (owner pin edit on this branch): the carrier moves to Site 4288540e, the head of Site #622 (the publisher build job timeout raised from 15 to 30 minutes, the only change on top of Site main 85b7bb5c); the Autumn 2 publication run was cancelled twice by the 15-minute limit while its admission proof was passing. Pre-cut for both pin lines moved and nothing else changed; re-cut from the owner's committed bytes if they differ.
 # Pre-cut 2026-11-09 (owner pin edit on this branch): the carrier moves to Site main 54c5c443, the merge of Site #623 (admission of the Tutor Time Autumn 2 landing, the pathway relabel and the plain catalogue labels, with the registry fence re-frozen) on top of Site #622 (the 30-minute publisher build job). The digest is cut from the caller with its two 4288540e lines (uses@ and builder_ref) replaced by 54c5c443 and nothing else changed.
 # Re-cut 2026-11-14 (pin edit on this branch, made at the owner's word): the carrier moves to Site main 2f12d3cf, the merge of Site #642 (security hardening and transition admission pairs); no other line of the caller file changes.
-    "lessons": "ea24130aaf7128d83a323f5e1075198181f011af084176acbadaa3bb1b953ecf",
+    "lessons": "649a0581a309305f227c4689b2f28f9511b39104a40decaa96787d2f4f690776",
 # Advanced 2026-09-16 (served-defect amendment D-2): the Apps repository moved its own
 # publisher pin to the Site carrier that carries EDU-D3, so its caller file changed. This is
 # that file's digest on Apps main, re-cut from its bytes.
@@ -3717,7 +3717,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-12-04 (Stage & Sightline Studio rename): the Apps repository moves its own publisher pin 59f2448f -> b22f78f1, the merge of Site #882. Digest derived with sha256 over the edited caller file, never typed.
 # Re-cut 2026-12-04 (Apps hub section mark): the Apps repository moves its own publisher pin b22f78f1 -> 077cc5d5, the merge of Site #888. Digest derived with sha256 over the edited caller, never transcribed.
 # Re-cut 2026-12-05 (Apps hub row re-measured): the Apps repository moves its own publisher pin 077cc5d5 -> af680975, the merge of Site #892. Digest derived with sha256 over the edited caller, never transcribed.
-    "apps": "eb4659b3c8b06eff397481b67bec99a4841510c6a3f77eb53bd2fecace9e3897"
+    "apps": "64f878dcbb895f5b592430ba6162b62a6bd7869a34b802545bb9ea8bd25d72f5"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
@@ -4114,8 +4114,15 @@ STAGE_SIGHTLINE_RENAME_EXACT_SHA256 = {
 }
 
 
+# Direct mission destinations match the tested Lessons FieldOps Studio staging copy.
+FIELDOPS_STUDIO_EXACT_SHA256 = {
+    "FieldOps_Teacher_Studio.html": "407439c9c76fcd87064b2e9ed1c31bd6d0d295dd89f4740062d263512720d3aa",
+}
+
+
 def exact_byte_admitted(root: Path, changed: set[str]) -> set[str]:
-    exact = {**SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256, **STAGE_SIGHTLINE_RENAME_EXACT_SHA256}
+    exact = {**SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256, **STAGE_SIGHTLINE_RENAME_EXACT_SHA256,
+             **FIELDOPS_STUDIO_EXACT_SHA256}
     return {rel for rel in changed if rel in exact and (root / rel).is_file()
             and digest(root / rel) == exact[rel]}
 
