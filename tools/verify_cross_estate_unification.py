@@ -3717,7 +3717,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-12-04 (Stage & Sightline Studio rename): the Apps repository moves its own publisher pin 59f2448f -> b22f78f1, the merge of Site #882. Digest derived with sha256 over the edited caller file, never typed.
 # Re-cut 2026-12-04 (Apps hub section mark): the Apps repository moves its own publisher pin b22f78f1 -> 077cc5d5, the merge of Site #888. Digest derived with sha256 over the edited caller, never transcribed.
 # Re-cut 2026-12-05 (Apps hub row re-measured): the Apps repository moves its own publisher pin 077cc5d5 -> af680975, the merge of Site #892. Digest derived with sha256 over the edited caller, never transcribed.
-    "apps": "de2269c6ba75ace5f0739ac823e080782f1a4dba85807e4be8425fa488690cc3"
+    "apps": "9fc002480601be928017644ce0fa3846e85e59f9cb9f1181368605580265b0fb"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
@@ -4117,6 +4117,7 @@ STAGE_SIGHTLINE_RENAME_EXACT_SHA256 = {
 # Reviewed December display, accessibility and privacy corrections.
 # An edit to any other bytes still needs a fresh review.
 DECEMBER_CORRECTIONS_SHA256 = {
+    ".github/workflows/stealth-live-verify.yml": "05200342d4d360ea10fecdc48641a80fe4429debc5a3c2adaeeee6e930dcb9a7",
     "Art_Studio.html": "51c012409faee4db3e62bb3aac5e05ae59458246b2943c8b70aef853a3e16dbc",
     "Comic_Studio.html": "4277322525ea4f62ba5839bd79c955f124d2f7a6654349186942fe04496c0f1e",
     "Design_Studio.html": "85b30a6724e302d3854b0059326527ac91591a59405a2b2bc754778302def431",
