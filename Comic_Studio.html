@@ -73,6 +73,9 @@ button:disabled{opacity:.4;cursor:default}
 @media (max-width:760px){#top .lbl2{display:none}#toolbar .grp .lbl{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 </style>
+<style media="screen">
+@media (max-width:760px){#top,#toolbar .grp{flex-wrap:wrap;max-width:100%}#toolbar{max-height:38vh;overflow-y:auto;align-content:flex-start}#toolbar .grp{min-width:0}#titleIn{max-width:100%;min-width:0}}
+</style>
 </head>
 <body>
 <header id="top">
@@ -108,7 +111,7 @@ button:disabled{opacity:.4;cursor:default}
   </div>
   <div class="grp">
     <span class="lbl">Title</span>
-    <input type="text" id="titleIn" placeholder="Comic title (optional)" style="border:0;border-radius:8px;min-height:34px;padding:0 9px;font-family:inherit;font-size:13px;font-weight:700;background:#fff;width:150px">
+    <input type="text" id="titleIn" aria-label="Comic title" placeholder="Comic title (optional)" style="border:0;border-radius:8px;min-height:34px;padding:0 9px;font-family:inherit;font-size:13px;font-weight:700;background:#fff;width:150px">
   </div>
 </div>
 
@@ -129,7 +132,7 @@ button:disabled{opacity:.4;cursor:default}
     <label for="textArea">Words</label>
     <textarea id="textArea" rows="3" maxlength="220"></textarea>
     <label id="sizeLab">Text size</label>
-    <input type="range" id="sizeR" min="12" max="60" value="16">
+    <input type="range" id="sizeR" aria-label="Brush size" min="12" max="60" value="16">
     <div id="tailRow"><label>Pointing tail</label>
       <div style="display:flex;gap:7px;flex-wrap:wrap">
         <button class="chip tbtn" data-tail="none">None</button>
@@ -190,7 +193,7 @@ button:disabled{opacity:.4;cursor:default}
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="picFile" accept="image/*" hidden>
+<input type="file" id="picFile" aria-label="Choose images" accept="image/*" hidden>
 
 <script id="app">
 "use strict";

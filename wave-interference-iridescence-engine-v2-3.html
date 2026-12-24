@@ -185,23 +185,23 @@
         <div class="section-body">
           <div class="row">
             <div class="label-line"><span>Film thickness</span><span class="value" id="thicknessOut">450 nm</span></div>
-            <div class="step-row"><button class="step-btn" data-step="thickness" data-delta="-10" aria-label="Decrease film thickness">−</button><input id="thickness" type="range" min="40" max="12000" step="10" value="450"><button class="step-btn" data-step="thickness" data-delta="10" aria-label="Increase film thickness">＋</button></div>
+            <div class="step-row"><button class="step-btn" data-step="thickness" data-delta="-10" aria-label="Decrease film thickness">−</button><input id="thickness" aria-label="Film thickness" type="range" min="40" max="12000" step="10" value="450"><button class="step-btn" data-step="thickness" data-delta="10" aria-label="Increase film thickness">＋</button></div>
           </div>
-          <div class="row"><div class="label-line"><span>Incident medium index n₀</span><span class="value" id="n0Out">1.00</span></div><input id="n0" type="range" min="1" max="2.5" step="0.01" value="1"></div>
-          <div class="row"><div class="label-line"><span>Film refractive index n₁</span><span class="value" id="n1Out">1.33</span></div><input id="n1" type="range" min="1" max="2.5" step="0.01" value="1.33"></div>
-          <div class="row"><div class="label-line"><span>Substrate index n₂</span><span class="value" id="n2Out">1.00</span></div><input id="n2" type="range" min="1" max="4" step="0.01" value="1"></div>
-          <div class="row"><div class="label-line"><span>Angle of incidence</span><span class="value" id="angleOut">25°</span></div><div class="range-marker-wrap"><input id="angle" type="range" min="0" max="80" step="1" value="25"><span class="brewster-marker" id="brewsterMarker" hidden></span></div><div class="micro-note" id="brewsterNote" hidden></div></div>
-          <div class="row"><div class="label-line"><span>Polarisation</span></div><select id="polarisation" style="width:100%;margin-top:6px"><option value="unpolarised">Unpolarised</option><option value="s">s-polarised</option><option value="p">p-polarised</option></select></div>
-          <div class="toggle"><span>Incoherent thick-film limit<small>Applies a smooth coherence-visibility fade centred on 5 µm rather than an abrupt switch.</small></span><label class="switch"><input id="incoherentToggle" type="checkbox"><i></i></label></div>
+          <div class="row"><div class="label-line"><span>Incident medium index n₀</span><span class="value" id="n0Out">1.00</span></div><input id="n0" aria-label="Incident medium index" type="range" min="1" max="2.5" step="0.01" value="1"></div>
+          <div class="row"><div class="label-line"><span>Film refractive index n₁</span><span class="value" id="n1Out">1.33</span></div><input id="n1" aria-label="Film refractive index" type="range" min="1" max="2.5" step="0.01" value="1.33"></div>
+          <div class="row"><div class="label-line"><span>Substrate index n₂</span><span class="value" id="n2Out">1.00</span></div><input id="n2" aria-label="Substrate index" type="range" min="1" max="4" step="0.01" value="1"></div>
+          <div class="row"><div class="label-line"><span>Angle of incidence</span><span class="value" id="angleOut">25°</span></div><div class="range-marker-wrap"><input id="angle" aria-label="Angle of incidence" type="range" min="0" max="80" step="1" value="25"><span class="brewster-marker" id="brewsterMarker" hidden></span></div><div class="micro-note" id="brewsterNote" hidden></div></div>
+          <div class="row"><div class="label-line"><span>Polarisation</span></div><select id="polarisation" aria-label="Polarisation" style="width:100%;margin-top:6px"><option value="unpolarised">Unpolarised</option><option value="s">s-polarised</option><option value="p">p-polarised</option></select></div>
+          <div class="toggle"><span>Incoherent thick-film limit<small>Applies a smooth coherence-visibility fade centred on 5 µm rather than an abrupt switch.</small></span><label class="switch"><input id="incoherentToggle" aria-label="Incoherent light" type="checkbox"><i></i></label></div>
         </div>
       </details>
       <details open>
         <summary>Film topology</summary>
         <div class="section-body">
-          <div class="row"><div class="label-line"><span>Thickness field</span></div><select id="pattern" style="width:100%;margin-top:6px"><option value="fluid">Organic fluid flow</option><option value="rings">Newton rings</option><option value="phyllotaxis">Biomorphic phyllotaxis</option><option value="stripes">Stress-line bands</option></select></div>
-          <div class="row"><div class="label-line"><span>Turbulence</span><span class="value" id="turbulenceOut">1.2</span></div><input id="turbulence" type="range" min="0" max="3" step="0.1" value="1.2"></div>
-          <div class="row"><div class="label-line"><span>Flow speed</span><span class="value" id="speedOut">0.8</span></div><input id="speed" type="range" min="0" max="2.5" step="0.1" value="0.8"></div>
-          <div class="row"><div class="label-line"><span>Touch ripple strength</span><span class="value" id="rippleOut">220 nm</span></div><input id="ripple" type="range" min="30" max="420" step="10" value="220"></div>
+          <div class="row"><div class="label-line"><span>Thickness field</span></div><select id="pattern" aria-label="Thickness field" style="width:100%;margin-top:6px"><option value="fluid">Organic fluid flow</option><option value="rings">Newton rings</option><option value="phyllotaxis">Biomorphic phyllotaxis</option><option value="stripes">Stress-line bands</option></select></div>
+          <div class="row"><div class="label-line"><span>Turbulence</span><span class="value" id="turbulenceOut">1.2</span></div><input id="turbulence" aria-label="Turbulence" type="range" min="0" max="3" step="0.1" value="1.2"></div>
+          <div class="row"><div class="label-line"><span>Flow speed</span><span class="value" id="speedOut">0.8</span></div><input id="speed" aria-label="Speed" type="range" min="0" max="2.5" step="0.1" value="0.8"></div>
+          <div class="row"><div class="label-line"><span>Touch ripple strength</span><span class="value" id="rippleOut">220 nm</span></div><input id="ripple" aria-label="Touch ripple strength" type="range" min="30" max="420" step="10" value="220"></div>
         </div>
       </details>
       <details>
@@ -214,20 +214,20 @@
       <details open>
         <summary>Wave sources</summary>
         <div class="section-body">
-          <div class="row"><div class="label-line"><span>Visible wavelength</span><span class="value" id="waveColourOut">550 nm</span></div><input id="waveColour" type="range" min="380" max="700" step="5" value="550"></div>
-          <div class="row"><div class="label-line"><span>Displayed wavelength</span><span class="value" id="spatialWaveOut">42 px</span></div><input id="spatialWave" type="range" min="14" max="90" step="1" value="42"></div>
-          <div class="row"><div class="label-line"><span>Source separation</span><span class="value" id="separationOut">220 px</span></div><input id="separation" type="range" min="60" max="520" step="5" value="220"></div>
-          <div class="row"><div class="label-line"><span>Phase offset</span><span class="value" id="phaseOut">0°</span></div><input id="phase" type="range" min="0" max="360" step="5" value="0"></div>
-          <div class="row"><div class="label-line"><span>Damping</span><span class="value" id="dampingOut">0.16</span></div><input id="damping" type="range" min="0" max="0.5" step="0.01" value="0.16"></div>
-          <div class="row"><div class="label-line"><span>Display</span></div><select id="waveDisplay" style="width:100%;margin-top:6px"><option value="intensity">Time-averaged intensity</option><option value="amplitude">Instantaneous displacement</option><option value="bands">Constructive/destructive bands</option></select></div>
-          <div class="toggle"><span>1D screen intensity graph<small>Plots I(y) along a virtual screen at the right boundary.</small></span><label class="switch"><input id="profileToggle" type="checkbox" checked><i></i></label></div>
+          <div class="row"><div class="label-line"><span>Visible wavelength</span><span class="value" id="waveColourOut">550 nm</span></div><input id="waveColour" aria-label="Visible wavelength" type="range" min="380" max="700" step="5" value="550"></div>
+          <div class="row"><div class="label-line"><span>Displayed wavelength</span><span class="value" id="spatialWaveOut">42 px</span></div><input id="spatialWave" aria-label="Displayed wavelength" type="range" min="14" max="90" step="1" value="42"></div>
+          <div class="row"><div class="label-line"><span>Source separation</span><span class="value" id="separationOut">220 px</span></div><input id="separation" aria-label="Source separation" type="range" min="60" max="520" step="5" value="220"></div>
+          <div class="row"><div class="label-line"><span>Phase offset</span><span class="value" id="phaseOut">0°</span></div><input id="phase" aria-label="Phase offset" type="range" min="0" max="360" step="5" value="0"></div>
+          <div class="row"><div class="label-line"><span>Damping</span><span class="value" id="dampingOut">0.16</span></div><input id="damping" aria-label="Damping" type="range" min="0" max="0.5" step="0.01" value="0.16"></div>
+          <div class="row"><div class="label-line"><span>Display</span></div><select id="waveDisplay" aria-label="Wave display" style="width:100%;margin-top:6px"><option value="intensity">Time-averaged intensity</option><option value="amplitude">Instantaneous displacement</option><option value="bands">Constructive/destructive bands</option></select></div>
+          <div class="toggle"><span>1D screen intensity graph<small>Plots I(y) along a virtual screen at the right boundary.</small></span><label class="switch"><input id="profileToggle" aria-label="Profile" type="checkbox" checked><i></i></label></div>
         </div>
       </details>
       <details open>
         <summary>Double-slit calculation</summary>
         <div class="section-body">
-          <div class="row"><div class="label-line"><span>Slit separation</span><span class="value" id="slitOut">0.25 mm</span></div><input id="slit" type="range" min="0.05" max="1" step="0.01" value="0.25"></div>
-          <div class="row"><div class="label-line"><span>Screen distance</span><span class="value" id="screenOut">1.00 m</span></div><input id="screenDistance" type="range" min="0.2" max="3" step="0.05" value="1"></div>
+          <div class="row"><div class="label-line"><span>Slit separation</span><span class="value" id="slitOut">0.25 mm</span></div><input id="slit" aria-label="Slit separation" type="range" min="0.05" max="1" step="0.01" value="0.25"></div>
+          <div class="row"><div class="label-line"><span>Screen distance</span><span class="value" id="screenOut">1.00 m</span></div><input id="screenDistance" aria-label="Screen distance" type="range" min="0.2" max="3" step="0.05" value="1"></div>
           <p class="help">Drag both source handles directly on the canvas. Two pupils can move one source each, or pinch away from the handles to change source separation.</p>
         </div>
       </details>
@@ -236,11 +236,11 @@
     <details>
       <summary>Projection & accessibility</summary>
       <div class="section-body">
-        <div class="toggle"><span>Readable typography<small>Wider spacing and sturdy system fonts</small></span><label class="switch"><input id="readableToggle" type="checkbox"><i></i></label></div>
-        <div class="toggle"><span>Reduced sensory motion<small>Slower fades and gentler ripple decay</small></span><label class="switch"><input id="softToggle" type="checkbox"><i></i></label></div>
-        <div class="toggle"><span>Low-stimulus focus mode<small>Flat surfaces, no glow or moving field animation, and 48 px controls</small></span><label class="switch"><input id="lowStimToggle" type="checkbox"><i></i></label></div>
-        <div class="toggle"><span>Interference sonification<small>Hear local constructive and destructive intensity beneath the pointer</small></span><label class="switch"><input id="sonifyToggle" type="checkbox"><i></i></label></div>
-        <div class="row"><div class="label-line"><span>Render quality</span></div><select id="quality" style="width:100%;margin-top:6px"><option value="low">Fast</option><option value="balanced" selected>Balanced</option><option value="high">High detail</option></select></div>
+        <div class="toggle"><span>Readable typography<small>Wider spacing and sturdy system fonts</small></span><label class="switch"><input id="readableToggle" aria-label="Readable text" type="checkbox"><i></i></label></div>
+        <div class="toggle"><span>Reduced sensory motion<small>Slower fades and gentler ripple decay</small></span><label class="switch"><input id="softToggle" aria-label="Soft colours" type="checkbox"><i></i></label></div>
+        <div class="toggle"><span>Low-stimulus focus mode<small>Flat surfaces, no glow or moving field animation, and 48 px controls</small></span><label class="switch"><input id="lowStimToggle" aria-label="Low stimulation" type="checkbox"><i></i></label></div>
+        <div class="toggle"><span>Interference sonification<small>Hear local constructive and destructive intensity beneath the pointer</small></span><label class="switch"><input id="sonifyToggle" aria-label="Sonification" type="checkbox"><i></i></label></div>
+        <div class="row"><div class="label-line"><span>Render quality</span></div><select id="quality" aria-label="Render quality" style="width:100%;margin-top:6px"><option value="low">Fast</option><option value="balanced" selected>Balanced</option><option value="high">High detail</option></select></div>
         <p class="help"><span class="kbd">Alt</span> + pointer activates a teacher spotlight. <span class="kbd">H</span> hides controls, <span class="kbd">Space</span> pauses, <span class="kbd">F</span> enters fullscreen.</p>
       </div>
     </details>

@@ -124,7 +124,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       <div class="row"><input type="color" id="fillC" class="cpick" value="#4f46e5" aria-label="Fill colour"><div class="swatches" id="swatches"></div></div>
       <div class="chips" style="margin-top:8px"><button class="chip" id="noFillChip">⌀ No fill</button></div>
       <div class="sub">Outline</div>
-      <div class="row"><input type="color" id="strokeC" class="cpick" value="#15203a" aria-label="Outline colour"><input type="range" id="swR" min="0" max="30" value="0"><span class="valbox" id="swV">0</span></div>
+      <div class="row"><input type="color" id="strokeC" class="cpick" value="#15203a" aria-label="Outline colour"><input type="range" id="swR" aria-label="Stroke width" min="0" max="30" value="0"><span class="valbox" id="swV">0</span></div>
     </div>
     <div class="sec hidden" id="shapeSec">
       <h4>Shapes</h4>
@@ -203,7 +203,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       </div>
       <div id="namesWrap" class="hidden">
         <label>Names (one per line)</label>
-        <textarea id="namesTa" rows="5" placeholder="Pupil A&#10;Pupil B&#10;…"></textarea>
+        <textarea id="namesTa" aria-label="Names, one per line" rows="5" placeholder="Pupil A&#10;Pupil B&#10;…"></textarea>
       </div>
     </div>
     <div class="acts"><button class="quiet" id="expCancel">Cancel</button><button class="primary" id="expGo">Save ⬇</button></div>
@@ -227,7 +227,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="imgFile" accept="image/*" multiple hidden>
+<input type="file" id="imgFile" aria-label="Import image" accept="image/*" multiple hidden>
 
 <script id="app">
 "use strict";

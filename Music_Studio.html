@@ -110,11 +110,11 @@ body.light .chip.on{color:#7a1f33}
 <div id="transport">
   <button id="playB">▶ Play</button>
   <div id="patTabs" title="Patterns — build each one, then chain in Song"></div>
-  <div class="ctl"><label>Tempo</label><input type="range" id="tempoR" min="60" max="180" value="100"><span class="val" id="tempoV">100</span></div>
-  <div class="ctl"><label>Swing</label><input type="range" id="swingR" min="0" max="60" value="0"><span class="val" id="swingV">0%</span></div>
+  <div class="ctl"><label>Tempo</label><input type="range" id="tempoR" aria-label="Tempo" min="60" max="180" value="100"><span class="val" id="tempoV">100</span></div>
+  <div class="ctl"><label>Swing</label><input type="range" id="swingR" aria-label="Swing" min="0" max="60" value="0"><span class="val" id="swingV">0%</span></div>
   <div class="ctl"><label>Key</label>
-    <select id="keySel"><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>A</option></select>
-    <select id="scaleSel">
+    <select id="keySel" aria-label="Key"><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>A</option></select>
+    <select id="scaleSel" aria-label="Scale">
       <option value="minPent">Minor pentatonic</option>
       <option value="majPent">Major pentatonic</option>
       <option value="minor">Natural minor</option>
@@ -125,7 +125,7 @@ body.light .chip.on{color:#7a1f33}
   <div class="ctl"><label>Bars</label>
     <button class="chip on" data-bars="1">1</button><button class="chip" data-bars="2">2</button>
   </div>
-  <div class="ctl"><label>Master</label><input type="range" id="masterR" min="0" max="100" value="80"><span class="val" id="masterV">80</span></div>
+  <div class="ctl"><label>Master</label><input type="range" id="masterR" aria-label="Master volume" min="0" max="100" value="80"><span class="val" id="masterV">80</span></div>
 </div>
 
 <div id="main">
@@ -430,12 +430,12 @@ function buildTracks(){
   head.innerHTML='<span class="swatch" style="background:'+tr.color+'"></span><span class="nm">'+tr.name+'</span>';
   // kit selector on drums; wave selector on tonal
   if(tr.kind==="drums"){
-   var ks=document.createElement("select");ks.className="kit";
+   var ks=document.createElement("select");ks.className="kit";ks.setAttribute("aria-label","Drum kit");
    [["acoustic","Acoustic"],["electro","Electro"],["lofi","Lo-fi"]].forEach(function(k){var o=document.createElement("option");o.value=k[0];o.textContent=k[1];if(k[0]===glob.kit)o.selected=true;ks.appendChild(o);});
    ks.onchange=function(){glob.kit=ks.value;persist();};
    head.appendChild(ks);
   }else{
-   var ws=document.createElement("select");
+   var ws=document.createElement("select");ws.setAttribute("aria-label",tr.name+" sound");
    [["sine","Smooth"],["tri","Mellow"],["square","Retro"],["saw","Buzzy"]].forEach(function(w){var o=document.createElement("option");o.value=w[0];o.textContent=w[1];if(w[0]===tr.wave)o.selected=true;ws.appendChild(o);});
    ws.onchange=function(){tr.wave=ws.value;persist();};
    head.appendChild(ws);

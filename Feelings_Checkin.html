@@ -34,11 +34,10 @@ button:focus-visible{outline:3px solid #2f7fe8;outline-offset:2px}
 .zone .face{font-size:clamp(44px,11vw,80px);line-height:1}
 .zone .zname{font-size:clamp(18px,4vw,24px);font-weight:900}
 .zone .zdesc{font-size:13px;font-weight:600;opacity:.85;text-align:center;line-height:1.3}
-.zblue-c{background:var(--blueS);border-color:var(--blue);
-.zblue-c{color:#1f4a72}
-.zgreen-c{background:var(--greenS);border-color:var(--green);color:#1c5e3a}
-.zyellow-c{background:var(--yellowS);border-color:var(--yellow);color:#7a5a12}
-.zred-c{background:var(--redS);border-color:var(--red);color:#8a2f29}
+.zone.blue-c{background:var(--blueS);border-color:var(--blue);color:#1f4a72}
+.zone.green-c{background:var(--greenS);border-color:var(--green);color:#1c5e3a}
+.zone.yellow-c{background:var(--yellowS);border-color:var(--yellow);color:#7a5a12}
+.zone.red-c{background:var(--redS);border-color:var(--red);color:#8a2f29}
 /* feelings */
 .feelWrap{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .feel{border-radius:999px;min-height:52px;padding:0 20px;font-size:16px;font-weight:700;background:#fff;box-shadow:var(--shadow);display:flex;align-items:center;gap:8px}
@@ -71,6 +70,9 @@ button:focus-visible{outline:3px solid #2f7fe8;outline-offset:2px}
 .sheet .tips{background:#f1f4f8;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;color:var(--mut);margin-top:10px}
 .acts{display:flex;gap:8px;margin-top:16px}.acts button{flex:1}.acts .primary{background:#2f7fe8;color:#fff}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}#breathCircle{transition:none!important}}
+</style>
+<style media="screen">
+body:has(#mbmhud-back) #main{margin-bottom:calc(66px + env(safe-area-inset-bottom))}#helpModal.open{z-index:2147483647}body:has(#helpModal.open) [id^="mbmhud-"]{visibility:hidden!important}@media(max-width:480px){#zoneGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;min-height:max-content}.zone{min-width:0;padding:12px 6px;overflow-wrap:anywhere}#top{flex-wrap:wrap;gap:6px}#top button{padding-inline:12px}}
 </style>
 </head>
 <body>
@@ -158,9 +160,9 @@ button:focus-visible{outline:3px solid #2f7fe8;outline-offset:2px}
 
 </div>
 
-<div class="modal" id="helpModal">
+<div class="modal" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
   <div class="sheet">
-    <h3>About the Feelings Check-in</h3>
+    <h3 id="helpTitle">About the Feelings Check-in</h3>
     <ol>
       <li>Tap the <b>colour zone</b> that matches how you feel. Every zone is okay — they all happen to everyone.</li>
       <li>Pick a <b>feeling word</b> if one fits (or skip it).</li>
@@ -302,10 +304,15 @@ function init(){
  $("doneAgainB").onclick=restart;
  $("restartB").onclick=restart;
  $("fsB").onclick=function(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();};
- $("helpB").onclick=function(){$("helpModal").classList.add("open");};
- $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
- $("helpModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("open");});
- document.addEventListener("keydown",function(e){if(e.key==="Escape"){if(!$("breathView").classList.contains("hidden")){stopBreath();show("stratView");}else restart();}});
+ function setHelp(open){
+  $("helpModal").classList.toggle("open",open);
+  $("top").inert=open;$("main").inert=open;
+  $(open?"helpClose":"helpB").focus();
+ }
+ $("helpB").onclick=function(){setHelp(true);};
+ $("helpClose").onclick=function(){setHelp(false);};
+ $("helpModal").addEventListener("click",function(e){if(e.target===this)setHelp(false);});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){if($("helpModal").classList.contains("open")){setHelp(false);return;}if(!$("breathView").classList.contains("hidden")){stopBreath();show("stratView");}else restart();}});
  show("zoneView");
 }
 init();

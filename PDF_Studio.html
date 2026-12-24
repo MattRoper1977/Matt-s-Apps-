@@ -124,6 +124,9 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 
 <!-- mbm-teacher-workflow:v1 -->
 <link rel="stylesheet" href="teacher-workflow.css">
+<style media="screen">
+@media (max-width:700px){#top{flex-wrap:wrap;gap:6px}#top,#editView,#stage,#rail,#subbar{min-width:0;max-width:100%;box-sizing:border-box}#rail{width:100%;flex-wrap:nowrap;align-self:stretch}#rail .tool{flex:0 0 auto}}
+</style>
 </head>
 <body>
 <header id="top">
@@ -212,7 +215,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="file" accept=".pdf,application/pdf" multiple hidden>
+<input type="file" id="file" aria-label="Open PDF" accept=".pdf,application/pdf" multiple hidden>
 
 <script id="app">
 "use strict";

@@ -93,11 +93,11 @@
     <details open id="supplyDetails">
       <summary>Supply & protection</summary>
       <div class="section-body">
-        <div class="row"><div class="label-line"><span>Circuit topology</span></div><select id="topologySelect" style="width:100%;margin-top:6px"><option value="hybrid">Series–parallel hybrid</option><option value="series">Series chain</option><option value="wheatstone">Wheatstone bridge</option></select></div>
-        <div class="row"><div class="label-line"><span>Supply voltage</span><span class="value" id="supplyOut">12.0 V</span></div><input id="supplyVoltage" type="range" min="3" max="24" step="0.5" value="12"></div>
-        <div class="row"><div class="label-line"><span>Internal resistance</span><span class="value" id="internalOut">0.40 Ω</span></div><input id="internalResistance" type="range" min="0.05" max="3" step="0.05" value="0.4"></div>
-        <div class="row"><div class="label-line"><span>Fuse rating</span><span class="value" id="fuseOut">1.00 A</span></div><input id="fuseRating" type="range" min="0.25" max="3" step="0.05" value="1"></div>
-        <div class="toggle"><span>Main switch<small>Open or close S1</small></span><label class="switch"><input id="switchToggle" type="checkbox" checked><i></i></label></div>
+        <div class="row"><div class="label-line"><span>Circuit topology</span></div><select id="topologySelect" aria-label="Circuit topology" style="width:100%;margin-top:6px"><option value="hybrid">Series–parallel hybrid</option><option value="series">Series chain</option><option value="wheatstone">Wheatstone bridge</option></select></div>
+        <div class="row"><div class="label-line"><span>Supply voltage</span><span class="value" id="supplyOut">12.0 V</span></div><input id="supplyVoltage" aria-label="Supply voltage" type="range" min="3" max="24" step="0.5" value="12"></div>
+        <div class="row"><div class="label-line"><span>Internal resistance</span><span class="value" id="internalOut">0.40 Ω</span></div><input id="internalResistance" aria-label="Internal resistance" type="range" min="0.05" max="3" step="0.05" value="0.4"></div>
+        <div class="row"><div class="label-line"><span>Fuse rating</span><span class="value" id="fuseOut">1.00 A</span></div><input id="fuseRating" aria-label="Fuse rating" type="range" min="0.25" max="3" step="0.05" value="1"></div>
+        <div class="toggle"><span>Main switch<small>Open or close S1</small></span><label class="switch"><input id="switchToggle" aria-label="Circuit switch" type="checkbox" checked><i></i></label></div>
         <div class="button-grid"><button class="btn" id="replaceFuseBtn" type="button">Replace fuse</button><button class="btn" id="repairAllBtn" type="button">Repair burnouts</button></div>
       </div>
     </details>
@@ -107,8 +107,8 @@
       <div class="section-body">
         <div class="challenge-card"><h3 id="challengeTitle">Unknown circuit fault</h3><p id="challengePrompt">Use the meter to identify the faulty part and fault type. Try to justify your answer with at least two readings.</p></div>
         <div class="challenge-stats"><div class="stat"><b>TIME</b><span id="challengeTime">00:00</span></div><div class="stat"><b>TESTS</b><span id="challengeTests">0</span></div><div class="stat"><b>BEST</b><span id="challengeBest">—</span></div></div>
-        <div class="row"><div class="label-line"><span>Faulty area</span></div><select id="diagnosisComponent" style="width:100%;margin-top:6px"><option value="F1">Fuse F1</option><option value="S1">Switch S1</option><option value="R1">Resistor R1 branch</option><option value="L1">Lamp L1</option><option value="R2">Resistor R2</option><option value="RETURN">Return wiring</option><option value="BUS">Main supply bus</option></select></div>
-        <div class="row"><div class="label-line"><span>Fault type</span></div><select id="diagnosisType" style="width:100%;margin-top:6px"><option value="open">Open circuit</option><option value="drift">Resistance increased</option><option value="short">Short circuit</option><option value="leakage">Leakage current</option><option value="contact">High-resistance contact</option></select></div>
+        <div class="row"><div class="label-line"><span>Faulty area</span></div><select id="diagnosisComponent" aria-label="Faulty component" style="width:100%;margin-top:6px"><option value="F1">Fuse F1</option><option value="S1">Switch S1</option><option value="R1">Resistor R1 branch</option><option value="L1">Lamp L1</option><option value="R2">Resistor R2</option><option value="RETURN">Return wiring</option><option value="BUS">Main supply bus</option></select></div>
+        <div class="row"><div class="label-line"><span>Fault type</span></div><select id="diagnosisType" aria-label="Fault type" style="width:100%;margin-top:6px"><option value="open">Open circuit</option><option value="drift">Resistance increased</option><option value="short">Short circuit</option><option value="leakage">Leakage current</option><option value="contact">High-resistance contact</option></select></div>
         <button class="btn success full" id="submitDiagnosisBtn" type="button">Submit 3-mark diagnosis</button>
         <button class="btn warn full" id="revealFaultBtn" type="button">Reveal fault</button>
         <div class="feedback" id="challengeFeedback">No diagnosis submitted yet.</div>
@@ -118,8 +118,8 @@
     <details>
       <summary>Accessibility & outputs</summary>
       <div class="section-body">
-        <div class="toggle"><span>Readable typography<small>Wider spacing and sturdy system fonts</small></span><label class="switch"><input id="readableToggle" type="checkbox"><i></i></label></div>
-        <div class="toggle"><span>Low-stimulus focus mode<small>Flat panels, no probe glow, and 48 px controls</small></span><label class="switch"><input id="lowStimToggle" type="checkbox"><i></i></label></div>
+        <div class="toggle"><span>Readable typography<small>Wider spacing and sturdy system fonts</small></span><label class="switch"><input id="readableToggle" aria-label="Readable text" type="checkbox"><i></i></label></div>
+        <div class="toggle"><span>Low-stimulus focus mode<small>Flat panels, no probe glow, and 48 px controls</small></span><label class="switch"><input id="lowStimToggle" aria-label="Low stimulation" type="checkbox"><i></i></label></div>
         <div class="row"><div class="label-line"><span>Keyboard component selection</span></div><select id="componentSelect" style="width:100%;margin-top:6px" aria-label="Select a circuit component for inspection"></select></div>
         <div class="button-grid"><button class="btn success" id="downloadSummaryBtn" type="button">Download evidence</button><button class="btn success" id="printBtn" type="button">Print evidence</button></div>
         <p class="help"><span class="kbd">H</span> hides the deck, <span class="kbd">F</span> enters fullscreen and <span class="kbd">Space</span> pauses. Large 32–44 px probe and node hit areas support interactive whiteboards.</p>
@@ -131,9 +131,9 @@
     <div class="panel-title"><h2 id="inspectTitle">Component inspector</h2><span class="badge" id="inspectBadge">SELECT</span></div>
     <p class="help" id="inspectHelp">Tap a component to inspect it. Double-click a component, the title, or the selector to bridge both probes across its terminals.</p>
     <div id="editControls" hidden>
-      <div class="row" id="resistanceRow"><div class="label-line"><span>Resistance</span><span class="value" id="resistanceOut">18.0 Ω</span></div><input id="componentResistance" type="range" min="1" max="150" step="1" value="18"></div>
-      <div class="row" id="ratingRow"><div class="label-line"><span>Power rating</span><span class="value" id="ratingOut">3.0 W</span></div><input id="componentRating" type="range" min="0.25" max="15" step="0.25" value="3"></div>
-      <div class="toggle" id="componentSwitchRow"><span>Contact state<small>Toggle the selected switch</small></span><label class="switch"><input id="componentSwitch" type="checkbox"><i></i></label></div>
+      <div class="row" id="resistanceRow"><div class="label-line"><span>Resistance</span><span class="value" id="resistanceOut">18.0 Ω</span></div><input id="componentResistance" aria-label="Resistance" type="range" min="1" max="150" step="1" value="18"></div>
+      <div class="row" id="ratingRow"><div class="label-line"><span>Power rating</span><span class="value" id="ratingOut">3.0 W</span></div><input id="componentRating" aria-label="Power rating" type="range" min="0.25" max="15" step="0.25" value="3"></div>
+      <div class="toggle" id="componentSwitchRow"><span>Contact state<small>Toggle the selected switch</small></span><label class="switch"><input id="componentSwitch" aria-label="Component switch" type="checkbox"><i></i></label></div>
     </div>
     <div class="locked-note" id="lockedNote" hidden>Challenge values are hidden. Use the virtual multimeter rather than the inspector to gather evidence.</div>
     <div class="component-stats" id="componentStats">
