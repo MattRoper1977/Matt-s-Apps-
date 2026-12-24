@@ -1,0 +1,39 @@
+{
+  "about": "Read by tools/verify_storage_safety.py. 'wired' pages report every save on screen. 'silent_saves' lists the saves that still fail without a word, by page; the check refuses any new one and refuses a count higher than the page really has, so this list can only shrink.",
+  "wired": [
+    "Classroom_Toolkit.html",
+    "Message_Studio.html",
+    "NowNext_Board.html",
+    "Quiz_Studio.html",
+    "Rubric_Studio.html",
+    "Seating_Studio.html",
+    "Writing_Frames.html"
+  ],
+  "silent_saves": {
+    "Art_Studio.html": 1,
+    "Audio_Studio.html": 1,
+    "Comic_Studio.html": 1,
+    "Craft_Studio.html": 2,
+    "Design_Studio.html": 1,
+    "Graph_Studio.html": 1,
+    "LundyLoop_Professional_OS/pupil_tools/03_LundyLoop_Live_Class_Board.html": 1,
+    "Mindmap_Studio.html": 1,
+    "Music_Studio.html": 2,
+    "PDF_Studio.html": 1,
+    "Photo_Studio.html": 1,
+    "Regulation_Station.html": 2,
+    "StageSightlineStudio.html": 1,
+    "Teesside_Maker_Lab_PRO/PORTFOLIO_MODERATION_HUB.html": 1,
+    "Teesside_Maker_Lab_PRO/TEACHER_STUDIO_DIRECTOR.html": 1,
+    "Typing_Tutor.html": 1,
+    "Video_Studio.html": 1,
+    "Web_Studio.html": 1,
+    "Whiteboard.html": 3,
+    "_release-docs/wave-ohm-v2-3/made-by-matt-wave-ohm-complete-offline-lesson-v2-3.html": 1,
+    "_release-docs/wave-ohm-v2-3/made-by-matt-wave-ohm-offline-lesson-v2-3.html": 1,
+    "_release-docs/wave-ohm-v2-3/mbm-master-hub-integration-preview-v2-3.html": 1,
+    "enzyme-reactor-overdrive.html": 1,
+    "mbm-master-hub.html": 1,
+    "orbit-vector-diagnostic.html": 1
+  }
+}
