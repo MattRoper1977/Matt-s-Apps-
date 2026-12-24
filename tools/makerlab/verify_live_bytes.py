@@ -18,10 +18,35 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import urllib.error
 from pathlib import Path
 
 MANIFEST = "_release-docs/teesside-maker-lab-pro-v2.1/PAYLOAD_MANIFEST.json"
 RUNTIME_PREFIX = "Teesside_Maker_Lab_PRO/"
+# Exact reviewed raw and served pairs for the two pages with the staff footer.
+STAFF_PAGES = {
+  "Teesside_Maker_Lab_PRO/PORTFOLIO_MODERATION_HUB.html": [
+    "7e025b2fe7e99dcc7e9622c30a652ea48ba7e9f8854a94f3894cf243fa38243b",
+    "a95fee0dace28ac02953d9cc44b9d192b4cf60b309f4d5d304fa7bc73056cc9e"
+  ],
+  "Teesside_Maker_Lab_PRO/TEACHER_STUDIO_DIRECTOR.html": [
+    "b51bf2ce31339a54942627cee3b64f56514502d240aa3aab3b1366748b745f25",
+    "92943f71640688191e5668c62e5dca5ae2db2fe9e5f504229cb00fdc199858e6"
+  ]
+}
+SOURCE_NOTES = frozenset([
+  "Teesside_Maker_Lab_PRO/CHANGELOG.md",
+  "Teesside_Maker_Lab_PRO/INTEROPERABILITY_AND_PORTABLE_EVIDENCE.md",
+  "Teesside_Maker_Lab_PRO/PATCH_NOTES_v2.1.md",
+  "Teesside_Maker_Lab_PRO/PATHWAY_AND_EVIDENCE_MAP_PRO.md",
+  "Teesside_Maker_Lab_PRO/PROFESSIONAL_UPGRADE_ARCHITECTURE.md",
+  "Teesside_Maker_Lab_PRO/README.md",
+  "Teesside_Maker_Lab_PRO/SHA256SUMS.txt",
+  "Teesside_Maker_Lab_PRO/SOURCE_NOTES.md",
+  "Teesside_Maker_Lab_PRO/TEACHER_WORKSHOP_MATRIX_PRO.md",
+  "Teesside_Maker_Lab_PRO/VERIFICATION_REPORT.md",
+  "Teesside_Maker_Lab_PRO/VERSION.txt"
+])
 HEADERS = {
     "Cache-Control": "no-cache, no-store, max-age=0",
     "Pragma": "no-cache",
@@ -47,16 +72,24 @@ def check(records: list[dict], base: str, sha: str, attempt: int) -> list[dict]:
         try:
             body, status, ctype = fetch(url)
             served = sha256(body)
+            if record['path'] in SOURCE_NOTES:
+                raise ValueError('Working note unexpectedly served')
+            raw, expected = STAFF_PAGES.get(record['path'], (record['sha256'], record['sha256']))
+            if raw != record['sha256']:
+                raise ValueError('Changed source requires a new public-page review')
             html_ok = not record["path"].endswith(".html") or "text/html" in ctype.lower()
             rows.append({
                 "path": record["path"],
                 "url": url,
                 "http": status,
                 "content_type": ctype,
-                "expected_sha256": record["sha256"],
+                "source_sha256": raw, "expected_sha256": expected,
                 "served_sha256": served,
-                "match": served == record["sha256"] and html_ok,
+                "match": status == 200 and served == expected and html_ok,
             })
+        except urllib.error.HTTPError as error:
+            rows.append({"path": record["path"], "url": url, "http": error.code,
+                         "match": error.code == 404 and record["path"] in SOURCE_NOTES})
         except Exception as error:  # noqa: BLE001 - any failure is a failed proof
             rows.append({"path": record["path"], "url": url, "match": False, "error": str(error)})
     return rows
@@ -74,6 +107,12 @@ def main() -> int:
 
     manifest = json.loads((args.repo_root.resolve() / MANIFEST).read_text(encoding="utf-8"))
     records = [r for r in manifest["records"] if r["path"].startswith(RUNTIME_PREFIX)]
+    paths = {r['path'] for r in records}
+    if not (SOURCE_NOTES | set(STAFF_PAGES)) <= paths:
+        raise ValueError('Missing reviewed publication record')
+    for row in records:
+        if sha256((args.repo_root.resolve()/row['path']).read_bytes()) != row['sha256']:
+            raise ValueError('Source manifest does not match ' + row['path'])
     if not records:
         raise SystemExit(f"no runtime records under {RUNTIME_PREFIX} in {MANIFEST}")
 

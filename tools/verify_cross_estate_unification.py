@@ -3717,7 +3717,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-12-04 (Stage & Sightline Studio rename): the Apps repository moves its own publisher pin 59f2448f -> b22f78f1, the merge of Site #882. Digest derived with sha256 over the edited caller file, never typed.
 # Re-cut 2026-12-04 (Apps hub section mark): the Apps repository moves its own publisher pin b22f78f1 -> 077cc5d5, the merge of Site #888. Digest derived with sha256 over the edited caller, never transcribed.
 # Re-cut 2026-12-05 (Apps hub row re-measured): the Apps repository moves its own publisher pin 077cc5d5 -> af680975, the merge of Site #892. Digest derived with sha256 over the edited caller, never transcribed.
-    "apps": "eb4659b3c8b06eff397481b67bec99a4841510c6a3f77eb53bd2fecace9e3897"
+    "apps": "132d35cfe1c961cd90ac1f5d9269da34bf19bfb5ea3c5c8899ad474f60089d28"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
@@ -4114,8 +4114,44 @@ STAGE_SIGHTLINE_RENAME_EXACT_SHA256 = {
 }
 
 
+# Reviewed December display, accessibility and privacy corrections.
+# An edit to any other bytes still needs a fresh review.
+DECEMBER_CORRECTIONS_SHA256 = {
+    ".github/workflows/stealth-live-verify.yml": "05200342d4d360ea10fecdc48641a80fe4429debc5a3c2adaeeee6e930dcb9a7",
+    "Art_Studio.html": "51c012409faee4db3e62bb3aac5e05ae59458246b2943c8b70aef853a3e16dbc",
+    "Comic_Studio.html": "4277322525ea4f62ba5839bd79c955f124d2f7a6654349186942fe04496c0f1e",
+    "Design_Studio.html": "85b30a6724e302d3854b0059326527ac91591a59405a2b2bc754778302def431",
+    "Feelings_Checkin.html": "fac3a8ddab49c3055f61de991bd72dc04ad46f89401f190a846e0e2b6a364fc0",
+    "FieldOps_Teacher_Studio.html": "7b6534954fe76cab82b59ccaf9cf7ad1c23135e40aca7b41129a94138d4f15b3",
+    "Graph_Studio.html": "7f4b4003c03b044ba570951c68c675f8ae9b5aaf37a18b17c3f1357485234102",
+    "LundyLoop_Professional_OS.html": "99eb12dcb789dc93b54e99a9468c80b2c52dacdddfe8a5318d7e16bccf4b72a7",
+    "LundyLoop_Professional_OS/LundyLoop_PRO_Participation_Operating_System.html": "20aa04fe6150322e91998d31ad88dd2c458f33fd1401f7dc47034f6973c5b327",
+    "LundyLoop_Professional_OS/SHA256SUMS.txt": "ad3ed431763ea4b847ca6c0b79d420a0acf68ea6a8327ebe3fd034d4aba18ac0",
+    "Music_Studio.html": "c481b62f21238fefa11b19d3641110b11826f2fed3c8aaa537f39d32950041c9",
+    "PDF_Studio.html": "0b17b5fe51c7d73ba66b421241ebfeb79e14249a5f185bfcbcd86b5e3e1517c6",
+    "Teesside_Maker_Lab_PRO/01_Anamorphic_Shadow_Rig_Studio_PRO_v2.html": "5bab24d2a5b38c94fe74249950e34a5f5a549fcbf30ad6f375c3c9cecdbdb795",
+    "Teesside_Maker_Lab_PRO/02_Ironopolis_Token_Foundry_Studio_PRO_v2.html": "328ad5ab1d981e3b35114ec4608ebcf5b0309eb28d51850cb97797ec0429152f",
+    "Teesside_Maker_Lab_PRO/03_Tees_Smuggling_Hydrographic_Rig_PRO_v2.html": "1de70c8485f82da7654359ad19e26c8d46b78b968605c622c78349d45317de0b",
+    "Teesside_Maker_Lab_PRO/04_Cyber_Industrial_Architectural_Relief_Lab_PRO_v2.html": "f2542ff27ff1eb4531db47485f2f272daa025cbbff18a2e75fef6c4f5388281c",
+    "Teesside_Maker_Lab_PRO/05_Dorman_Long_Steelplate_Rivet_CAM_PRO_v2.html": "b3d13ff6c05680cc85e6c5b236790cc515e3fcdddceb885a0afc7fc6d7b82c84",
+    "Teesside_Maker_Lab_PRO/06_Tees_Tidal_Contour_Hydro_Board_PRO_v2.html": "92f8e88825a4c7a0f3de682f09e1eb1701447b6f9358a6970572e6e778c3dc31",
+    "Teesside_Maker_Lab_PRO/07_Brutalist_Collagraph_Matrix_Engine_PRO_v2.html": "c0223e6e9f9d33c0f9879e181fe4f1489886e43792d714d078cca9b1313eadfd",
+    "Teesside_Maker_Lab_PRO/08_Truck_System_Tommy_Shop_Economy_Lab_PRO_v2.html": "a0f09a0b4dbc9720e72d3d33f1280b99e23aadcd26a62fc5facd10de4005771a",
+    "Teesside_Maker_Lab_PRO/PORTFOLIO_MODERATION_HUB.html": "7e025b2fe7e99dcc7e9622c30a652ea48ba7e9f8854a94f3894cf243fa38243b",
+    "Teesside_Maker_Lab_PRO/SHA256SUMS.txt": "cfabbc53cdac468f8d11aed87c3727be9aee8aabcd9a88383808e298e19c8ab7",
+    "Teesside_Maker_Lab_PRO/STUDIO_SHELL.html": "14359c4ac6220bde1984e11e2a3c399c01636f5bb91e6ddfb5847c0c302b9879",
+    "Teesside_Maker_Lab_PRO/TEACHER_STUDIO_DIRECTOR.html": "b51bf2ce31339a54942627cee3b64f56514502d240aa3aab3b1366748b745f25",
+    "Typing_Tutor.html": "0f9c8b992cb5ad287d16ffe2e210cd915ca69c2dc17051b1c41c1e017ecf58ad",
+    "_release-docs/lundyloop-professional-os-v2/PAYLOAD_MANIFEST.json": "67ee84a989a4c67698c4cd64285102927756dd44a7f99e9270cf868c06ccf769",
+    "_release-docs/teesside-maker-lab-pro-v2.1/PAYLOAD_MANIFEST.json": "0bec52071697d6ad312840be793f81d98be6a35312a3c8fd6e8a5fc523077cf8",
+    "ohms-law-fault-finder-v2-3.html": "104aed517e472b78d3b28360afe891f10c155403f233b4bf829325935c68bf16",
+    "tools/makerlab/verify_live_bytes.py": "15ae25f41037dcab0930077d93c70e06bafd28566c86545ec81f03aa9e6266bf",
+    "wave-interference-iridescence-engine-v2-3.html": "00495746442b4235d94737e1a1bed0d4f04dcb792ffd9e9e05eb925b8091588f"
+}
+
+
 def exact_byte_admitted(root: Path, changed: set[str]) -> set[str]:
-    exact = {**SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256, **STAGE_SIGHTLINE_RENAME_EXACT_SHA256}
+    exact = {**DECEMBER_CORRECTIONS_SHA256, **SCHEME_SOURCE_EXACT_SHA256, **M1_RENAME_EXACT_SHA256, **WB1_MOVED_EXACT_SHA256, **WA3_EXACT_SHA256, **STAGE_SIGHTLINE_RENAME_EXACT_SHA256}
     return {rel for rel in changed if rel in exact and (root / rel).is_file()
             and digest(root / rel) == exact[rel]}
 

@@ -144,8 +144,8 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       <div class="row">
         <input type="color" id="colorBig" value="#6d5cf5" aria-label="Choose colour">
         <div style="flex:1">
-          <div class="row"><span class="lbl">Size</span><input type="range" id="sizeR" min="1" max="120" value="10"><span class="valbox" id="sizeV">10</span></div>
-          <div class="row"><span class="lbl">Opacity</span><input type="range" id="opacR" min="5" max="100" value="100"><span class="valbox" id="opacV">100%</span></div>
+          <div class="row"><span class="lbl">Size</span><input type="range" id="sizeR" aria-label="Brush size" min="1" max="120" value="10"><span class="valbox" id="sizeV">10</span></div>
+          <div class="row"><span class="lbl">Opacity</span><input type="range" id="opacR" aria-label="Opacity" min="5" max="100" value="100"><span class="valbox" id="opacV">100%</span></div>
         </div>
       </div>
       <div class="swatches" id="swatches"></div>
@@ -180,7 +180,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
           <button data-bg="transparent">Clear</button>
         </div>
       </div>
-      <div class="row" id="bgColorRow" style="display:none"><span class="lbl">Colour</span><input type="color" id="bgColor" value="#ffffff" style="width:46px;height:34px;border:0;border-radius:8px;padding:0"></div>
+      <div class="row" id="bgColorRow" style="display:none"><span class="lbl">Colour</span><input type="color" id="bgColor" aria-label="Background colour" value="#ffffff" style="width:46px;height:34px;border:0;border-radius:8px;padding:0"></div>
       <div class="layops">
         <button id="importPhoto" class="wide">🖼 Trace photo</button>
         <button id="newCanvas" class="wide">✦ New</button>
@@ -237,7 +237,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="photoFile" accept="image/*" hidden>
+<input type="file" id="photoFile" aria-label="Import a photo" accept="image/*" hidden>
 
 <script id="app">
 "use strict";
@@ -638,7 +638,7 @@ function buildOpts(){
  }else if(t==="fill"){
   var r=document.createElement("div");r.className="row";r.style.marginTop="10px";
   r.innerHTML='<span class="lbl">Match</span>';
-  var sl=document.createElement("input");sl.type="range";sl.min="0";sl.max="120";sl.value=S.fillTol;
+  var sl=document.createElement("input");sl.type="range";sl.setAttribute("aria-label","Fill tolerance");sl.min="0";sl.max="120";sl.value=S.fillTol;
   var v=document.createElement("span");v.className="valbox";v.textContent=S.fillTol;
   sl.oninput=function(){S.fillTol=+sl.value;v.textContent=sl.value;};
   r.appendChild(sl);r.appendChild(v);o.appendChild(r);
@@ -671,7 +671,7 @@ function renderLayers(){
   var nm=document.createElement("div");nm.className="nm";nm.textContent=L.name;
   nm.onclick=function(){selectLayer(i);};
   nm.ondblclick=function(){var v=prompt("Layer name:",L.name);if(v!=null){L.name=v||L.name;renderLayers();}};
-  var op=document.createElement("input");op.type="range";op.min="0";op.max="100";op.value=Math.round(L.opacity*100);
+  var op=document.createElement("input");op.type="range";op.setAttribute("aria-label","Opacity of "+L.name);op.min="0";op.max="100";op.value=Math.round(L.opacity*100);
   op.oninput=function(){L.opacity=op.value/100;compDirty=true;render();};
   mid.appendChild(nm);mid.appendChild(op);
   var eye=document.createElement("button");eye.className="eye"+(L.visible?"":" off");eye.textContent=L.visible?"👁":"🚫";eye.title="Show / hide";

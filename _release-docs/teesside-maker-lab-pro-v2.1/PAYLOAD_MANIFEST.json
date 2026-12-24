@@ -6,50 +6,50 @@
     {
       "path": "Teesside_Maker_Lab_PRO/01_Anamorphic_Shadow_Rig_Studio_PRO_v2.html",
       "kind": "runtime",
-      "bytes": 65070,
-      "sha256": "62b94efb9be55a3456e355c0f7478658f40f27a0f745c029d6b4d21fb3aab5b7"
+      "bytes": 66106,
+      "sha256": "5bab24d2a5b38c94fe74249950e34a5f5a549fcbf30ad6f375c3c9cecdbdb795"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/02_Ironopolis_Token_Foundry_Studio_PRO_v2.html",
       "kind": "runtime",
-      "bytes": 65725,
-      "sha256": "7ed9545ff70a439434ee232fe0cf744c05fe4560f777b95792e289bd7c8b2bdf"
+      "bytes": 66775,
+      "sha256": "328ad5ab1d981e3b35114ec4608ebcf5b0309eb28d51850cb97797ec0429152f"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/03_Tees_Smuggling_Hydrographic_Rig_PRO_v2.html",
       "kind": "runtime",
-      "bytes": 65216,
-      "sha256": "0e80065e16d0e33cae2ff79b2b09e55176c0f2e24125461dc6eeba1ca4f173b8"
+      "bytes": 66045,
+      "sha256": "1de70c8485f82da7654359ad19e26c8d46b78b968605c622c78349d45317de0b"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/04_Cyber_Industrial_Architectural_Relief_Lab_PRO_v2.html",
       "kind": "runtime",
-      "bytes": 64222,
-      "sha256": "6a2b66ebe57cce11b41e3132bfb1584d2c6ca106d83a7e2e561566e9b1405f8c"
+      "bytes": 65274,
+      "sha256": "f2542ff27ff1eb4531db47485f2f272daa025cbbff18a2e75fef6c4f5388281c"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/05_Dorman_Long_Steelplate_Rivet_CAM_PRO_v2.html",
       "kind": "runtime",
-      "bytes": 65536,
-      "sha256": "e98f90806e6044aa17fc67ebb16a97563126f3b149edcc02c00411be759f2985"
+      "bytes": 66670,
+      "sha256": "b3d13ff6c05680cc85e6c5b236790cc515e3fcdddceb885a0afc7fc6d7b82c84"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/06_Tees_Tidal_Contour_Hydro_Board_PRO_v2.html",
       "kind": "runtime",
-      "bytes": 64339,
-      "sha256": "edcae4da2d6aad21dded9abc97bcf038dea468b0bc6c98313e92844e2702d4b5"
+      "bytes": 65218,
+      "sha256": "92f8e88825a4c7a0f3de682f09e1eb1701447b6f9358a6970572e6e778c3dc31"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/07_Brutalist_Collagraph_Matrix_Engine_PRO_v2.html",
       "kind": "runtime",
-      "bytes": 67195,
-      "sha256": "2b4ee7310e0d5bf009c883280b54eba3e86ade3d77857b6fe5f5b7d42022a99c"
+      "bytes": 68150,
+      "sha256": "c0223e6e9f9d33c0f9879e181fe4f1489886e43792d714d078cca9b1313eadfd"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/08_Truck_System_Tommy_Shop_Economy_Lab_PRO_v2.html",
       "kind": "runtime",
-      "bytes": 69427,
-      "sha256": "5d45adeccbb41afeaa6c4ea1e4ce078d995bcb30c62eb6ef27abb2038a2d006d"
+      "bytes": 70653,
+      "sha256": "a0f09a0b4dbc9720e72d3d33f1280b99e23aadcd26a62fc5facd10de4005771a"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/CHANGELOG.md",
@@ -90,8 +90,8 @@
     {
       "path": "Teesside_Maker_Lab_PRO/PORTFOLIO_MODERATION_HUB.html",
       "kind": "runtime",
-      "bytes": 29197,
-      "sha256": "109570d7721bd32f0945b803ca301811ca528d1e1de30cd3feacbe76fa5fc37c"
+      "bytes": 29301,
+      "sha256": "7e025b2fe7e99dcc7e9622c30a652ea48ba7e9f8854a94f3894cf243fa38243b"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/PROFESSIONAL_UPGRADE_ARCHITECTURE.md",
@@ -133,7 +133,7 @@
       "path": "Teesside_Maker_Lab_PRO/SHA256SUMS.txt",
       "kind": "documentation",
       "bytes": 3271,
-      "sha256": "77e2479fdb5ded2eab67dc1244c3aaf20917f702f0254a7c7b05631c7b0d9f64"
+      "sha256": "cfabbc53cdac468f8d11aed87c3727be9aee8aabcd9a88383808e298e19c8ab7"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/SOURCE_NOTES.md",
@@ -156,14 +156,14 @@
     {
       "path": "Teesside_Maker_Lab_PRO/STUDIO_SHELL.html",
       "kind": "runtime",
-      "bytes": 33460,
-      "sha256": "7ca59875df6603c45074c7283fcbd1c2913fc592984f333347f451fb19165db1"
+      "bytes": 33749,
+      "sha256": "14359c4ac6220bde1984e11e2a3c399c01636f5bb91e6ddfb5847c0c302b9879"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/TEACHER_STUDIO_DIRECTOR.html",
       "kind": "runtime",
-      "bytes": 28289,
-      "sha256": "405d95d0b10908e17d60cecf189b8fa09d5646c2a8bfc163979b34f8dd728564"
+      "bytes": 28574,
+      "sha256": "b51bf2ce31339a54942627cee3b64f56514502d240aa3aab3b1366748b745f25"
     },
     {
       "path": "Teesside_Maker_Lab_PRO/TEACHER_WORKSHOP_MATRIX_PRO.md",

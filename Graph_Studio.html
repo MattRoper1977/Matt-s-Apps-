@@ -86,10 +86,10 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
   </div>
   <div class="card">
    <h3>Labels</h3>
-   <div class="row"><input type="text" id="chartTitle" placeholder="Chart title" style="flex:1;min-width:160px"></div>
+   <div class="row"><input type="text" id="chartTitle" aria-label="Chart title" placeholder="Chart title" style="flex:1;min-width:160px"></div>
    <div class="row">
-    <input type="text" id="xLabel" placeholder="X axis label (e.g. Time / s)" style="flex:1;min-width:130px">
-    <input type="text" id="yLabel" placeholder="Y axis label (e.g. Distance / m)" style="flex:1;min-width:130px">
+    <input type="text" id="xLabel" aria-label="Horizontal axis label" placeholder="X axis label (e.g. Time / s)" style="flex:1;min-width:130px">
+    <input type="text" id="yLabel" aria-label="Vertical axis label" placeholder="Y axis label (e.g. Distance / m)" style="flex:1;min-width:130px">
    </div>
    <div class="row" id="colourRow"><span style="font-size:12px;font-weight:700;color:var(--mut)">Colour:</span></div>
   </div>
@@ -176,21 +176,23 @@ function buildTable(){
  var head=document.createElement("tr");head.innerHTML="<th>Label</th><th>Value</th><th></th>";t.appendChild(head);
  rows.forEach(function(r,i){
   var tr=document.createElement("tr");
-  var td1=document.createElement("td"),i1=document.createElement("input");i1.type="text";i1.value=r[0];i1.placeholder="name";
+  var td1=document.createElement("td"),i1=document.createElement("input");i1.type="text";i1.value=r[0];i1.placeholder="name";i1.setAttribute("aria-label","Label for row "+(i+1));
   i1.oninput=function(){rows[i][0]=i1.value;draw();persist();};td1.appendChild(i1);
-  var td2=document.createElement("td"),i2=document.createElement("input");i2.type="text";i2.inputMode="decimal";i2.className="num";i2.value=r[1];i2.placeholder="0";
+  var td2=document.createElement("td"),i2=document.createElement("input");i2.type="text";i2.inputMode="decimal";i2.className="num";i2.value=r[1];i2.placeholder="0";i2.setAttribute("aria-label","Value for row "+(i+1));
   i2.oninput=function(){rows[i][1]=i2.value;draw();persist();};td2.appendChild(i2);
-  var td3=document.createElement("td"),d=document.createElement("button");d.className="delRow";d.textContent="×";
+  var td3=document.createElement("td"),d=document.createElement("button");d.className="delRow";d.setAttribute("aria-label","Remove row "+(i+1));d.textContent="×";
   d.onclick=function(){rows.splice(i,1);if(!rows.length)rows.push(["",""]);buildTable();draw();persist();};td3.appendChild(d);
   tr.appendChild(td1);tr.appendChild(td2);tr.appendChild(td3);t.appendChild(tr);
  });
 }
 function buildColours(){
  var box=$("colourRow");
- COLORS.forEach(function(c){
+ COLORS.forEach(function(c,i){
   var b=document.createElement("button");b.className="sw";b.style.background=c;
+  b.setAttribute("aria-label",["Teal","Blue","Coral","Amber","Lavender","Dark green","Pink","Navy"][i]);
+  b.setAttribute("aria-pressed",String(c===color));
   if(c===color)b.style.boxShadow="inset 0 0 0 2px #15203a, inset 0 0 0 4px #fff";
-  b.onclick=function(){color=c;buildColours();draw();persist();};
+  b.onclick=function(){color=c;box.querySelectorAll(".sw").forEach(function(el,n){el.setAttribute("aria-pressed",String(n===i));el.style.boxShadow=n===i?"inset 0 0 0 2px #15203a, inset 0 0 0 4px #fff":"";});draw();persist();};
   box.appendChild(b);
  });
 }

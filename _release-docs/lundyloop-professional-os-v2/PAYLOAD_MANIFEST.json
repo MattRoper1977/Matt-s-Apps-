@@ -6,8 +6,8 @@
     {
       "path": "LundyLoop_Professional_OS.html",
       "kind": "runtime",
-      "bytes": 178005,
-      "sha256": "97a84d6b58989e5fd2fcbc5071aa784e7b140e63f5c6b5060f4bc3240b986bfc"
+      "bytes": 178206,
+      "sha256": "99eb12dcb789dc93b54e99a9468c80b2c52dacdddfe8a5318d7e16bccf4b72a7"
     },
     {
       "path": "LundyLoop_Professional_OS/DATA_PROTECTION_AND_SAFEGUARDING_BOUNDARIES.md",
@@ -36,8 +36,8 @@
     {
       "path": "LundyLoop_Professional_OS/LundyLoop_PRO_Participation_Operating_System.html",
       "kind": "runtime",
-      "bytes": 177995,
-      "sha256": "dec3630866c0a52070d26d196bdea55cc3af8f06ef64b815991788e9b0523ba8"
+      "bytes": 178196,
+      "sha256": "20aa04fe6150322e91998d31ad88dd2c458f33fd1401f7dc47034f6973c5b327"
     },
     {
       "path": "LundyLoop_Professional_OS/PATCH_NOTES_v2.1.md",
@@ -61,7 +61,7 @@
       "path": "LundyLoop_Professional_OS/SHA256SUMS.txt",
       "kind": "documentation",
       "bytes": 1860,
-      "sha256": "3ce084f67bf600d7fd4097e8c1e8f3341b294f226376d3d78d73ec20b7402893"
+      "sha256": "ad3ed431763ea4b847ca6c0b79d420a0acf68ea6a8327ebe3fd034d4aba18ac0"
     },
     {
       "path": "LundyLoop_Professional_OS/SOURCE_NOTES.md",
