@@ -5,8 +5,9 @@
 # none of those paths merges with zero checks — and a ruleset cannot require a
 # filtered check without jamming those PRs for ever. This fires on EVERY pull
 # request: no `paths:`, no branch condition, no PR-excluding job `if:`. It
-# asserts the repo's cheapest real invariant — the catalogue parses, its route
-# census resolves, every served page parses — never a `true` stamp.
+# asserts the repo's cheapest real invariants — the catalogue parses, its route
+# census resolves, every served page parses, no save fails in silence — never
+# a `true` stamp.
 #
 # Matt's ruleset click (his alone): require the check named
 # "PR apps contract / aggregate" once this is on main.
@@ -28,6 +29,13 @@ jobs:
       - id: census
         if: always()
         run: python3 tools/pr_route_census.py
+      # A save must never fail in silence: no page may gain a localStorage write
+      # whose failure is swallowed, the pages that report every save must keep
+      # doing so, and the list of pages still to fix can only shrink. The
+      # self-test plants each fault first, so a green step is never a stamp.
+      - id: storage-safety
+        if: always()
+        run: python3 tools/verify_storage_safety.py --self-test
   aggregate:
     needs: [contract]
     if: always()
