@@ -13,9 +13,14 @@ Three checks over every served .html page in this repository:
    byte for byte as tools/save_state_block.js holds it.
 3. WIRING. Every such page reports each save through it: mbmSave.ok() after the
    write, mbmSave.fail( in the catch, and mbmSave.start(persist) once.
+4. COPY. Every page that carries the shared "Download a copy / Open a copy"
+   block carries it byte for byte as tools/copy_block.js holds it, is named in
+   the baseline's "copies" list, and starts it exactly once with its own
+   settings. A file read from disk is only ever used through that block.
 
 --write copies the block into the pages named in the baseline's "wired" list
-and rewrites their persist() to report through it. --self-test proves the
+and rewrites their persist() to report through it. It also refreshes the copy
+block in the pages named in "copies". --self-test proves the
 detector reddens on a planted silent save, a tampered block and a missing
 call, so a green run is never a stamp.
 """
@@ -32,6 +37,10 @@ BASELINE = ROOT / "tools" / "storage_safety_baseline.json"
 SKIP_PARTS = {".git", "node_modules", "_attic", "_reference"}
 BEGIN = "/* mbm-save-state:v1 BEGIN"
 END = "/* mbm-save-state:v1 END */"
+COPY_SRC = ROOT / "tools" / "copy_block.js"
+COPY_BEGIN = "/* mbm-copy:v1 BEGIN"
+COPY_END = "/* mbm-copy:v1 END */"
+COPY_START = "mbmCopy.start({key:\""
 
 def block_end(text: str, start: int) -> int:
     """Index just past the brace block that opens at text[start] == '{'.
@@ -122,18 +131,20 @@ def silent_count(text: str) -> int:
     return len(silent_saves(text))
 
 
-def block_of(text: str) -> str | None:
-    start = text.find(BEGIN)
+def block_of(text: str, begin: str = BEGIN, end_mark: str = END) -> str | None:
+    start = text.find(begin)
     if start < 0:
         return None
-    end = text.find(END, start)
+    end = text.find(end_mark, start)
     if end < 0:
         return ""
-    return text[start:end + len(END)]
+    return text[start:end + len(end_mark)]
 
 
-def check(root: Path, block: str, baseline: dict) -> list[str]:
+def check(root: Path, block: str, baseline: dict, copy_block: str | None = None) -> list[str]:
     errors: list[str] = []
+    copies: list[str] = baseline.get("copies", [])
+    copying: list[str] = []
     known: dict[str, int] = baseline.get("silent_saves", {})
     wired: list[str] = baseline.get("wired", [])
     seen: dict[str, int] = {}
@@ -153,6 +164,17 @@ def check(root: Path, block: str, baseline: dict) -> list[str]:
                 errors.append(f"{rel}: the save-status block appears {text.count(BEGIN)} times, expected once")
             if not wired_ok(text):
                 errors.append(f"{rel}: persist() does not report through mbmSave (ok, fail and start are all required)")
+        got_copy = block_of(text, COPY_BEGIN, COPY_END)
+        if got_copy is not None:
+            copying.append(rel)
+            if copy_block is None or got_copy != copy_block:
+                errors.append(f"{rel}: its copy block differs from tools/copy_block.js")
+            if text.count(COPY_BEGIN) != 1:
+                errors.append(f"{rel}: the copy block appears {text.count(COPY_BEGIN)} times, expected once")
+            if text.count(COPY_START) != 1 or text.count("mbmCopy.start(") != 1:
+                errors.append(f"{rel}: the copy block must be started exactly once, with this tool's own settings")
+        elif "mbmCopy." in text:
+            errors.append(f"{rel}: uses mbmCopy but does not carry the copy block")
     for rel, n in sorted(seen.items()):
         allowed = known.get(rel, 0)
         if n > allowed:
@@ -171,7 +193,31 @@ def check(root: Path, block: str, baseline: dict) -> list[str]:
     for rel in carrying:
         if rel not in wired:
             errors.append(f"{rel}: carries the save-status block but is not in the baseline's wired list")
+    for rel in copies:
+        if rel not in copying:
+            errors.append(f"{rel}: listed under copies but carries no copy block")
+    for rel in copying:
+        if rel not in copies:
+            errors.append(f"{rel}: carries the copy block but is not in the baseline's copies list")
     return errors
+
+
+def write_copies(root: Path, copy_block: str, baseline: dict) -> list[str]:
+    changed = []
+    for rel in baseline.get("copies", []):
+        path = root / rel
+        text = path.read_text(encoding="utf-8")
+        old = block_of(text, COPY_BEGIN, COPY_END)
+        if old:
+            new = text.replace(old, copy_block)
+        elif text.count(END) == 1:
+            new = text.replace(END, END + "\n" + copy_block)
+        else:
+            raise SystemExit(f"{rel}: no save-status block to place the copy block after; add it by hand")
+        if new != text:
+            path.write_text(new, encoding="utf-8")
+            changed.append(rel)
+    return changed
 
 
 def write(root: Path, block: str, baseline: dict) -> list[str]:
@@ -202,7 +248,7 @@ def write(root: Path, block: str, baseline: dict) -> list[str]:
     return changed
 
 
-def self_test(block: str) -> None:
+def self_test(block: str, copy_block: str) -> None:
     import tempfile
 
     good = ("<html><body><script>\n" + block + "\nfunction persist(again){try{localStorage.setItem(\"k\",\"v\");"
@@ -229,12 +275,23 @@ def self_test(block: str) -> None:
                                         {"silent_saves": {}, "wired": ["a.html"]}, True),
         "an unlisted block reddens": ({"a.html": good}, {"silent_saves": {}, "wired": []}, True),
     }
+    with_copy = good.replace("mbmSave.start(persist);", "mbmSave.start(persist);\n" + copy_block
+                             + "\nmbmCopy.start({key:\"k\",title:\"T\"});")
+    cases.update({
+        "a page with the copy block passes": ({"a.html": with_copy}, {"silent_saves": {}, "wired": ["a.html"], "copies": ["a.html"]}, False),
+        "a tampered copy block reddens": ({"a.html": with_copy.replace("Nothing was changed", "All fine")},
+                                          {"silent_saves": {}, "wired": ["a.html"], "copies": ["a.html"]}, True),
+        "a copy block that is never started reddens": ({"a.html": with_copy.replace("mbmCopy.start({key:\"k\",title:\"T\"});", "")},
+                                                       {"silent_saves": {}, "wired": ["a.html"], "copies": ["a.html"]}, True),
+        "an unlisted copy block reddens": ({"a.html": with_copy}, {"silent_saves": {}, "wired": ["a.html"]}, True),
+        "a listed page with no copy block reddens": ({"a.html": good}, {"silent_saves": {}, "wired": ["a.html"], "copies": ["a.html"]}, True),
+    })
     for name, (files, baseline, want_red) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for rel, body in files.items():
                 (root / rel).write_text(body, encoding="utf-8")
-            red = bool(check(root, block, baseline))
+            red = bool(check(root, block, baseline, copy_block))
         if red != want_red:
             raise SystemExit(f"self-test failed: {name} (red={red}, wanted {want_red})")
     print(f"self-test: {len(cases)} controls behave (unit: control; universe: this script's own cases)")
@@ -244,15 +301,19 @@ def main() -> int:
     block = BLOCK_SRC.read_text(encoding="utf-8").strip("\n")
     if not (block.startswith(BEGIN) and block.endswith(END)):
         raise SystemExit("tools/save_state_block.js must start and end with its markers")
+    copy_block = COPY_SRC.read_text(encoding="utf-8").strip("\n")
+    if not (copy_block.startswith(COPY_BEGIN) and copy_block.endswith(COPY_END)):
+        raise SystemExit("tools/copy_block.js must start and end with its markers")
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
     if "--self-test" in sys.argv:
-        self_test(block)
+        self_test(block, copy_block)
     if "--write" in sys.argv:
-        changed = write(ROOT, block, baseline)
+        changed = write(ROOT, block, baseline) + write_copies(ROOT, copy_block, baseline)
         print("wrote:", ", ".join(changed) if changed else "nothing to change")
-    errors = check(ROOT, block, baseline)
+    errors = check(ROOT, block, baseline, copy_block)
     total = sum(baseline.get("silent_saves", {}).values())
     print(f"storage safety: {len(pages(ROOT))} pages read; {len(baseline.get('wired', []))} report every save; "
+          f"{len(baseline.get('copies', []))} offer a copy; "
           f"{total} silent save(s) still listed across {len(baseline.get('silent_saves', {}))} page(s) "
           f"(unit: save call; universe: served .html minus .git/node_modules/_attic/_reference)")
     for e in errors:

@@ -1,6 +1,15 @@
 {
-  "about": "Read by tools/verify_storage_safety.py. 'wired' pages report every save on screen. 'silent_saves' lists the saves that still fail without a word, by page; the check refuses any new one and refuses a count higher than the page really has, so this list can only shrink.",
+  "about": "Read by tools/verify_storage_safety.py. 'wired' pages report every save on screen. 'silent_saves' lists the saves that still fail without a word, by page; the check refuses any new one and refuses a count higher than the page really has, so this list can only shrink. 'copies' pages carry the shared Download a copy / Open a copy block.",
   "wired": [
+    "Classroom_Toolkit.html",
+    "Message_Studio.html",
+    "NowNext_Board.html",
+    "Quiz_Studio.html",
+    "Rubric_Studio.html",
+    "Seating_Studio.html",
+    "Writing_Frames.html"
+  ],
+  "copies": [
     "Classroom_Toolkit.html",
     "Message_Studio.html",
     "NowNext_Board.html",
