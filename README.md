@@ -72,7 +72,7 @@ Share that single link with staff or pupils and bookmark it.
 ### Evidence and awarding-body boundary
 - Built-in framework profiles are editable workflow templates, not specifications and not a substitute for the centre's current official documents.
 - An evidence count is not an assessment decision. Staff must review authenticity, sufficiency, independence/support and current criterion wording.
-- Data Manager backups contain personal data and attachments and are **not encrypted by the app**; store them only in an approved secure location.
+- Data Manager backups contain personal data and attachments. Lock them with a passphrase when you download them (the app encrypts the file on the device before it is saved), or keep a plain backup only in an approved secure location.
 
 ## 🔒 Privacy & safety
 
