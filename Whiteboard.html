@@ -831,8 +831,12 @@
   drawTimer();
 
   /* ---------- name picker ---------- */
-  function loadRoster(){try{return localStorage.getItem('ps_coldcall_roster')||'';}catch(_){return '';}}
-  function saveRoster(v){try{localStorage.setItem('ps_coldcall_roster',v);}catch(_){}}
+  /* mbm-roster-shape:v1 — the lesson pages, the lesson engine and Data Manager Studio
+     keep this key as a plain list of names. This picker used to save its text box
+     straight into it, so each side broke the other's copy. Read every shape that
+     has been saved here; write only the agreed one. */
+  function loadRoster(){try{const raw=localStorage.getItem('ps_coldcall_roster');if(!raw)return '';let v;try{v=JSON.parse(raw);}catch(_){return raw;}if(Array.isArray(v))return v.map(x=>String(x&&typeof x==='object'?(x.displayName||x.name||x.n||''):(x==null?'':x)).trim()).filter(Boolean).join('\n');return typeof v==='string'?v:'';}catch(_){return '';}}
+  function saveRoster(v){try{const names=String(v||'').split('\n').map(s=>s.trim()).filter(Boolean);if(names.length)localStorage.setItem('ps_coldcall_roster',JSON.stringify(names));else localStorage.removeItem('ps_coldcall_roster');}catch(_){}}
   $('roster').addEventListener('input',()=>saveRoster($('roster').value));
   $('pEdit').addEventListener('click',()=>{const r=$('roster');r.style.display=r.style.display==='block'?'none':'block';if(r.style.display==='block'&&!r.value)r.value=loadRoster();});
   let tierOn=false;$('pTier').addEventListener('click',()=>{tierOn=!tierOn;$('pTier').classList.toggle('sel',tierOn);$('pickTier').style.display=tierOn?'none':'none';});
