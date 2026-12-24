@@ -18,16 +18,23 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import urllib.error
 from pathlib import Path
 
 MANIFEST = "_release-docs/teesside-maker-lab-pro-v2.1/PAYLOAD_MANIFEST.json"
 RUNTIME_PREFIX = "Teesside_Maker_Lab_PRO/"
-# Exact reviewed raw and served pairs for the two pages with the staff footer.
+# Exact reviewed raw and served pairs for the four pages with the staff footer.
 STAFF_PAGES = {
   "Teesside_Maker_Lab_PRO/PORTFOLIO_MODERATION_HUB.html": [
     "7e025b2fe7e99dcc7e9622c30a652ea48ba7e9f8854a94f3894cf243fa38243b",
     "a95fee0dace28ac02953d9cc44b9d192b4cf60b309f4d5d304fa7bc73056cc9e"
+  ],
+  "Teesside_Maker_Lab_PRO/QUICK_START.html": [
+    "ade038deb38d873969e8f78da764a7c28d62d5254b4adbb623d80773b0f1da17",
+    "0fe219bee3c94256a5bc686711c63c2bca5ffd00b1d7d70bafc4ca92948bec77"
+  ],
+  "Teesside_Maker_Lab_PRO/RELEASE_SELF_CHECK.html": [
+    "05e3d0858cd353f742e98dec8a3dd27c18278e24cddf8164aab9096163b3b2b1",
+    "4400646ecd23a1f9c6d973c985039f17611d54f73c1eaebdbeb6e8adc61437d6"
   ],
   "Teesside_Maker_Lab_PRO/TEACHER_STUDIO_DIRECTOR.html": [
     "b51bf2ce31339a54942627cee3b64f56514502d240aa3aab3b1366748b745f25",

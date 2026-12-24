@@ -4117,7 +4117,9 @@ STAGE_SIGHTLINE_RENAME_EXACT_SHA256 = {
 # Reviewed December display, accessibility and privacy corrections.
 # An edit to any other bytes still needs a fresh review.
 DECEMBER_CORRECTIONS_SHA256 = {
-    ".github/workflows/stealth-live-verify.yml": "05200342d4d360ea10fecdc48641a80fe4429debc5a3c2adaeeee6e930dcb9a7",
+    "tools/makerlab/verify_live_acceptance.mjs": "8452809abc858b521958b214af595328574119095ae7140fde116cd73ff6c1e3",
+    ".github/workflows/verify-teesside-maker-lab-pro.yml": "83a16b99b0b84ea5d65e57969d686767713e9fdee3b026bce484a89034e02648",
+    ".github/workflows/stealth-live-verify.yml": "09c0c81f3df532a9929107389fa77edb13f464ddf072075ef339613343346383",
     "Art_Studio.html": "51c012409faee4db3e62bb3aac5e05ae59458246b2943c8b70aef853a3e16dbc",
     "Comic_Studio.html": "4277322525ea4f62ba5839bd79c955f124d2f7a6654349186942fe04496c0f1e",
     "Design_Studio.html": "85b30a6724e302d3854b0059326527ac91591a59405a2b2bc754778302def431",
@@ -4145,7 +4147,7 @@ DECEMBER_CORRECTIONS_SHA256 = {
     "_release-docs/lundyloop-professional-os-v2/PAYLOAD_MANIFEST.json": "67ee84a989a4c67698c4cd64285102927756dd44a7f99e9270cf868c06ccf769",
     "_release-docs/teesside-maker-lab-pro-v2.1/PAYLOAD_MANIFEST.json": "0bec52071697d6ad312840be793f81d98be6a35312a3c8fd6e8a5fc523077cf8",
     "ohms-law-fault-finder-v2-3.html": "104aed517e472b78d3b28360afe891f10c155403f233b4bf829325935c68bf16",
-    "tools/makerlab/verify_live_bytes.py": "15ae25f41037dcab0930077d93c70e06bafd28566c86545ec81f03aa9e6266bf",
+    "tools/makerlab/verify_live_bytes.py": "af42e6d14d03f06d5cd2856f43c8140f2560e391076b15cce1dbdb030a8e6a12",
     "wave-interference-iridescence-engine-v2-3.html": "00495746442b4235d94737e1a1bed0d4f04dcb792ffd9e9e05eb925b8091588f"
 }
 

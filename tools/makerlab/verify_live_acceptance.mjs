@@ -30,15 +30,17 @@ const context = await browser.newContext({ viewport: { width: 1280, height: 900 
   const page = await context.newPage();
   await page.goto(base, { waitUntil: 'networkidle' });
   const href = await page.evaluate(() => {
-    const link = [...document.querySelectorAll('a')]
-      .find(a => /Teesside Cross-Curricular Maker Lab PRO/.test(a.closest('.card')?.textContent ?? ''));
-    return link?.href ?? null;
+    const cards = [...document.querySelectorAll('.card')].filter(card =>
+      card.querySelector('h3')?.textContent.trim() === 'Cross-Curricular Maker Lab PRO');
+    if (cards.length !== 1) return null;
+    const links = cards[0].querySelectorAll('a.open[href]');
+    return links.length === 1 ? links[0].href : null;
   });
   check('hub card resolves to the suite landing page',
-    !!href && href.endsWith('Teesside_Maker_Lab_PRO/index.html'), href ?? 'card not found');
+    href === new URL('index.html', suite).href, href ?? 'card not found');
   if (href) {
     const response = await page.goto(href, { waitUntil: 'domcontentloaded' });
-    check('suite landing page serves 200', response?.status() === 200, String(response?.status()));
+    check('suite landing page serves 200', response?.status() === 200 && page.url() === href, String(response?.status()));
   }
   await page.close();
 }
