@@ -16,38 +16,48 @@ on:
       - 'tools/makerlab/**'
       - '.github/workflows/verify-teesside-maker-lab-pro.yml'
   workflow_dispatch:
+  workflow_run:
+    workflows: ["Education Pages publication"]
+    types: [completed]
+    branches: [main]
 
 permissions:
   contents: read
 
 concurrency:
-  group: teesside-maker-lab-pro-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: teesside-maker-lab-pro-${{ github.event_name }}-${{ github.event.workflow_run.id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_run' }}
 
 jobs:
   static:
-    runs-on: ubuntu-latest
+    if: github.event_name != 'workflow_run' || (github.event.action == 'completed' && github.event.workflow_run.status == 'completed' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch'))
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
       - name: Suite structure, offline boundary and inventory
         run: python3 tools/makerlab/verify_makerlab_static.py . --self-test
 
   live-bytes:
-    # Published bytes can only be proven once the merge is on main and Pages has
-    # rebuilt, so this is the one job that cannot run on a pull request.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Compare against the exact commit of the completed main deployment.
+    if: github.event_name == 'workflow_run' && github.event.action == 'completed' && github.event.workflow_run.status == 'completed' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
     needs: static
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
       - name: Exact published-byte proof
         run: |
           python3 tools/makerlab/verify_live_bytes.py \
             --repo-root . \
             --base https://madebymatt.uk/Matt-s-Apps-/ \
-            --sha "$GITHUB_SHA" \
+            --sha "$(git rev-parse HEAD)" \
             --json-out live-proof.json
       - name: Upload live proof
         uses: actions/upload-artifact@v4
@@ -60,12 +70,15 @@ jobs:
     # M1 and M2 are both about how a real browser treats a real origin, so the
     # acceptance test is repeated where the suite is actually opened. It runs
     # after live-bytes, which has already waited for the deploy to be live.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_run' && github.event.action == 'completed' && github.event.workflow_run.status == 'completed' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository && (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')
     needs: live-bytes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with: { node-version: '22' }
       - name: Install Playwright Chromium
