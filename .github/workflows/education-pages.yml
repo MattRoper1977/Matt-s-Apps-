@@ -53,6 +53,6 @@ jobs:
     # Moved 2026-12-04 (Stage & Sightline Studio rename): the pin 59f2448f -> b22f78f1e38c4b9ec950484869038f4106949e14, the merge of Site #882 (admits StageSightlineStudio.html, the forwarder at ChoreoStudio.html, apps.json, index.html and teacher-workflow.js at their renamed digests).
     # Moved 2026-12-04 (Apps hub section mark): the pin b22f78f1 -> 077cc5d5429cbb6a6c8ba12aa9be18a065467f4c, the merge of Site #888 (on the Apps hub the shared menu marks Tools aria-current="true"; admits education-apps/index.html at its new digest).
     # Moved 2026-12-05 (Apps hub row re-measured): the pin 077cc5d5 -> af680975bfb8dbb719472bb783935947b8f69c6e, the merge of Site #892 (admits education-apps/index.html at the digest built over Apps main b81816fc).
-    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@07d8bdc5c78353e0527ac43885a890a23c9e7454
+    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@9d4917da70a08848c38c8dbf9e0141f3883d73d8
     with:
-      builder_ref: 07d8bdc5c78353e0527ac43885a890a23c9e7454
+      builder_ref: 9d4917da70a08848c38c8dbf9e0141f3883d73d8
