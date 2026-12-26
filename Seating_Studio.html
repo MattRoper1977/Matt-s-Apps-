@@ -266,7 +266,13 @@ function busy(m){var b=$("busy");if(m){$("busyMsg").textContent=m;b.classList.ad
    says so and stays until a save works again. It can be hidden; the chip then
    keeps saying "Not saved" and brings the card back when pressed. Both sit
    above the page controls along the bottom edge (back, quick find, teacher
-   panel). This block stores nothing. Its probe key is removed in the same step. */
+   panel). This block stores nothing. Its probe key is removed in the same step.
+
+   ok(true) is the quiet form for pages that save many times a minute on a
+   board pupils are watching: it clears a failure when a save works again and
+   otherwise shows nothing. pref() is for a setting, such as a calm or dark
+   mode, that the browser would not keep: a short plain line and no alarm,
+   because no work is at risk. */
 var mbmSave=(function(){
 var chip=null,bar=null,retry=null,bad=false,hid=false,last="",timer=0,SHOW_MS=6000;
 var ADVICE=" Keep this page open, and copy or print what you need before you close it.";
@@ -279,10 +285,11 @@ function state(){var n=0;try{n=localStorage.length}catch(e){return"blocked"}try{
 function reopen(){if(!bad)return;hid=false;if(bar){bar.hidden=false;var b=bar.querySelector("button");if(b)b.focus()}if(chip)chip.hidden=true}
 function setChip(text,isBad){css();if(!chip){chip=document.createElement("div");chip.id="mbmSaveChip";chip.addEventListener("click",reopen);chip.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();reopen()}});document.body.appendChild(chip)}if(chip.textContent!==text)chip.textContent=text;chip.className=isBad?"bad":"";if(isBad){chip.setAttribute("role","button");chip.tabIndex=0}else{chip.removeAttribute("role");chip.removeAttribute("tabindex")}chip.hidden=false}
 function setBar(text){css();if(!bar){bar=document.createElement("div");bar.id="mbmSaveBar";bar.setAttribute("role","alert");var s=document.createElement("span"),again=document.createElement("button"),hide=document.createElement("button");again.type="button";again.textContent="Try again";again.addEventListener("click",function(){if(retry)retry()});hide.type="button";hide.textContent="Hide";hide.addEventListener("click",function(){hid=true;bar.hidden=true;setChip("Not saved",true);chip.focus()});bar.appendChild(s);bar.appendChild(again);bar.appendChild(hide);document.body.appendChild(bar)}if(last!==text){last=text;bar.firstChild.textContent=text}if(hid)setChip("Not saved",true);else{bar.hidden=false;if(chip)chip.hidden=true}}
-function ok(){if(bad){bad=false;hid=false;last="";if(bar)bar.hidden=true}setChip("Saved in this browser only · "+hhmm(),false);clearTimeout(timer);timer=setTimeout(function(){if(!bad&&chip)chip.hidden=true},SHOW_MS)}
+function ok(quiet){if(quiet===true&&!bad)return;if(bad){bad=false;hid=false;last="";if(bar)bar.hidden=true}setChip("Saved in this browser only · "+hhmm(),false);clearTimeout(timer);timer=setTimeout(function(){if(!bad&&chip)chip.hidden=true},SHOW_MS)}
 function fail(again){bad=true;clearTimeout(timer);if(again===true)hid=false;setBar((again===true?"Still not saved. ":"Not saved. ")+(state()==="blocked"?BLOCKED:"There is not enough room left in this browser's storage for this site.")+ADVICE)}
+function pref(){if(bad)return;setChip("This browser will not remember that setting",false);chip.setAttribute("role","status");clearTimeout(timer);timer=setTimeout(function(){if(!bad&&chip)chip.hidden=true},SHOW_MS)}
 function start(save){retry=function(){try{save(true)}catch(e){fail(true)}};if(state()==="blocked"){bad=true;var go=function(){setBar(BLOCKED+ADVICE)};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}}
-return{ok:ok,fail:fail,start:start,state:state}
+return{ok:ok,fail:fail,start:start,state:state,pref:pref}
 })();
 /* mbm-save-state:v1 END */
 /* mbm-copy:v1 BEGIN

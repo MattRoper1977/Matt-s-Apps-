@@ -61,6 +61,44 @@ button:disabled{opacity:.4;cursor:default}
 
 <!-- mbm-teacher-workflow:v1 -->
 <link rel="stylesheet" href="teacher-workflow.css">
+<script>
+/* mbm-tint:v1 BEGIN
+   Source: tools/tint_block.js. Copied into each tool named under "tints" in
+   tools/storage_safety_baseline.json by tools/verify_storage_safety.py --write,
+   and checked byte for byte on every pull request. Edit the source, never a copy.
+
+   Reading background. The main site lets a reader pick a background colour
+   (Warm, Pink, Blue, Light, Dark, High lumen) and keeps the choice in this
+   browser under mbm_reading_theme. This block gives a tool the same choice by
+   re-pointing the tool's own colour variables. It only reads that key and
+   never writes it, so a tool cannot change the site's setting. With no choice
+   made, or a value it does not know, the tool keeps its own colours. It
+   follows a change made in another tab, and it does nothing on paper.
+
+   Dark is left out on purpose. These tools paint their top bar with the text
+   colour and carry some fixed light panels, so a dark set measured dozens of
+   unreadable labels in each tool. With Dark chosen the tool keeps its own
+   colours until it has a dark design of its own. */
+(function(){
+var K="mbm_reading_theme";
+var T={
+cream:"--stage:#F6F1E4;--panel:#FFFDF7;--line:#D9D0B8;--ink:#1B2140;--mut:#4A5170",
+pink:"--stage:#F9E8EC;--panel:#FFF9FA;--line:#E3C6CE;--ink:#1B2140;--mut:#4A5170",
+blue:"--stage:#E7EEF7;--panel:#F8FBFF;--line:#C6D4E4;--ink:#1B2140;--mut:#4A5170",
+light:"--stage:#F7F7F4;--panel:#FFFFFF;--line:#D8DDE6;--ink:#1B2140;--mut:#4A5170",
+highlumen:"--stage:#FFFFFF;--panel:#FFFFFF;--line:#5A5A5A;--ink:#000000;--mut:#3A3A3A"
+};
+function read(){try{var v=localStorage.getItem(K);return v&&T.hasOwnProperty(v)?v:""}catch(e){return""}}
+function apply(){var v=read(),r=document.documentElement,s=document.getElementById("mbmTintCss");
+if(!v){r.removeAttribute("data-mbm-tint");if(s)s.textContent="";return}
+if(!s){s=document.createElement("style");s.id="mbmTintCss";(document.head||r).appendChild(s)}
+s.textContent="@media screen{:root[data-mbm-tint]{"+T[v]+"}}";
+r.setAttribute("data-mbm-tint",v)}
+apply();
+try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})}catch(e){}
+})();
+/* mbm-tint:v1 END */
+</script>
 </head>
 <body>
 <header id="top">
@@ -199,7 +237,13 @@ function frameById(id){for(var i=0;i<FRAMES.length;i++)if(FRAMES[i].id===id)retu
    says so and stays until a save works again. It can be hidden; the chip then
    keeps saying "Not saved" and brings the card back when pressed. Both sit
    above the page controls along the bottom edge (back, quick find, teacher
-   panel). This block stores nothing. Its probe key is removed in the same step. */
+   panel). This block stores nothing. Its probe key is removed in the same step.
+
+   ok(true) is the quiet form for pages that save many times a minute on a
+   board pupils are watching: it clears a failure when a save works again and
+   otherwise shows nothing. pref() is for a setting, such as a calm or dark
+   mode, that the browser would not keep: a short plain line and no alarm,
+   because no work is at risk. */
 var mbmSave=(function(){
 var chip=null,bar=null,retry=null,bad=false,hid=false,last="",timer=0,SHOW_MS=6000;
 var ADVICE=" Keep this page open, and copy or print what you need before you close it.";
@@ -212,10 +256,11 @@ function state(){var n=0;try{n=localStorage.length}catch(e){return"blocked"}try{
 function reopen(){if(!bad)return;hid=false;if(bar){bar.hidden=false;var b=bar.querySelector("button");if(b)b.focus()}if(chip)chip.hidden=true}
 function setChip(text,isBad){css();if(!chip){chip=document.createElement("div");chip.id="mbmSaveChip";chip.addEventListener("click",reopen);chip.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();reopen()}});document.body.appendChild(chip)}if(chip.textContent!==text)chip.textContent=text;chip.className=isBad?"bad":"";if(isBad){chip.setAttribute("role","button");chip.tabIndex=0}else{chip.removeAttribute("role");chip.removeAttribute("tabindex")}chip.hidden=false}
 function setBar(text){css();if(!bar){bar=document.createElement("div");bar.id="mbmSaveBar";bar.setAttribute("role","alert");var s=document.createElement("span"),again=document.createElement("button"),hide=document.createElement("button");again.type="button";again.textContent="Try again";again.addEventListener("click",function(){if(retry)retry()});hide.type="button";hide.textContent="Hide";hide.addEventListener("click",function(){hid=true;bar.hidden=true;setChip("Not saved",true);chip.focus()});bar.appendChild(s);bar.appendChild(again);bar.appendChild(hide);document.body.appendChild(bar)}if(last!==text){last=text;bar.firstChild.textContent=text}if(hid)setChip("Not saved",true);else{bar.hidden=false;if(chip)chip.hidden=true}}
-function ok(){if(bad){bad=false;hid=false;last="";if(bar)bar.hidden=true}setChip("Saved in this browser only · "+hhmm(),false);clearTimeout(timer);timer=setTimeout(function(){if(!bad&&chip)chip.hidden=true},SHOW_MS)}
+function ok(quiet){if(quiet===true&&!bad)return;if(bad){bad=false;hid=false;last="";if(bar)bar.hidden=true}setChip("Saved in this browser only · "+hhmm(),false);clearTimeout(timer);timer=setTimeout(function(){if(!bad&&chip)chip.hidden=true},SHOW_MS)}
 function fail(again){bad=true;clearTimeout(timer);if(again===true)hid=false;setBar((again===true?"Still not saved. ":"Not saved. ")+(state()==="blocked"?BLOCKED:"There is not enough room left in this browser's storage for this site.")+ADVICE)}
+function pref(){if(bad)return;setChip("This browser will not remember that setting",false);chip.setAttribute("role","status");clearTimeout(timer);timer=setTimeout(function(){if(!bad&&chip)chip.hidden=true},SHOW_MS)}
 function start(save){retry=function(){try{save(true)}catch(e){fail(true)}};if(state()==="blocked"){bad=true;var go=function(){setBar(BLOCKED+ADVICE)};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}}
-return{ok:ok,fail:fail,start:start,state:state}
+return{ok:ok,fail:fail,start:start,state:state,pref:pref}
 })();
 /* mbm-save-state:v1 END */
 /* mbm-copy:v1 BEGIN
