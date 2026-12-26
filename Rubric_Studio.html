@@ -18,7 +18,7 @@ button:disabled{opacity:.4;cursor:default}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -99,13 +99,13 @@ input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-
       <path d="M12 13h10M12 19h10M12 25h6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
       <circle cx="27" cy="27" r="7" fill="#fff"/><path d="M24 27l2 2 4-4" stroke="#0e7490" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
     </svg>
-    <div class="wm"><b>Rubric &amp; Feedback</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Rubric &amp; Feedback</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="homeB" title="My rubrics" class="hidden">⌂</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
-<div id="main">
+<div id="main" role="main">
 
  <div class="wrap" id="rubricsView">
   <div class="card">
@@ -171,7 +171,7 @@ input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-
 <div class="modal" id="textPromptModal">
   <div class="sheet">
     <h3 id="tpTitle">Add</h3>
-    <input type="text" id="tpInput" placeholder="" style="margin-top:4px">
+    <input type="text" id="tpInput" aria-labelledby="tpTitle" placeholder="" style="margin-top:4px">
     <div class="acts" style="margin-top:14px"><button id="tpCancel">Cancel</button><button class="primary" id="tpOk">OK</button></div>
   </div>
 </div>

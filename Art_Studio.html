@@ -19,7 +19,7 @@ input[type=range]{accent-color:var(--acc);width:100%;height:30px}
 #brand{display:flex;align-items:center;gap:9px;margin-right:4px}
 #brand svg{width:30px;height:30px;flex:0 0 auto}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px;letter-spacing:.3px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px;letter-spacing:.3px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;min-width:42px}
@@ -120,7 +120,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       <circle cx="13" cy="15" r="2.6" fill="#ffd166"/><circle cx="20" cy="11" r="2.6" fill="#ff5d73"/>
       <circle cx="27" cy="15" r="2.6" fill="#3ec5a0"/><circle cx="28" cy="23" r="2.6" fill="#4ea8ff"/>
     </svg>
-    <div class="wm"><b>Art Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Art Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="undoB" title="Undo" aria-label="Undo" disabled>↩<span class="lbl2"> Undo</span></button>
@@ -131,7 +131,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
   <button id="panelToggle" title="Tools panel" aria-label="Open tools panel">☰</button>
 </header>
 
-<div id="body">
+<div id="body" role="main">
   <nav id="rail" aria-label="Tools"></nav>
   <div id="stage">
     <canvas id="disp"></canvas>

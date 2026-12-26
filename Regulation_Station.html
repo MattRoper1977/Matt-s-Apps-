@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Regulation Station — Made by Matt</title>
 <style>
-:root{--bg:#f4f2f9;--card:#ffffff;--ink:#3a3654;--mut:#7d7898;--acc:#7c6fb0;--accSoft:#e9e5f6;--line:#e2def0;--shadow:0 8px 26px rgba(58,54,84,.10)}
+:root{--bg:#f4f2f9;--card:#ffffff;--ink:#3a3654;--mut:#6d6985;--acc:#776ba9;--accSoft:#e9e5f6;--line:#e2def0;--shadow:0 8px 26px rgba(58,54,84,.10)}
 body.dusk{--bg:#171c2e;--card:#222942;--ink:#dcd9ee;--mut:#8f8cab;--acc:#9d92d6;--accSoft:#2d3452;--line:#323a58;--shadow:0 8px 26px rgba(0,0,0,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -36,7 +36,7 @@ h1{font-size:clamp(24px,5vw,32px);font-weight:800;text-align:center;margin:8px 0
 .actCard .tx b{display:block;font-size:17px}
 .actCard .tx span{font-size:13.5px;color:var(--mut);font-weight:500;line-height:1.35;display:block;margin-top:2px}
 .ghost{background:transparent;box-shadow:none;color:var(--mut);font-size:14.5px;min-height:44px}
-.primary{background:var(--acc);color:#fff}
+.primary{background:var(--acc);color:#fff}body.dusk .primary,body.dusk .chip.on{color:#171c2e}
 .chiprow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .chip{border-radius:999px;min-height:44px;padding:0 16px;font-size:14.5px;box-shadow:none;background:var(--accSoft);color:var(--ink)}
 .chip.on{background:var(--acc);color:#fff;font-weight:700}
@@ -93,7 +93,7 @@ input[type=range]{accent-color:var(--acc);width:100%;height:34px}
   <button id="helpB" title="For staff" aria-label="Staff guidance">?</button>
 </header>
 
-<div id="scr"></div>
+<div id="scr" role="main"></div>
 
 <div class="modal" id="helpModal">
   <div class="sheet">

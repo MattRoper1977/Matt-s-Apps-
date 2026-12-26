@@ -201,7 +201,8 @@
     </div>
   </div>
 
-  <div id="stage">
+  <div id="stage" role="main">
+    <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0">Whiteboard</h1>
     <canvas id="board" class="layer"></canvas>
     <canvas id="fx" class="layer"></canvas>
     <canvas id="confetti"></canvas>
@@ -260,7 +261,7 @@
     <button class="pbtn" id="pgAdd" title="Add page">＋</button>
     <button class="pbtn" id="pgDup" title="Duplicate page">⧉</button>
     <span id="pageInfo">1 / 1</span>
-    <div id="thumbs"></div>
+    <div id="thumbs" tabindex="0" role="group" aria-label="Pages"></div>
     <button class="pbtn" id="pgLeft" title="Move left">◁</button>
     <button class="pbtn" id="pgRight" title="Move right">▷</button>
     <button class="pbtn" id="pgDel" title="Delete page">🗑</button>
