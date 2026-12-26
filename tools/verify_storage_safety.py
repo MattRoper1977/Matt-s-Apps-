@@ -13,6 +13,14 @@ Three checks over every served .html page in this repository:
    byte for byte as tools/save_state_block.js holds it.
 3. WIRING. Every such page reports each save through it: mbmSave.ok() after the
    write, mbmSave.fail( in the catch, and mbmSave.start(persist) once.
+   A page listed under "telling" instead carries the block without that exact
+   persist() shape: a page whose only stored thing is a setting, or whose save
+   is written another way. It must still use the block for every failure.
+5. SPEAKS. On every page that carries the block, each try that writes to
+   localStorage (outside the shared blocks themselves) has a catch that calls
+   mbmSave.fail( or mbmSave.pref(, or the page's own toast( where it already
+   says something more exact -- so the person is told on screen, and a catch
+   that merely is not empty does not pass.
 4. COPY. Every page that carries the shared "Download a copy / Open a copy"
    block carries it byte for byte as tools/copy_block.js holds it, is named in
    the baseline's "copies" list, and starts it exactly once with its own
@@ -117,6 +125,47 @@ def wired_ok(text: str) -> bool:
             and text.startswith("catch(e){mbmSave.fail(again);}}mbmSave.start(persist);", body_end))
 
 
+SPEAKS = ("mbmSave.fail(", "mbmSave.pref(", "toast(")
+
+
+def own_code(text: str) -> str:
+    """The page without the shared blocks, which have their own guarded writes."""
+    for begin, end_mark in ((BEGIN, END), (COPY_BEGIN, COPY_END)):
+        got = block_of(text, begin, end_mark)
+        if got:
+            text = text.replace(got, "")
+    return text
+
+
+def mute_saves(text: str) -> int:
+    """Writing tries, outside the shared blocks, whose catch does not report through mbmSave."""
+    code = own_code(text)
+    n = 0
+    for m in TRY.finditer(code):
+        body_end = block_end(code, m.end() - 1)
+        if body_end < 0 or "localStorage.setItem(" not in code[m.end():body_end]:
+            continue
+        c = CATCH.match(code, body_end)
+        if not c:
+            n += 1
+            continue
+        catch_end = block_end(code, c.end() - 1)
+        if catch_end < 0 or not any(s in code[c.end():catch_end] for s in SPEAKS):
+            n += 1
+    return n
+
+
+def telling_ok(text: str) -> str | None:
+    """None when a "telling" page uses the block properly, else what is wrong."""
+    code = own_code(text)
+    fails, prefs = code.count("mbmSave.fail("), code.count("mbmSave.pref(")
+    if not fails and not prefs:
+        return "carries the save-status block but never reports through it"
+    if fails and (code.count("mbmSave.start(") != 1 or "mbmSave.ok(" not in code):
+        return "reports a failed save but lacks mbmSave.ok( or a single mbmSave.start("
+    return None
+
+
 def pages(root: Path) -> list[Path]:
     out = []
     for path in sorted(root.rglob("*.html")):
@@ -147,6 +196,7 @@ def check(root: Path, block: str, baseline: dict, copy_block: str | None = None)
     copying: list[str] = []
     known: dict[str, int] = baseline.get("silent_saves", {})
     wired: list[str] = baseline.get("wired", [])
+    telling: list[str] = baseline.get("telling", [])
     seen: dict[str, int] = {}
     carrying: list[str] = []
     for path in pages(root):
@@ -162,8 +212,15 @@ def check(root: Path, block: str, baseline: dict, copy_block: str | None = None)
                 errors.append(f"{rel}: its save-status block differs from tools/save_state_block.js")
             if text.count(BEGIN) != 1:
                 errors.append(f"{rel}: the save-status block appears {text.count(BEGIN)} times, expected once")
-            if not wired_ok(text):
+            if rel in telling and rel not in wired:
+                wrong = telling_ok(text)
+                if wrong:
+                    errors.append(f"{rel}: {wrong}")
+            elif not wired_ok(text):
                 errors.append(f"{rel}: persist() does not report through mbmSave (ok, fail and start are all required)")
+            mute = mute_saves(text)
+            if mute:
+                errors.append(f"{rel}: {mute} save(s) whose catch tells nobody (no mbmSave.fail(, mbmSave.pref( or toast()")
         got_copy = block_of(text, COPY_BEGIN, COPY_END)
         if got_copy is not None:
             copying.append(rel)
@@ -190,9 +247,16 @@ def check(root: Path, block: str, baseline: dict, copy_block: str | None = None)
             errors.append(f"{rel}: listed as wired but carries no save-status block")
         if seen.get(rel, 0):
             errors.append(f"{rel}: wired pages may not keep a silent save")
+    for rel in telling:
+        if rel in wired:
+            errors.append(f"{rel}: listed as both wired and telling")
+        if rel not in carrying:
+            errors.append(f"{rel}: listed as telling but carries no save-status block")
+        if seen.get(rel, 0):
+            errors.append(f"{rel}: telling pages may not keep a silent save")
     for rel in carrying:
-        if rel not in wired:
-            errors.append(f"{rel}: carries the save-status block but is not in the baseline's wired list")
+        if rel not in wired and rel not in telling:
+            errors.append(f"{rel}: carries the save-status block but is not in the baseline's wired or telling list")
     for rel in copies:
         if rel not in copying:
             errors.append(f"{rel}: listed under copies but carries no copy block")
@@ -245,6 +309,15 @@ def write(root: Path, block: str, baseline: dict) -> list[str]:
         if new != text:
             path.write_text(new, encoding="utf-8")
             changed.append(rel)
+    for rel in baseline.get("telling", []):
+        path = root / rel
+        text = path.read_text(encoding="utf-8")
+        old_block = block_of(text)
+        if not old_block:
+            raise SystemExit(f"{rel}: listed as telling but carries no save-status block; add it by hand")
+        if old_block != block:
+            path.write_text(text.replace(old_block, block), encoding="utf-8")
+            changed.append(rel)
     return changed
 
 
@@ -286,6 +359,24 @@ def self_test(block: str, copy_block: str) -> None:
         "an unlisted copy block reddens": ({"a.html": with_copy}, {"silent_saves": {}, "wired": ["a.html"]}, True),
         "a listed page with no copy block reddens": ({"a.html": good}, {"silent_saves": {}, "wired": ["a.html"], "copies": ["a.html"]}, True),
     })
+    pref_page = ("<html><body><script>\n" + block + "\nfunction calm(on){try{localStorage.setItem(\"c\",on);}"
+                 "catch(e){mbmSave.pref();}}\n</script></body></html>")
+    work_page = ("<html><body><script>\n" + block + "\nfunction keep(again){try{localStorage.setItem(\"k\",\"v\");"
+                 "mbmSave.ok();}catch(e){mbmSave.fail(again);}}\nmbmSave.start(keep);\n</script></body></html>")
+    cases.update({
+        "a settings-only page that tells passes": ({"p.html": pref_page}, {"silent_saves": {}, "wired": [], "telling": ["p.html"]}, False),
+        "a telling page with its own save shape passes": ({"w.html": work_page}, {"silent_saves": {}, "wired": [], "telling": ["w.html"]}, False),
+        "a catch that speaks some other way reddens on a block page": (
+            {"p.html": pref_page.replace("mbmSave.pref();", "console.log(e);")}, {"silent_saves": {}, "wired": [], "telling": ["p.html"]}, True),
+        "a telling page that never starts the retry reddens": (
+            {"w.html": work_page.replace("mbmSave.start(keep);", "")}, {"silent_saves": {}, "wired": [], "telling": ["w.html"]}, True),
+        "a telling page that never says saved reddens": (
+            {"w.html": work_page.replace("mbmSave.ok();", "")}, {"silent_saves": {}, "wired": [], "telling": ["w.html"]}, True),
+        "a second, unreported save on a wired page reddens": (
+            {"a.html": good.replace("</script>", "try{localStorage.setItem('z','1')}catch(e){note(e)}</script>")},
+            {"silent_saves": {}, "wired": ["a.html"]}, True),
+        "a page listed as wired and telling reddens": ({"a.html": good}, {"silent_saves": {}, "wired": ["a.html"], "telling": ["a.html"]}, True),
+    })
     for name, (files, baseline, want_red) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -313,6 +404,7 @@ def main() -> int:
     errors = check(ROOT, block, baseline, copy_block)
     total = sum(baseline.get("silent_saves", {}).values())
     print(f"storage safety: {len(pages(ROOT))} pages read; {len(baseline.get('wired', []))} report every save; "
+          f"{len(baseline.get('telling', []))} more say when a save or a setting is not kept; "
           f"{len(baseline.get('copies', []))} offer a copy; "
           f"{total} silent save(s) still listed across {len(baseline.get('silent_saves', {}))} page(s) "
           f"(unit: save call; universe: served .html minus .git/node_modules/_attic/_reference)")
