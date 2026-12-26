@@ -26,6 +26,11 @@ Three checks over every served .html page in this repository:
    the baseline's "copies" list, and starts it exactly once with its own
    settings. A file read from disk is only ever used through that block.
 
+6. TINT. Every page that carries the shared reading-background block carries
+   it byte for byte as tools/tint_block.js holds it, exactly once, and is
+   named in the baseline's "tints" list. The block may read the site's
+   reading-background choice and may never write it.
+
 --write copies the block into the pages named in the baseline's "wired" list
 and rewrites their persist() to report through it. It also refreshes the copy
 block in the pages named in "copies". --self-test proves the
@@ -53,6 +58,10 @@ COPY_SRC = ROOT / "tools" / "copy_block.js"
 COPY_BEGIN = "/* mbm-copy:v1 BEGIN"
 COPY_END = "/* mbm-copy:v1 END */"
 COPY_START = "mbmCopy.start({key:\""
+TINT_SRC = ROOT / "tools" / "tint_block.js"
+TINT_BEGIN = "/* mbm-tint:v1 BEGIN"
+TINT_END = "/* mbm-tint:v1 END */"
+TINT_KEY = "mbm_reading_theme"
 
 def block_end(text: str, start: int) -> int:
     """Index just past the brace block that opens at text[start] == '{'.
@@ -194,8 +203,51 @@ def block_of(text: str, begin: str = BEGIN, end_mark: str = END) -> str | None:
     return text[start:end + len(end_mark)]
 
 
-def check(root: Path, block: str, baseline: dict, copy_block: str | None = None) -> list[str]:
+def tint_errors(root: Path, tint_block: str | None, baseline: dict) -> list[str]:
     errors: list[str] = []
+    listed: list[str] = baseline.get("tints", [])
+    if tint_block is not None and re.search(r"setItem\(\s*K\b|removeItem\(|" + TINT_KEY + r"[\"']\s*,", tint_block):
+        errors.append("tools/tint_block.js writes to storage; it may only read the reading-background choice")
+    carrying = []
+    for path in pages(root):
+        rel = path.relative_to(root).as_posix()
+        text = path.read_text(encoding="utf-8", errors="replace")
+        got = block_of(text, TINT_BEGIN, TINT_END)
+        if got is None:
+            continue
+        carrying.append(rel)
+        if tint_block is None or got != tint_block:
+            errors.append(f"{rel}: its reading-background block differs from tools/tint_block.js")
+        if text.count(TINT_BEGIN) != 1:
+            errors.append(f"{rel}: the reading-background block appears {text.count(TINT_BEGIN)} times, expected once")
+        if rel not in listed:
+            errors.append(f"{rel}: carries the reading-background block but is not in the baseline's tints list")
+    for rel in listed:
+        if rel not in carrying:
+            errors.append(f"{rel}: listed under tints but carries no reading-background block")
+    return errors
+
+
+def write_tints(root: Path, tint_block: str, baseline: dict) -> list[str]:
+    changed = []
+    for rel in baseline.get("tints", []):
+        path = root / rel
+        text = path.read_text(encoding="utf-8")
+        old = block_of(text, TINT_BEGIN, TINT_END)
+        if old:
+            new = text.replace(old, tint_block)
+        elif text.count("</head>") == 1:
+            new = text.replace("</head>", "<script>\n" + tint_block + "\n</script>\n</head>")
+        else:
+            raise SystemExit(f"{rel}: no single </head> to place the reading-background block before; add it by hand")
+        if new != text:
+            path.write_text(new, encoding="utf-8")
+            changed.append(rel)
+    return changed
+
+
+def check(root: Path, block: str, baseline: dict, copy_block: str | None = None, tint_block: str | None = None) -> list[str]:
+    errors: list[str] = tint_errors(root, tint_block, baseline)
     copies: list[str] = baseline.get("copies", [])
     copying: list[str] = []
     known: dict[str, int] = baseline.get("silent_saves", {})
@@ -325,7 +377,7 @@ def write(root: Path, block: str, baseline: dict) -> list[str]:
     return changed
 
 
-def self_test(block: str, copy_block: str) -> None:
+def self_test(block: str, copy_block: str, tint_block: str) -> None:
     import tempfile
 
     good = ("<html><body><script>\n" + block + "\nfunction persist(again){try{localStorage.setItem(\"k\",\"v\");"
@@ -381,6 +433,20 @@ def self_test(block: str, copy_block: str) -> None:
             {"silent_saves": {}, "wired": ["a.html"]}, True),
         "a page listed as wired and telling reddens": ({"a.html": good}, {"silent_saves": {}, "wired": ["a.html"], "telling": ["a.html"]}, True),
     })
+    tinted = "<html><head><script>\n" + tint_block + "\n</script>\n</head><body></body></html>"
+    cases.update({
+        "a page with the reading-background block passes": ({"t.html": tinted}, {"silent_saves": {}, "wired": [], "tints": ["t.html"]}, False),
+        "a tampered reading-background block reddens": ({"t.html": tinted.replace("never writes it", "writes it")}, {"silent_saves": {}, "wired": [], "tints": ["t.html"]}, True),
+        "an unlisted reading-background block reddens": ({"t.html": tinted}, {"silent_saves": {}, "wired": []}, True),
+        "a listed page with no reading-background block reddens": ({"t.html": "<html><head></head><body></body></html>"}, {"silent_saves": {}, "wired": [], "tints": ["t.html"]}, True),
+        "the block twice on one page reddens": ({"t.html": tinted.replace("</head>", "<script>\n" + tint_block + "\n</script></head>")}, {"silent_saves": {}, "wired": [], "tints": ["t.html"]}, True),
+    })
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "t.html").write_text(tinted, encoding="utf-8")
+        writing = tint_block.replace("function read(){", "function read(){try{localStorage.setItem(K,\"pink\")}catch(e){}")
+        if not tint_errors(root, writing, {"tints": ["t.html"]}):
+            raise SystemExit("self-test failed: a reading-background block that writes the choice must redden")
     cases.update({
         "a pinned release record that is never served is not read": (
             {"_release-docs/x/b.html": "<script>try{localStorage.setItem('x','1')}catch(e){}</script>"},
@@ -395,7 +461,7 @@ def self_test(block: str, copy_block: str) -> None:
             for rel, body in files.items():
                 (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(body, encoding="utf-8")
-            red = bool(check(root, block, baseline, copy_block))
+            red = bool(check(root, block, baseline, copy_block, tint_block))
         if red != want_red:
             raise SystemExit(f"self-test failed: {name} (red={red}, wanted {want_red})")
     print(f"self-test: {len(cases)} controls behave (unit: control; universe: this script's own cases)")
@@ -408,17 +474,21 @@ def main() -> int:
     copy_block = COPY_SRC.read_text(encoding="utf-8").strip("\n")
     if not (copy_block.startswith(COPY_BEGIN) and copy_block.endswith(COPY_END)):
         raise SystemExit("tools/copy_block.js must start and end with its markers")
+    tint_block = TINT_SRC.read_text(encoding="utf-8").strip("\n")
+    if not (tint_block.startswith(TINT_BEGIN) and tint_block.endswith(TINT_END)):
+        raise SystemExit("tools/tint_block.js must start and end with its markers")
     baseline = json.loads(BASELINE.read_text(encoding="utf-8"))
     if "--self-test" in sys.argv:
-        self_test(block, copy_block)
+        self_test(block, copy_block, tint_block)
     if "--write" in sys.argv:
-        changed = write(ROOT, block, baseline) + write_copies(ROOT, copy_block, baseline)
+        changed = write(ROOT, block, baseline) + write_copies(ROOT, copy_block, baseline) + write_tints(ROOT, tint_block, baseline)
         print("wrote:", ", ".join(changed) if changed else "nothing to change")
-    errors = check(ROOT, block, baseline, copy_block)
+    errors = check(ROOT, block, baseline, copy_block, tint_block)
     total = sum(baseline.get("silent_saves", {}).values())
     print(f"storage safety: {len(pages(ROOT))} pages read; {len(baseline.get('wired', []))} report every save; "
           f"{len(baseline.get('telling', []))} more say when a save or a setting is not kept; "
           f"{len(baseline.get('copies', []))} offer a copy; "
+          f"{len(baseline.get('tints', []))} follow the reading background; "
           f"{total} silent save(s) still listed across {len(baseline.get('silent_saves', {}))} page(s) "
           f"(unit: save call; universe: served .html minus .git/node_modules/_attic/_reference/_release-docs)")
     for e in errors:
