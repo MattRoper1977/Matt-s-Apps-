@@ -1,5 +1,5 @@
 {
-  "about": "Read by tools/verify_storage_safety.py. 'wired' pages report every save on screen through one persist(). 'telling' pages carry the same block with their own save shape, or hold only a setting, and report every failure through it. 'silent_saves' lists the saves that still fail without a word, by page; the check refuses any new one and refuses a count higher than the page really has, so this list can only shrink. 'copies' pages carry the shared Download a copy / Open a copy block.",
+  "about": "Read by tools/verify_storage_safety.py. 'wired' pages report every save on screen through one persist(). 'telling' pages carry the same block with their own save shape, or hold only a setting, and report every failure through it. 'silent_saves' lists the saves that still fail without a word, by page; the check refuses any new one and refuses a count higher than the page really has, so this list can only shrink. 'copies' pages carry the shared Download a copy / Open a copy block. The pages still listed are packaged lesson apps that the estate keeps byte for byte as delivered, each with its own fingerprint list and live check; their saves are fixed in their next release, not patched here.",
   "wired": [
     "Classroom_Toolkit.html",
     "Comic_Studio.html",
@@ -40,9 +40,6 @@
     "LundyLoop_Professional_OS/pupil_tools/03_LundyLoop_Live_Class_Board.html": 1,
     "Teesside_Maker_Lab_PRO/PORTFOLIO_MODERATION_HUB.html": 1,
     "Teesside_Maker_Lab_PRO/TEACHER_STUDIO_DIRECTOR.html": 1,
-    "_release-docs/wave-ohm-v2-3/made-by-matt-wave-ohm-complete-offline-lesson-v2-3.html": 1,
-    "_release-docs/wave-ohm-v2-3/made-by-matt-wave-ohm-offline-lesson-v2-3.html": 1,
-    "_release-docs/wave-ohm-v2-3/mbm-master-hub-integration-preview-v2-3.html": 1,
     "enzyme-reactor-overdrive.html": 1,
     "mbm-master-hub.html": 1,
     "orbit-vector-diagnostic.html": 1

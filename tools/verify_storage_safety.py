@@ -42,7 +42,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 BLOCK_SRC = ROOT / "tools" / "save_state_block.js"
 BASELINE = ROOT / "tools" / "storage_safety_baseline.json"
-SKIP_PARTS = {".git", "node_modules", "_attic", "_reference"}
+# _release-docs holds the pinned, byte-for-byte records that packaged lesson apps
+# are built from. The publisher does not serve that folder (its pages answer
+# 404 on the live site), so nobody can lose work there, and editing a record
+# would break the build that checks it against its recorded fingerprint.
+SKIP_PARTS = {".git", "node_modules", "_attic", "_reference", "_release-docs"}
 BEGIN = "/* mbm-save-state:v1 BEGIN"
 END = "/* mbm-save-state:v1 END */"
 COPY_SRC = ROOT / "tools" / "copy_block.js"
@@ -377,10 +381,19 @@ def self_test(block: str, copy_block: str) -> None:
             {"silent_saves": {}, "wired": ["a.html"]}, True),
         "a page listed as wired and telling reddens": ({"a.html": good}, {"silent_saves": {}, "wired": ["a.html"], "telling": ["a.html"]}, True),
     })
+    cases.update({
+        "a pinned release record that is never served is not read": (
+            {"_release-docs/x/b.html": "<script>try{localStorage.setItem('x','1')}catch(e){}</script>"},
+            {"silent_saves": {}, "wired": []}, False),
+        "the same page outside that folder still reddens": (
+            {"x/b.html": "<script>try{localStorage.setItem('x','1')}catch(e){}</script>"},
+            {"silent_saves": {}, "wired": []}, True),
+    })
     for name, (files, baseline, want_red) in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             for rel, body in files.items():
+                (root / rel).parent.mkdir(parents=True, exist_ok=True)
                 (root / rel).write_text(body, encoding="utf-8")
             red = bool(check(root, block, baseline, copy_block))
         if red != want_red:
@@ -407,7 +420,7 @@ def main() -> int:
           f"{len(baseline.get('telling', []))} more say when a save or a setting is not kept; "
           f"{len(baseline.get('copies', []))} offer a copy; "
           f"{total} silent save(s) still listed across {len(baseline.get('silent_saves', {}))} page(s) "
-          f"(unit: save call; universe: served .html minus .git/node_modules/_attic/_reference)")
+          f"(unit: save call; universe: served .html minus .git/node_modules/_attic/_reference/_release-docs)")
     for e in errors:
         print("RED:", e)
     return 1 if errors else 0
