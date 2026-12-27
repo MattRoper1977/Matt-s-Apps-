@@ -47,7 +47,7 @@ button{cursor:pointer}
 }
 .brand{display:flex;align-items:center;gap:9px;min-width:0}
 .brand svg{flex:none}
-.brand b{font-size:15px;letter-spacing:.02em}
+.brand h1{margin:0;font-weight:700;font-size:15px;letter-spacing:.02em}
 .beta{
   font-style:normal;font-family:var(--mono);font-size:8px;letter-spacing:.18em;
   text-transform:uppercase;padding:2px 5px;border:1px solid var(--amber);
@@ -146,6 +146,8 @@ input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--amber);height:26p
 .tbtn[aria-pressed="true"]{background:var(--mint);border-color:var(--mint);color:#0B1F16}
 .tbtn.play{background:var(--mint);border-color:var(--mint);color:#0B1F16}
 .clock{font-family:var(--mono);font-size:12.5px;color:var(--mint);letter-spacing:.04em;min-width:104px}
+.trackwrap{position:relative}
+#keys{position:absolute;inset:1px;pointer-events:none}
 .track{
   position:relative;height:46px;border-radius:10px;border:1px solid var(--rule);
   background:
@@ -156,7 +158,7 @@ input[type=range]{flex:1 1 auto;min-width:0;accent-color:var(--amber);height:26p
 .tick{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.08)}
 .tick b{position:absolute;top:3px;left:4px;font-family:var(--mono);font-size:9px;color:#66719A;font-weight:400}
 .kf{
-  position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border:0;padding:0;
+  position:absolute;top:50%;width:17.2px;height:17.2px;margin:-8.6px 0 0 -8.6px;border:0;padding:0;pointer-events:auto;touch-action:none;
   background:var(--amber);transform:rotate(45deg);border-radius:3px;box-shadow:0 0 0 3px rgba(11,15,30,.9)
 }
 .kf[aria-pressed="true"]{background:var(--cream);box-shadow:0 0 0 3px rgba(11,15,30,.9),0 0 0 5px var(--amber)}
@@ -324,7 +326,7 @@ body.present .resetview{bottom:110px}
       <path d="M74 22l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2-6.5-3.4-6.5 3.4 1.3-7.2-5.3-5.1 7.3-1z" fill="#F2A24A"/>
     </svg>
     <div>
-      <b>Stage &amp; Sightline Studio <i class="beta">beta</i></b>
+      <h1>Stage &amp; Sightline Studio <i class="beta">beta</i></h1>
       <span>movement &amp; sightline plot</span>
     </div>
   </div>
@@ -436,10 +438,12 @@ body.present .resetview{bottom:110px}
     </select>
   </div>
 
+  <div class="trackwrap">
   <div class="track" id="track" tabindex="0" role="slider" aria-label="Timeline position" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0">
     <div id="ticks"></div>
-    <div id="keys"></div>
     <div class="playhead" id="playhead" style="left:0"></div>
+  </div>
+  <div id="keys" role="group" aria-label="Keyframes"></div>
   </div>
 
   <div class="foot">
@@ -2261,9 +2265,9 @@ return{ok:ok,fail:fail,start:start,state:state,pref:pref}
       btn.title = 'Keyframe ' + (i + 1) + ' · ' + k.t.toFixed(1) + 's — drag to retime';
       btn.setAttribute('aria-label', 'Keyframe ' + (i + 1) + ' at ' + k.t.toFixed(1) + ' seconds');
       btn.setAttribute('aria-pressed', Math.abs(k.t - time) < 0.05 ? 'true' : 'false');
+      btn.addEventListener('click', function () { setTime(k.t); });
       btn.addEventListener('pointerdown', function (e) {
         e.stopPropagation();
-        btn.setPointerCapture(e.pointerId);
         setTime(k.t);
         var trackEl = $('track');
         var moveH = function (ev) {
@@ -2274,12 +2278,15 @@ return{ok:ok,fail:fail,start:start,state:state,pref:pref}
           renderKeys(); setTime(k.t);
         };
         var upH = function () {
-          btn.removeEventListener('pointermove', moveH);
-          btn.removeEventListener('pointerup', upH);
+          window.removeEventListener('pointermove', moveH);
+          window.removeEventListener('pointerup', upH);
+          window.removeEventListener('pointercancel', upH);
           save(); commit();
         };
-        btn.addEventListener('pointermove', moveH);
-        btn.addEventListener('pointerup', upH);
+        /* on the window, because redrawing the keyframes replaces this button mid-drag */
+        window.addEventListener('pointermove', moveH);
+        window.addEventListener('pointerup', upH);
+        window.addEventListener('pointercancel', upH);
       });
       wrap.appendChild(btn);
     });

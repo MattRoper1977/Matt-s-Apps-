@@ -17,7 +17,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -104,12 +104,12 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
       <rect x="5" y="9" width="30" height="22" rx="4" fill="#4257c4"/>
       <path d="M6 11l14 11 14-11" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div class="wm"><b>Message &amp; Email Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Message &amp; Email Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="helpB" aria-label="Help">?</button>
 </header>
-<div id="main">
+<div id="main" role="main">
  <div class="wrap">
   <div class="cols">
    <div class="col">

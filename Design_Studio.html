@@ -20,7 +20,7 @@ select{font-family:inherit;font-size:14px;border:2px solid var(--line);border-ra
 #brand{display:flex;align-items:center;gap:9px;margin-right:4px}
 #brand svg{width:30px;height:30px;flex:0 0 auto}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px;letter-spacing:.3px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px;letter-spacing:.3px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;min-width:44px}
@@ -101,7 +101,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       <circle cx="27.5" cy="27.5" r="5" fill="#ffd166"/>
       <path d="M11 27.5h7M27.5 11v7" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
     </svg>
-    <div class="wm"><b>Design Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Design Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="undoB" title="Undo" aria-label="Undo" disabled>↩<span class="lbl2"> Undo</span></button>
@@ -112,7 +112,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
   <button id="panelToggle" title="Tools panel" aria-label="Open tools panel">☰</button>
 </header>
 
-<div id="body">
+<div id="body" role="main">
   <nav id="rail" aria-label="Tools"></nav>
   <div id="stage">
     <canvas id="disp"></canvas>
@@ -818,7 +818,7 @@ function buildSizeChips(){
  var box=$("sizeChips");box.innerHTML="";
  SIZES.forEach(function(d,i){
   var b=document.createElement("button");b.className="chip"+(newSize===i?" on":"");b.textContent=d[0];
-  b.style.opacity=newTpl==="blank"?"1":"0.4";
+  b.disabled=newTpl!=="blank";
   b.onclick=function(){if(newTpl!=="blank")return;newSize=i;buildSizeChips();};
   box.appendChild(b);
  });

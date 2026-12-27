@@ -17,7 +17,7 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -29,8 +29,8 @@ button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .chip.on{background:var(--accSoft);box-shadow:inset 0 0 0 2px var(--acc)}
 #prompt{font-size:24px;line-height:1.7;font-family:"Consolas",Menlo,monospace;letter-spacing:.5px;word-spacing:3px;user-select:none}
 #prompt .ch{border-radius:3px;padding:1px 0}
-#prompt .ch.done{color:var(--good)}
-#prompt .ch.wrong{color:#fff;background:var(--bad);border-radius:3px}
+#prompt .ch.done{color:#117a37}
+#prompt .ch.wrong{color:#fff;background:#b93c36;border-radius:3px}
 #prompt .ch.cur{background:var(--accSoft);box-shadow:0 2px 0 var(--acc)}
 #hidden-input{position:absolute;opacity:0;pointer-events:none;left:-9999px}
 .tapHint{font-size:13px;color:var(--mut);margin-top:10px}
@@ -106,13 +106,13 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
       <rect x="8" y="16" width="4" height="4" rx="1" fill="#fff"/><rect x="15" y="16" width="4" height="4" rx="1" fill="#fff"/><rect x="22" y="16" width="4" height="4" rx="1" fill="#fff"/><rect x="29" y="16" width="3" height="4" rx="1" fill="#fff"/>
       <rect x="12" y="24" width="16" height="4" rx="2" fill="#fff"/>
     </svg>
-    <div class="wm"><b>Typing Tutor</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Typing Tutor</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="kbToggle">⌨ Keys: on</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
-<div id="main">
+<div id="main" role="main">
  <div class="wrap">
   <div class="card">
    <div class="lvlRow">
@@ -163,7 +163,7 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
     <h3>How to use Typing Tutor</h3>
     <ol>
       <li>Pick a <b>level</b> — start with the <b>home row</b> (the keys your fingers rest on).</li>
-      <li>Type what you see. Correct letters turn <span style="color:var(--good);font-weight:800">green</span>, mistakes turn <span style="color:var(--bad);font-weight:800">red</span>.</li>
+      <li>Type what you see. Correct letters turn <span style="color:#117a37;font-weight:800">green</span>, mistakes turn <span style="color:#b93c36;font-weight:800">red</span>.</li>
       <li>The on-screen keyboard lights up the next key, colour-coded by which hand to use. Turn it off once you're confident.</li>
       <li>Finish the line to see your <b>words-per-minute</b> and <b>accuracy</b>.</li>
     </ol>

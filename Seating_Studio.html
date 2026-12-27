@@ -18,7 +18,7 @@ button:disabled{opacity:.4;cursor:default}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -77,7 +77,7 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
       <rect x="5" y="26" width="11" height="8" rx="2" fill="#a784f0"/><rect x="24" y="26" width="11" height="8" rx="2" fill="#a784f0"/>
       <rect x="13" y="5" width="14" height="4" rx="2" fill="#15203a"/>
     </svg>
-    <div class="wm"><b>Seating Plan Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Seating Plan Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="exportB" class="primary">⬇<span class="lbl2"> Save</span></button>
@@ -97,7 +97,7 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
    <button class="tbtn" id="clearSeatsB">↺ Clear seats</button>
   </div>
 </div>
-<div id="stageWrap"><div id="room"><div id="board">FRONT</div></div></div>
+<div id="stageWrap" role="main" tabindex="0" aria-label="Room plan"><div id="room"><div id="board">FRONT</div></div></div>
 <div id="palette">
   <h3>Unseated pupils — tap a pupil then tap a desk (or drag)</h3>
   <div id="unseated"></div>
@@ -115,8 +115,8 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
     </div>
     <label>Or set your own grid</label>
     <div style="display:flex;gap:8px;align-items:center">
-      <input type="text" id="cols" inputmode="numeric" value="5" style="width:64px;text-align:center"> columns ×
-      <input type="text" id="rows" inputmode="numeric" value="4" style="width:64px;text-align:center"> rows
+      <input type="text" id="cols" aria-label="Columns of desks" inputmode="numeric" value="5" style="width:64px;text-align:center"> columns ×
+      <input type="text" id="rows" aria-label="Rows of desks" inputmode="numeric" value="4" style="width:64px;text-align:center"> rows
       <button class="tbtn" id="makeGridB">Make</button>
     </div>
     <div class="tips">Making a new layout keeps any pupils already seated where it can.</div>
@@ -137,7 +137,7 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
   <div class="sheet">
     <h3>Keep apart</h3>
     <p style="font-size:13px;color:var(--mut);margin:0">Pick two pupils who shouldn't sit next to each other. They'll flash red if placed side by side.</p>
-    <div class="pairPick"><select id="pairA"></select><select id="pairB"></select><button class="tbtn" id="addPairB">＋ Add</button></div>
+    <div class="pairPick"><select id="pairA" aria-label="First pupil"></select><select id="pairB" aria-label="Second pupil"></select><button class="tbtn" id="addPairB">＋ Add</button></div>
     <div id="pairList" style="margin-top:8px"></div>
     <div class="acts"><button id="keepClose" class="primary">Done</button></div>
   </div>

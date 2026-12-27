@@ -17,7 +17,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -66,14 +66,14 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
       <path d="M7 33V7" stroke="#137a63" stroke-width="3" stroke-linecap="round"/><path d="M7 33h26" stroke="#137a63" stroke-width="3" stroke-linecap="round"/>
       <rect x="12" y="22" width="5" height="8" fill="#137a63"/><rect x="20" y="16" width="5" height="14" fill="#2f9e8f"/><rect x="28" y="11" width="5" height="19" fill="#5fd0a0"/>
     </svg>
-    <div class="wm"><b>Graph &amp; Data Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Graph &amp; Data Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="sampleB" title="Load example data">📊 Example</button>
   <button id="exportB" class="primary">⬇ Save chart</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
-<div id="body">
+<div id="body" role="main">
  <div id="left">
   <div class="card">
    <h3>Chart type</h3>
@@ -99,7 +99,7 @@ input[type=text],select{font-family:inherit;font-size:14px;border:2px solid var(
    <div class="row" style="margin-top:9px"><button id="addRowB" class="chip">＋ Add row</button><button id="clearB" class="chip">Clear</button></div>
   </div>
  </div>
- <div id="right">
+ <div id="right" tabindex="0" role="group" aria-label="Chart and settings">
   <div id="chartWrap"><canvas id="chart" width="900" height="560"></canvas></div>
   <div class="card" id="statsCard" style="margin-top:12px">
    <h3>What the numbers say</h3>

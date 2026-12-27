@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Now / Next Board — Made by Matt</title>
 <style>
-:root{--ink:#15203a;--acc:#2f9e8f;--accSoft:#d6f0eb;--stage:#eef3f2;--panel:#fff;--line:#d8dde6;--mut:#5b6678;--now:#2f7fe8;--next:#f0a226;--then:#9b8cf0;--shadow:0 6px 18px rgba(21,32,58,.13)}
+:root{--ink:#15203a;--acc:#2f9e8f;--accSoft:#d6f0eb;--stage:#eef3f2;--panel:#fff;--line:#d8dde6;--mut:#5b6678;--now:#2467c4;--next:#f0a226;--then:#9b8cf0;--shadow:0 6px 18px rgba(21,32,58,.13)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--stage);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
@@ -18,27 +18,27 @@ button:disabled{opacity:.4;cursor:default}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none;min-width:46px}
-#top button.primary{background:var(--acc);color:#06302a}
+#top button.primary{background:var(--acc);color:#04211d}
 #board{flex:1;min-height:0;display:flex;gap:18px;padding:22px;align-items:stretch;justify-content:center}
 .slot{flex:1;max-width:420px;background:var(--panel);border-radius:22px;box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;border:4px solid transparent;position:relative}
 .slot .cap{font-size:clamp(18px,3vw,26px);font-weight:900;text-transform:uppercase;letter-spacing:2px;padding:14px;text-align:center;color:#fff}
 .slot.now{border-color:var(--now)}.slot.now .cap{background:var(--now)}
-.slot.next{border-color:var(--next)}.slot.next .cap{background:var(--next)}
-.slot.then{border-color:var(--then)}.slot.then .cap{background:var(--then)}
+.slot.next{border-color:var(--next)}.slot.next .cap{color:#15203a;background:var(--next)}
+.slot.then{border-color:var(--then)}.slot.then .cap{color:#15203a;background:var(--then)}
 .slot .body{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:18px;cursor:pointer;text-align:center}
 .slot .emoji{font-size:clamp(64px,16vw,140px);line-height:1}
 .slot .label{font-size:clamp(20px,4vw,34px);font-weight:800;line-height:1.2}
-.slot .ph{color:#aab2c2;font-size:16px;font-weight:700}
+.slot .ph{color:#5b6678;font-size:16px;font-weight:700}
 .slot .done{position:absolute;inset:0;background:rgba(47,158,143,.93);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:clamp(24px,5vw,40px);font-weight:900}
 .slot.complete .done{display:flex}
 .slot .doneTick{font-size:80px}
 #controls{flex:0 0 auto;background:var(--panel);border-top:1px solid var(--line);padding:11px 14px;display:flex;gap:9px;align-items:center;justify-content:center;flex-wrap:wrap}
 #controls button{min-height:50px;font-size:15px}
-#doneNowB{background:var(--acc);color:#06302a;min-width:170px}
+#doneNowB{background:var(--acc);color:#04211d;min-width:170px}
 .threeChip{border-radius:999px;background:#eef1f7;min-height:42px;padding:0 15px;box-shadow:none}
 .threeChip.on{background:var(--accSoft);box-shadow:inset 0 0 0 2px var(--acc)}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
@@ -56,7 +56,7 @@ button:disabled{opacity:.4;cursor:default}
 .preset .pe{font-size:30px}
 .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
 .acts button{flex:1;min-width:120px}
-.acts .primary{background:var(--acc);color:#06302a}
+.acts .primary{background:var(--acc);color:#04211d}
 #toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;display:none;z-index:80;max-width:92vw;text-align:center;box-shadow:var(--shadow)}
 @media (max-width:720px){#board{flex-direction:column;padding:12px;gap:12px}.slot .emoji{font-size:64px}.slot .body{flex-direction:row;gap:18px}.slot .label{font-size:24px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}}
@@ -107,7 +107,7 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
       <rect x="4" y="9" width="15" height="22" rx="3" fill="#2f7fe8"/><rect x="21" y="9" width="15" height="22" rx="3" fill="#f0a226"/>
       <path d="M9 20l3 3 4-6M26 20l3 3 4-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div class="wm"><b>Now / Next Board</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Now / Next Board</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="twoB" class="primary" title="Show Now + Next">2</button>
@@ -115,7 +115,7 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
   <button id="helpB" aria-label="Help">?</button>
 </header>
 
-<div id="board"></div>
+<div id="board" role="main"></div>
 
 <div id="controls">
   <button id="doneNowB">✓ Now is done →</button>

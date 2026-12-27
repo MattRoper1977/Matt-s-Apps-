@@ -20,7 +20,7 @@ input[type=text],textarea{background:#0d1117;color:var(--ink);border:2px solid v
 #brand{display:flex;align-items:center;gap:9px;margin-right:4px}
 #brand svg{width:30px;height:30px;flex:0 0 auto}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px;letter-spacing:.3px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px;letter-spacing:.3px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;color:var(--mut);font-weight:700}
 #top .sp{flex:1}
 #top button.primary{background:var(--acc);color:var(--accInk)}
@@ -108,7 +108,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       <path d="M27 17l10-6v18l-10-6z" fill="#f0a226"/>
       <circle cx="11" cy="16" r="2.6" fill="#101319"/><circle cx="19" cy="16" r="2.6" fill="#101319"/>
     </svg>
-    <div class="wm"><b>Video Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Video Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="undoB" title="Undo" aria-label="Undo" disabled>↩<span class="lbl2"> Undo</span></button>
@@ -119,7 +119,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
   <button id="panelToggle" title="Inspector" aria-label="Open inspector">☰</button>
 </header>
 
-<div id="body">
+<div id="body" role="main">
   <div id="main">
     <div id="viewer">
       <canvas id="cv"></canvas>
@@ -136,7 +136,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
         <button id="addB">🎞 Add clips &amp; photos</button>
         <button id="titleB">🅣 Title card</button>
       </div>
-      <div id="tl" aria-label="Timeline"></div>
+      <div id="tl" role="group" aria-label="Timeline"></div>
     </div>
   </div>
 

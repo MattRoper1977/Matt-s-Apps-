@@ -18,7 +18,7 @@ button:disabled{opacity:.4;cursor:default}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -33,7 +33,7 @@ button:disabled{opacity:.4;cursor:default}
 .panel{position:absolute;overflow:hidden;background:#dde3ea;border:3px solid #15203a;border-radius:4px}
 .panel .bg{position:absolute;inset:0;background-size:cover;background-position:center}
 .panel.sel{outline:3px solid #2f7fe8;outline-offset:2px}
-.panelHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#8b97ad;font-size:12px;font-weight:700;text-align:center;pointer-events:none;padding:6px}
+.panelHint{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#414b5e;font-size:12px;font-weight:700;text-align:center;pointer-events:none;padding:6px}
 .layer{position:absolute;cursor:move;touch-action:none;user-select:none}
 .layer.sel{outline:2px dashed #2f7fe8;outline-offset:3px}
 .bubble{background:#fff;border:3px solid #15203a;padding:9px 12px;font-weight:700;font-size:15px;line-height:1.25;text-align:center;position:relative}
@@ -85,7 +85,7 @@ button:disabled{opacity:.4;cursor:default}
       <rect x="5" y="21" width="14" height="14" rx="2" fill="#5fd0a0"/>
       <path d="M21 22h13v9l-3-2h-10z" fill="#fff" stroke="#15203a" stroke-width="1.6"/>
     </svg>
-    <div class="wm"><b>Comic Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Comic Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="newB" title="New comic">✦<span class="lbl2"> New</span></button>
@@ -115,7 +115,7 @@ button:disabled{opacity:.4;cursor:default}
   </div>
 </div>
 
-<div id="stageWrap"><div id="page"></div></div>
+<div id="stageWrap" role="main"><div id="page"></div></div>
 
 <div class="modal" id="layoutModal">
   <div class="sheet">

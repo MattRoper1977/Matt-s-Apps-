@@ -18,7 +18,7 @@ button:disabled{opacity:.45;cursor:default}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -86,7 +86,7 @@ button:disabled{opacity:.45;cursor:default}
       <path d="M20 19v15L7 26.5v-15z" fill="#4f8f24"/>
       <path d="M16 14l4 2.3v4.6l-4-2.3z" fill="#10250a" opacity=".7"/>
     </svg>
-    <div class="wm"><b>Craft Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Craft Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="lvlB">🗺<span class="lbl2"> Levels</span></button>
@@ -95,7 +95,7 @@ button:disabled{opacity:.45;cursor:default}
   <button id="helpB" aria-label="Help">?</button>
 </header>
 
-<div id="body">
+<div id="body" role="main">
   <div id="left">
     <div id="worldWrap"><canvas id="world" width="900" height="640"></canvas><div id="msg"></div></div>
   </div>

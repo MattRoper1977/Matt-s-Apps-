@@ -18,7 +18,7 @@ button:disabled{opacity:.4;cursor:default}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -128,13 +128,13 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
       <rect x="6" y="10" width="22" height="16" rx="3" fill="#93b4f5"/><rect x="11" y="14" width="22" height="16" rx="3" fill="#2563eb"/>
       <path d="M16 22l3 3 6-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div class="wm"><b>Flashcards &amp; Quiz</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Flashcards &amp; Quiz</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="homeB" title="My decks" class="hidden">⌂</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
-<div id="main">
+<div id="main" role="main">
 
  <div class="wrap" id="decksView">
   <div class="card">

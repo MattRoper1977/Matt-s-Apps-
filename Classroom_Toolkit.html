@@ -18,12 +18,12 @@ button:disabled{opacity:.4;cursor:default}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none;min-width:46px}
 #tabs{display:flex;gap:5px;padding:8px 10px 0;flex:0 0 auto;overflow-x:auto;background:var(--stage)}
-#tabs button{flex:1;min-height:44px;font-size:13.5px;border-radius:12px 12px 0 0;background:#dde3ea;box-shadow:none;color:#5b6678;white-space:nowrap;min-width:96px}
+#tabs button{flex:1;min-height:44px;font-size:13.5px;border-radius:12px 12px 0 0;background:#dde3ea;box-shadow:none;color:#4e586a;white-space:nowrap;min-width:96px}
 #tabs button.on{background:var(--panel);color:var(--ink);font-weight:800}
 #main{flex:1;min-height:0;overflow-y:auto;background:var(--panel);padding:18px}
 .wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -83,7 +83,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
       <circle cx="20" cy="20" r="15" fill="none" stroke="#c2410c" stroke-width="3"/>
       <path d="M20 11v9l6 4" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div class="wm"><b>Classroom Toolkit</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Classroom Toolkit</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="fsB" title="Full screen">⛶</button>
@@ -95,7 +95,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
   <button id="tabGroups">👥 Groups</button>
   <button id="tabNoise">📊 Noise</button>
 </div>
-<div id="main">
+<div id="main" role="main">
 
  <div class="wrap" id="secPick">
   <div class="card">
@@ -158,7 +158,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
    </div>
    <div class="row">
     <span class="note" style="margin:0" id="grpValLab">People per group:</span>
-    <input type="text" id="grpVal" inputmode="numeric" value="3" style="width:70px;text-align:center">
+    <input type="text" id="grpVal" aria-label="Number for the groups" inputmode="numeric" value="3" style="width:70px;text-align:center">
     <button id="makeGroupsB" class="go">👥 Make groups</button>
     <button id="reshuffleB" class="chip hidden">🔀 Reshuffle</button>
    </div>
@@ -174,7 +174,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
    <div class="row" style="margin-top:11px;justify-content:center">
     <button id="noiseB" class="big go" style="min-width:160px">▶ Start meter</button>
    </div>
-   <div class="row" style="justify-content:center"><span class="note" style="margin:0">Sensitivity</span><input type="range" id="senR" min="1" max="10" value="5" style="width:140px;accent-color:var(--acc)"></div>
+   <div class="row" style="justify-content:center"><span class="note" style="margin:0">Sensitivity</span><input type="range" id="senR" aria-label="Sensitivity" min="1" max="10" value="5" style="width:140px;accent-color:var(--acc)"></div>
    <div class="note">Green = working volume, amber = getting loud, red = too loud. Visual only — no sound, no recording.</div>
   </div>
  </div>

@@ -18,7 +18,7 @@ button:disabled{opacity:.4;cursor:default}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -101,7 +101,7 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
       <circle cx="20" cy="20" r="6" fill="#7c3aed"/><circle cx="8" cy="9" r="4" fill="#a784f0"/><circle cx="32" cy="11" r="4" fill="#a784f0"/><circle cx="9" cy="31" r="4" fill="#a784f0"/><circle cx="31" cy="31" r="4" fill="#a784f0"/>
       <path d="M20 20L8 9M20 20l12-9M20 20L9 31m11-11l11 11" stroke="#c9b6f3" stroke-width="2"/>
     </svg>
-    <div class="wm"><b>Mind-Map Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Mind-Map Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="addB" class="primary">＋ Idea</button>
@@ -115,7 +115,7 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
   <button class="tbtn" id="linkB">🔗 Link two</button>
   <button class="tbtn" id="clearB">🧹 Clear</button>
 </div>
-<div id="canvasWrap">
+<div id="canvasWrap" role="main">
   <svg id="svg"></svg>
   <!-- nodes are absolutely-positioned divs added here -->
 </div>

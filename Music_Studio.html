@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Music Studio — Made by Matt</title>
 <style>
-:root{--ink:#15203a;--acc:#e8516f;--accSoft:#fcdfe6;--bg:#161b28;--panel:#202840;--panel2:#2a3450;--panel3:#323d5e;--line:#3a4663;--mut:#9aa6c0;--txt:#eef1f7;--shadow:0 6px 18px rgba(0,0,0,.34)}
+:root{--ink:#15203a;--acc:#c6455f;--accSoft:#fcdfe6;--bg:#161b28;--panel:#202840;--panel2:#2a3450;--panel3:#323d5e;--line:#3a4663;--mut:#9aa6c0;--txt:#eef1f7;--shadow:0 6px 18px rgba(0,0,0,.34)}
 body.light{--bg:#eef1f5;--panel:#fff;--panel2:#f1f3f8;--panel3:#e6eaf2;--line:#dde2ea;--mut:#5b6678;--txt:#15203a;--shadow:0 6px 18px rgba(21,32,58,.12)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
@@ -22,7 +22,7 @@ select{background:var(--panel2);color:var(--txt);border:0;border-radius:8px;min-
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;color:var(--mut);font-weight:700}
 #top .sp{flex:1}
 #top button.primary{background:var(--acc);color:#fff}
@@ -97,7 +97,7 @@ body.light .chip.on{color:#7a1f33}
       <circle cx="13" cy="29" r="5.5" fill="#e8516f"/><circle cx="29" cy="25" r="5.5" fill="#e8516f"/>
       <path d="M18.5 29V11l16-3v18" fill="none" stroke="#e8516f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
-    <div class="wm"><b>Music Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Music Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="themeB" title="Light / dark">🌗</button>
@@ -128,7 +128,7 @@ body.light .chip.on{color:#7a1f33}
   <div class="ctl"><label>Master</label><input type="range" id="masterR" aria-label="Master volume" min="0" max="100" value="80"><span class="val" id="masterV">80</span></div>
 </div>
 
-<div id="main">
+<div id="main" role="main">
   <div id="tracksHost"></div>
   <div id="songPanel">
     <h3>Song — chain your patterns into a full track</h3>
