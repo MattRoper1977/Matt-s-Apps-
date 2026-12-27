@@ -4124,7 +4124,8 @@ DECEMBER_CORRECTIONS_SHA256 = {
     "Comic_Studio.html": "4277322525ea4f62ba5839bd79c955f124d2f7a6654349186942fe04496c0f1e",
     "Design_Studio.html": "85b30a6724e302d3854b0059326527ac91591a59405a2b2bc754778302def431",
     "Feelings_Checkin.html": "fac3a8ddab49c3055f61de991bd72dc04ad46f89401f190a846e0e2b6a364fc0",
-    "FieldOps_Teacher_Studio.html": "7b6534954fe76cab82b59ccaf9cf7ad1c23135e40aca7b41129a94138d4f15b3",
+    # Reviewed again 27 Dec 2026: only the four lab addresses change, to the ones October moved them to.
+    "FieldOps_Teacher_Studio.html": "e32a722c46d979a1cea5ce0b13cd58516cb1857c127301b8117c7fba5ddf8f1d",
     "Graph_Studio.html": "7f4b4003c03b044ba570951c68c675f8ae9b5aaf37a18b17c3f1357485234102",
     "LundyLoop_Professional_OS.html": "99eb12dcb789dc93b54e99a9468c80b2c52dacdddfe8a5318d7e16bccf4b72a7",
     "LundyLoop_Professional_OS/LundyLoop_PRO_Participation_Operating_System.html": "20aa04fe6150322e91998d31ad88dd2c458f33fd1401f7dc47034f6973c5b327",
