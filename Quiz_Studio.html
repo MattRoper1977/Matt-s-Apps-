@@ -490,9 +490,9 @@ function renderCardEditor(){
  d.cards.forEach(function(c,i){
   var row=document.createElement("div");row.className="editRow";
   var wrap=document.createElement("div");wrap.style.flex="1";
-  var t=document.createElement("textarea");t.rows=1;t.value=c.term;t.placeholder="Term / question";t.style.marginBottom="6px";
+  var t=document.createElement("textarea");t.rows=1;t.value=c.term;t.placeholder="Term / question";t.setAttribute("aria-label","Term or question");t.style.marginBottom="6px";
   t.addEventListener("input",function(){c.term=t.value;persist();updateDeckStat();});
-  var df=document.createElement("textarea");df.rows=1;df.value=c.def;df.placeholder="Meaning / answer";
+  var df=document.createElement("textarea");df.rows=1;df.value=c.def;df.placeholder="Meaning / answer";df.setAttribute("aria-label","Meaning or answer");
   df.addEventListener("input",function(){c.def=df.value;persist();updateDeckStat();});
   wrap.appendChild(t);wrap.appendChild(df);
   var del=document.createElement("button");del.className="del";del.textContent="×";
@@ -585,8 +585,8 @@ function answerQuiz(btn,opt){
   if(b.textContent===quizCur.answer)b.classList.add("correct");
   else if(b===btn)b.classList.add("wrong");
  });
- if(correct){quizScore++;$("qFeedback").style.color="var(--good)";$("qFeedback").textContent="✓ Correct!";}
- else{$("qFeedback").style.color="var(--bad)";$("qFeedback").textContent="The answer is: "+quizCur.answer;}
+ if(correct){quizScore++;$("qFeedback").style.color="#117b38";$("qFeedback").textContent="✓ Correct!";}
+ else{$("qFeedback").style.color="#b74540";$("qFeedback").textContent="The answer is: "+quizCur.answer;}
  $("qNextB").classList.remove("hidden");
 }
 function endQuiz(){

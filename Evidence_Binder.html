@@ -115,13 +115,13 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
    <h3>Tag <span id="pendCount"></span></h3>
    <div id="pendStrip"></div>
    <label class="lbl" style="display:block;margin-top:8px">Unit</label>
-   <select id="unitSel"></select>
+   <select id="unitSel" aria-label="Unit"></select>
    <label class="lbl" style="display:block;margin-top:10px">Outcomes shown in this work</label>
    <div class="chips" id="outChips"></div>
    <label class="lbl" style="display:block;margin-top:10px">Pupils</label>
    <div class="chips" id="pupChips"></div>
    <label class="lbl" style="display:block;margin-top:10px">Note (optional)</label>
-   <input type="text" id="noteIn" maxlength="140" placeholder="e.g. plotted the bearing unaided">
+   <input type="text" id="noteIn" aria-label="Note (optional)" maxlength="140" placeholder="e.g. plotted the bearing unaided">
    <div class="acts">
     <button id="tagCancel">Cancel</button>
     <button class="primary" id="tagSave">Save evidence ✓</button>
@@ -169,8 +169,8 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
    <h3>Units &amp; outcomes</h3>
    <select id="suUnit" aria-label="Unit"></select>
    <div class="row" style="margin-top:9px">
-    <input type="text" id="suName" placeholder="Unit name" style="flex:2;min-width:150px">
-    <input type="text" id="suCode" placeholder="AQA code" style="flex:1;min-width:90px">
+    <input type="text" id="suName" aria-label="Unit name" placeholder="Unit name" style="flex:2;min-width:150px">
+    <input type="text" id="suCode" aria-label="Unit code" placeholder="AQA code" style="flex:1;min-width:90px">
    </div>
    <label class="lbl" style="display:block;margin-top:10px">Outcomes (one per line — paste from the unit spec)</label>
    <textarea id="suOuts" aria-label="Outcomes, one per line" rows="6"></textarea>
@@ -189,8 +189,8 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
   </div>
   <div class="card">
    <h3>Teacher &amp; school</h3>
-   <input type="text" id="suTeacher" placeholder="Teacher name (appears on portfolios)">
-   <input type="text" id="suSchool" style="margin-top:8px" placeholder="School name">
+   <input type="text" id="suTeacher" aria-label="Teacher name" placeholder="Teacher name (appears on portfolios)">
+   <input type="text" id="suSchool" aria-label="School name" style="margin-top:8px" placeholder="School name">
    <div class="acts"><button class="primary" id="suMetaSaveB">Save</button></div>
   </div>
   <div class="card">
@@ -249,9 +249,9 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="camFile" accept="image/*" capture="environment" multiple hidden>
-<input type="file" id="picFile" accept="image/*" multiple hidden>
-<input type="file" id="zipFile" accept=".zip" hidden>
+<input type="file" id="camFile" aria-label="Take a photo" accept="image/*" capture="environment" multiple hidden>
+<input type="file" id="picFile" aria-label="Choose photos" accept="image/*" multiple hidden>
+<input type="file" id="zipFile" aria-label="Choose a backup file" accept=".zip" hidden>
 
 <script id="app">
 "use strict";

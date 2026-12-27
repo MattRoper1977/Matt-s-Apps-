@@ -240,6 +240,7 @@ function pickZone(z){
 
 /* step 3 — strategies */
 function gotoStrats(){
+ if(!curZone)return; /* back was pressed before the short pause ended */
  var Z=ZONES[curZone];
  $("stratHeadline").textContent=curFeel?("Feeling "+curFeel[1].toLowerCase()+"? Let's try…"):"Some things that might help";
  $("stratSub").textContent=Z.sub;

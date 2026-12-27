@@ -43,7 +43,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
 #pickSub{font-size:15px;color:var(--mut);font-weight:700}
 .tagWrap{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .nameTag{background:#eef1f7;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700}
-.nameTag.used{opacity:.4;text-decoration:line-through}
+.nameTag.used{background:#f5f7fa;color:#5b6678;font-weight:400;text-decoration:line-through}
 /* timer */
 #timerStage{display:flex;flex-direction:column;align-items:center;gap:14px}
 #ringWrap{position:relative;width:min(70vw,300px);height:min(70vw,300px)}
@@ -113,7 +113,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
   </div>
   <div class="card">
    <h3>Class list</h3>
-   <textarea id="pickNames" rows="5" placeholder="One name per line"></textarea>
+   <textarea id="pickNames" aria-label="Class list, one name per line" rows="5" placeholder="One name per line"></textarea>
    <div class="tagWrap" id="pickTags"></div>
    <div class="note">Fair picking — when “no repeats” is on, everyone gets a turn before anyone repeats. No winners or losers, just whose turn it is.</div>
   </div>
@@ -136,7 +136,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
     </div>
     <div class="row" style="justify-content:center">
      <span class="note" style="margin:0">Custom:</span>
-     <input type="text" id="customMin" inputmode="numeric" placeholder="min" style="width:70px;text-align:center">
+     <input type="text" id="customMin" aria-label="Custom time in minutes" inputmode="numeric" placeholder="min" style="width:70px;text-align:center">
      <button class="chip" id="setCustomB">Set</button>
     </div>
     <div class="row" style="justify-content:center;margin-top:6px">
@@ -151,7 +151,7 @@ textarea,input[type=text]{width:100%;border:2px solid var(--line);border-radius:
  <div class="wrap hidden" id="secGroups">
   <div class="card">
    <h3>Make groups</h3>
-   <textarea id="grpNames" rows="5" placeholder="One name per line"></textarea>
+   <textarea id="grpNames" aria-label="Names for the groups, one per line" rows="5" placeholder="One name per line"></textarea>
    <div class="row" style="margin-top:9px">
     <span class="chip on" id="byCountChip">By group size</span>
     <span class="chip" id="byNumChip">By number of groups</span>

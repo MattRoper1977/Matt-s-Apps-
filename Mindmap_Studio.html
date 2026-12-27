@@ -123,7 +123,7 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
 <div class="modal" id="textModal">
   <div class="sheet">
     <h3 id="textTitle">Idea</h3>
-    <input type="text" id="textInput" placeholder="Type your idea…" maxlength="60">
+    <input type="text" id="textInput" aria-label="Your idea" placeholder="Type your idea…" maxlength="60">
     <div class="acts"><button id="textCancel">Cancel</button><button class="primary" id="textOk">OK</button></div>
   </div>
 </div>
@@ -228,6 +228,8 @@ function darken(bg,f){
 /* ===================== state ===================== */
 var nodes=[],links=[],sel=null,linkMode=false,linkFrom=null,pendColor="#ede4fc";
 var PALETTE=["#ede4fc","#dbeafe","#dcfce7","#fef9c3","#fde2e4","#fed7aa","#cffafe","#e2e8f0","#7c3aed","#2563eb","#15803d","#b45309"];
+/* the same colours in words, for screen readers and tooltips */
+var COLOUR_NAMES={"#ede4fc":"Pale purple","#dbeafe":"Pale blue","#dcfce7":"Pale green","#fef9c3":"Pale yellow","#fde2e4":"Pale pink","#fed7aa":"Pale orange","#cffafe":"Pale aqua","#e2e8f0":"Pale grey","#7c3aed":"Purple","#2563eb":"Blue","#15803d":"Green","#b45309":"Brown"};
 var toastT=null,textCb=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2400);}
 function busy(m){var b=$("busy");if(m){$("busyMsg").textContent=m;b.classList.add("open");}else b.classList.remove("open");}
@@ -384,7 +386,7 @@ function init(){
  $("colourB").onclick=function(){
   var box=$("swatchList");box.innerHTML="";
   PALETTE.forEach(function(col){
-   var b=document.createElement("button");b.className="sw"+((sel&&nodeById(nodes,sel)&&nodeById(nodes,sel).color===col)||(!sel&&pendColor===col)?" on":"");b.style.background=col;
+   var b=document.createElement("button");b.className="sw"+((sel&&nodeById(nodes,sel)&&nodeById(nodes,sel).color===col)||(!sel&&pendColor===col)?" on":"");b.style.background=col;b.title=COLOUR_NAMES[col];b.setAttribute("aria-label",COLOUR_NAMES[col]);
    b.onclick=function(){
     if(sel){var n=nodeById(nodes,sel);if(n){n.color=col;}}
     pendColor=col;render();persist();

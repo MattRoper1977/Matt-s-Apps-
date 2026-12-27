@@ -154,12 +154,12 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
         <div id="ciBody" class="hidden">
           <div id="trimWrap">
             <div class="sub">Trim</div>
-            <div class="row"><span class="lbl">Start</span><input type="range" id="trimInR" min="0" max="10" step="0.1" value="0"><span class="valbox" id="trimInV">0.0s</span></div>
-            <div class="row"><span class="lbl">End</span><input type="range" id="trimOutR" min="0" max="10" step="0.1" value="10"><span class="valbox" id="trimOutV">10.0s</span></div>
+            <div class="row"><span class="lbl">Start</span><input type="range" id="trimInR" aria-label="Start of clip" min="0" max="10" step="0.1" value="0"><span class="valbox" id="trimInV">0.0s</span></div>
+            <div class="row"><span class="lbl">End</span><input type="range" id="trimOutR" aria-label="End of clip" min="0" max="10" step="0.1" value="10"><span class="valbox" id="trimOutV">10.0s</span></div>
           </div>
           <div id="durWrap">
             <div class="sub">On screen for</div>
-            <div class="row"><input type="range" id="durR" min="1" max="15" step="0.5" value="4"><span class="valbox" id="durV">4.0s</span></div>
+            <div class="row"><input type="range" id="durR" aria-label="How long it shows, in seconds" min="1" max="15" step="0.5" value="4"><span class="valbox" id="durV">4.0s</span></div>
             <div class="chips" id="kbWrap" style="margin-top:8px"><button class="chip" id="kbChip">🔍 Slow zoom</button></div>
           </div>
           <div id="titleWrap">
@@ -184,7 +184,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
           </div>
           <div id="volWrap">
             <div class="sub">Clip sound</div>
-            <div class="row"><input type="range" id="volR" min="0" max="100" value="100"><span class="valbox" id="volV">100</span><button class="chip" id="muteChip">🔇 Mute</button></div>
+            <div class="row"><input type="range" id="volR" aria-label="Clip volume" min="0" max="100" value="100"><span class="valbox" id="volV">100</span><button class="chip" id="muteChip">🔇 Mute</button></div>
           </div>
           <div class="sub">Into next clip</div>
           <div class="chips" id="transChips"></div>
@@ -203,7 +203,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
         <div class="list" id="textList"></div>
         <div id="textEd" class="hidden">
           <div class="sub">Words</div>
-          <textarea id="txtArea" rows="2"></textarea>
+          <textarea id="txtArea" aria-label="Words on screen" rows="2"></textarea>
           <div class="sub">Size</div>
           <div class="seg" id="sizeSeg"><button data-s="s">Small</button><button data-s="m" class="on">Medium</button><button data-s="l">Large</button></div>
           <div class="sub">Position</div>
@@ -226,7 +226,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
         <button class="wideB" id="musicAddB">♫ Add music file</button>
         <div id="musicRow" class="hidden">
           <div class="note" id="musicName"></div>
-          <div class="row"><span class="lbl">Volume</span><input type="range" id="musicVolR" min="0" max="100" value="70"><span class="valbox" id="musicVolV">70</span></div>
+          <div class="row"><span class="lbl">Volume</span><input type="range" id="musicVolR" aria-label="Music volume" min="0" max="100" value="70"><span class="valbox" id="musicVolV">70</span></div>
           <div class="chips" style="margin-top:8px">
             <button class="chip on" id="fadeChip">〰 Fade in/out</button>
             <button class="chip on" id="loopChip">🔁 Loop</button>
@@ -299,8 +299,8 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 </div>
 
 <div id="toast" role="status"></div>
-<input type="file" id="mediaFile" accept="video/*,image/*" multiple hidden>
-<input type="file" id="musicFile" accept="audio/*" hidden>
+<input type="file" id="mediaFile" aria-label="Choose videos or pictures" accept="video/*,image/*" multiple hidden>
+<input type="file" id="musicFile" aria-label="Choose music" accept="audio/*" hidden>
 
 <script id="app">
 "use strict";

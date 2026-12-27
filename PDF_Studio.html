@@ -148,7 +148,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 
 <main id="editView">
   <nav id="rail" aria-label="Tools"></nav>
-  <div id="stage">
+  <div id="stage" tabindex="0" role="group" aria-label="Page view">
     <div id="wrap">
       <canvas id="base"></canvas>
       <canvas id="ink"></canvas>
@@ -274,7 +274,7 @@ var ICONS={
  cross:{segs:[["M",24,24],["L",76,76],["M",76,24],["L",24,76]],stroke:"#dc2626",w:14},
  star:{segs:starSegs(),fill:"#f59e0b"}
 };
-var BADGES=[["WWW","#16a34a"],["EBI","#ea580c"],["VF","#2563eb"],["Great work!","#16a34a"],["Check this","#d97706"],["Seen","#64748b"]];
+var BADGES=[["WWW","#12853c"],["EBI","#c84b0a"],["VF","#2563eb"],["Great work!","#12853c"],["Check this","#ae5f05"],["Seen","#64748b"]];
 function rrSegs(x,y,w,h,r){return[["M",x+r,y],["L",x+w-r,y],["Q",x+w,y,x+w,y+r],["L",x+w,y+h-r],["Q",x+w,y+h,x+w-r,y+h],["L",x+r,y+h],["Q",x,y+h,x,y+h-r],["L",x,y+r],["Q",x,y,x+r,y],["Z"]];}
 var mCv=document.createElement("canvas"),mCtx=mCv.getContext("2d");
 function measure(text,size,bold){
