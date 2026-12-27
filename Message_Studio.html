@@ -137,7 +137,7 @@ try{window.addEventListener("storage",function(e){if(!e.key||e.key===K)apply()})
       <button id="openMailB">✉ Open in email</button>
       <button id="editB">✎ Edit by hand</button>
      </div>
-     <textarea id="manualEdit" class="hidden" rows="10" style="margin-top:10px"></textarea>
+     <textarea id="manualEdit" aria-label="Edit your message" class="hidden" rows="10" style="margin-top:10px"></textarea>
     </div>
     <div class="card">
      <h3>Did you include…</h3>
@@ -432,7 +432,7 @@ function buildFields(){
  s.fields.forEach(function(f){
   var key=f[0];
   var lab=document.createElement("label");lab.className="fld";lab.textContent=f[1];box.appendChild(lab);
-  var inp=document.createElement("input");inp.type="text";inp.placeholder=f[2]||"";
+  var inp=document.createElement("input");inp.type="text";inp.placeholder=f[2]||"";inp.setAttribute("aria-label",f[1]);
   inp.value=(values[curId]&&values[curId][key])||"";
   inp.oninput=function(){values[curId]=values[curId]||{};values[curId][key]=inp.value;manual=null;$("manualEdit").classList.add("hidden");$("preview").classList.remove("hidden");refresh();persist();};
   box.appendChild(inp);

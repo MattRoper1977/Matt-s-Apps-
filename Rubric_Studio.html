@@ -59,8 +59,8 @@ input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-
 /* feedback output */
 .fbSec{border-radius:12px;padding:13px;margin-top:10px}
 .fbSec h4{margin:0 0 7px;font-size:14px;display:flex;align-items:center;gap:7px}
-.fbWWW{background:#e9f7ee}.fbWWW h4{color:var(--www)}
-.fbEBI{background:#fdf3e3}.fbEBI h4{color:var(--ebi)}
+.fbWWW{background:#e9f7ee}.fbWWW h4{color:#117d39}
+.fbEBI{background:#fdf3e3}.fbEBI h4{color:#a55a05}
 .fbNext{background:#eef2fb}.fbNext h4{color:#2563eb}
 .fbSec textarea{background:#fff;min-height:62px}
 #gradeBox{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:13px;padding:14px 16px}
@@ -120,9 +120,9 @@ input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-
   <div class="row"><span style="font-weight:800;font-size:16px;flex:1">Edit rubric</span><button class="chip" id="editDoneB">✓ Done</button></div>
   <div class="card">
    <label style="font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px">Rubric name</label>
-   <input type="text" id="rubricNameIn" placeholder="e.g. Persuasive writing" style="margin-top:5px">
+   <input type="text" id="rubricNameIn" aria-label="Rubric name" placeholder="e.g. Persuasive writing" style="margin-top:5px">
    <label style="font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;display:block;margin-top:12px">Level names (low → high)</label>
-   <input type="text" id="levelNamesIn" placeholder="Emerging, Developing, Secure, Mastered" style="margin-top:5px">
+   <input type="text" id="levelNamesIn" aria-label="Level names, low to high" placeholder="Emerging, Developing, Secure, Mastered" style="margin-top:5px">
    <div class="note" style="font-size:12px;color:var(--mut);margin-top:5px">Separate level names with commas. These become the columns you mark against.</div>
   </div>
   <div class="card">
@@ -141,7 +141,7 @@ input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-
   <div class="card">
    <div class="pupilNav">
     <span style="font-size:13px;font-weight:700;color:var(--mut)">Pupil:</span>
-    <select id="pupilSel"></select>
+    <select id="pupilSel" aria-label="Pupil"></select>
     <button class="chip" id="addPupilB">＋ Add</button>
     <button class="chip" id="renamePupilB">✎</button>
    </div>
@@ -153,11 +153,11 @@ input[type=text],textarea,select{width:100%;border:2px solid var(--line);border-
   <div id="gradeBox"><div><div class="gv" id="gradeVal">—</div><div class="gl" id="gradeLbl">overall</div></div><div style="flex:1;font-size:13.5px;line-height:1.4" id="gradeNote"></div></div>
   <div class="card">
    <h3>Feedback <button class="chip" id="regenB" style="float:right;min-height:32px;font-size:12px">↻ Rebuild from levels</button></h3>
-   <div class="fbSec fbWWW"><h4>🌟 What went well</h4><textarea id="fbWWW" rows="3"></textarea>
+   <div class="fbSec fbWWW"><h4>🌟 What went well</h4><textarea id="fbWWW" aria-label="What went well" rows="3"></textarea>
      <div class="commentBank" id="bankWWW"></div></div>
-   <div class="fbSec fbEBI"><h4>🔧 Even better if</h4><textarea id="fbEBI" rows="3"></textarea>
+   <div class="fbSec fbEBI"><h4>🔧 Even better if</h4><textarea id="fbEBI" aria-label="Even better if" rows="3"></textarea>
      <div class="commentBank" id="bankEBI"></div></div>
-   <div class="fbSec fbNext"><h4>➡️ Next steps</h4><textarea id="fbNext" rows="2"></textarea>
+   <div class="fbSec fbNext"><h4>➡️ Next steps</h4><textarea id="fbNext" aria-label="Next steps" rows="2"></textarea>
      <div class="commentBank" id="bankNext"></div></div>
    <div class="acts">
     <button id="copyFbB" class="primary">📋 Copy feedback</button>
@@ -494,7 +494,7 @@ function renderCritEditor(){
  r.criteria.forEach(function(c,ci){
   var d=document.createElement("div");d.className="edCrit";
   var top=document.createElement("div");top.className="edTop";
-  var nm=document.createElement("input");nm.type="text";nm.value=c.name;nm.placeholder="Criterion (e.g. Use of evidence)";
+  var nm=document.createElement("input");nm.type="text";nm.value=c.name;nm.placeholder="Criterion (e.g. Use of evidence)";nm.setAttribute("aria-label","Criterion name");
   nm.addEventListener("input",function(){c.name=nm.value;persist();});
   var wlab=document.createElement("span");wlab.style.cssText="font-size:12px;font-weight:700;color:var(--mut)";wlab.textContent="×";
   var w=document.createElement("input");w.type="text";w.inputMode="numeric";w.value=c.weight||1;w.style.cssText="width:54px;flex:0 0 auto;text-align:center";w.title="Weight";
@@ -507,7 +507,7 @@ function renderCritEditor(){
   lvls.forEach(function(ln,li){
    var row=document.createElement("div");row.className="lvlIn";
    var lname=document.createElement("span");lname.className="lname";lname.textContent=ln;
-   var di=document.createElement("input");di.type="text";di.value=(c.levels&&c.levels[li])||"";di.placeholder="what this looks like…";
+   var di=document.createElement("input");di.type="text";di.value=(c.levels&&c.levels[li])||"";di.placeholder="what this looks like…";di.setAttribute("aria-label","What "+ln+" looks like");
    di.addEventListener("input",function(){c.levels=c.levels||[];c.levels[li]=di.value;persist();});
    row.appendChild(lname);row.appendChild(di);d.appendChild(row);
   });

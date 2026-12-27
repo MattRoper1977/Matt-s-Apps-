@@ -47,8 +47,8 @@ input[type=range]{accent-color:var(--acc);width:100%;height:30px}
 #wcv{width:100%;height:150px;background:#0d1722;border-radius:12px;display:block;touch-action:none}
 #padGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pad{min-height:84px;border-radius:16px;font-size:15px;font-weight:800;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:var(--shadow);padding:6px}
-.pad small{font-size:10.5px;opacity:.8;font-weight:700}
-.pad.empty{background:#dde3ea;color:#4e586a;box-shadow:none}.pad.empty small{opacity:1}
+.pad small{font-size:10.5px;font-weight:700}
+.pad.empty{background:#dde3ea;color:#4e586a;box-shadow:none}
 .pad.playing{outline:4px solid #ffd166}
 #ncv{width:100%;height:240px;background:#0d1722;border-radius:14px;display:block}
 .note{font-size:12.5px;color:#5b6678;line-height:1.5;margin-top:7px}
@@ -185,7 +185,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 <div class="modal" id="padEditModal">
   <div class="sheet">
     <h3>Edit pad</h3>
-    <input type="text" id="padName" maxlength="18" placeholder="Pad name">
+    <input type="text" id="padName" aria-label="Pad name" maxlength="18" placeholder="Pad name">
     <div class="row" style="margin-top:11px" id="padColors"></div>
     <div class="acts">
       <button id="padClearB" style="background:#fde7e9;color:#a31621">Empty pad</button>
@@ -210,7 +210,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 </div>
 
 <div id="toast" role="status"></div>
-<input type="file" id="audFile" accept="audio/*" hidden>
+<input type="file" id="audFile" aria-label="Choose an audio file" accept="audio/*" hidden>
 
 <script id="app">
 "use strict";
@@ -395,6 +395,8 @@ var takes=[],curPrev=null;
 var ED={chans:null,sr:44100,dur:0,name:"",selA:0,selB:0,prev:null,fadeIn:false,fadeOut:false,gain:1,src:null,playT0:0,playOff:0,loop:false,raf:null};
 var PADS=[null,null,null,null,null,null,null,null,null];
 var PADCOLS=["#0fa36b","#2f7fe8","#d9488b","#f0a226","#6d5cf5","#e2554f","#0e8a7d","#b14ad9","#5b6678"];
+/* the same colours in words, for screen readers and tooltips */
+var COLOUR_NAMES={"#0fa36b":"Green","#2f7fe8":"Blue","#d9488b":"Dark pink","#f0a226":"Amber","#6d5cf5":"Violet","#e2554f":"Red","#0e8a7d":"Teal","#b14ad9":"Purple","#5b6678":"Slate grey"};
 var padGainNode=null,padPlaying=[],pendingPad=null,padEditMode=false,padEditIdx=-1;
 var toastT=null;
 function toast(m){var t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(function(){t.style.display="none";},2900);}
@@ -733,12 +735,18 @@ function savePad(i){
   }catch(e){}
  });
 }
+/* white or dark lettering, whichever reads better on the pad colour */
+function padInk(hex){
+ var v=[1,3,5].map(function(i){var x=parseInt(hex.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);});
+ var l=.2126*v[0]+.7152*v[1]+.0722*v[2];
+ return 1.05/(l+.05)>=4.5?"#fff":"#000";
+}
 function renderPads(){
  var g=$("padGrid");g.innerHTML="";
  for(var i=0;i<9;i++)(function(i){
   var p=PADS[i],b=document.createElement("button");
   b.className="pad"+(p?"":" empty");
-  if(p)b.style.background=p.color;
+  if(p){b.style.background=p.color;b.style.color=padInk(p.color);}
   b.innerHTML="";
   var nm=document.createElement("span");nm.textContent=p?p.name:"＋";
   var sm=document.createElement("small");sm.textContent=p?("key "+(i+1)):"empty";
@@ -786,7 +794,7 @@ function blobToPad(blob,name){
  var g=$("padPickGrid");g.innerHTML="";
  for(var i=0;i<9;i++)(function(i){
   var b=document.createElement("button");b.className="pad"+(PADS[i]?"":" empty");
-  if(PADS[i])b.style.background=PADS[i].color;
+  if(PADS[i]){b.style.background=PADS[i].color;b.style.color=padInk(PADS[i].color);}
   var nm=document.createElement("span");nm.textContent=PADS[i]?PADS[i].name:"＋ "+(i+1);
   b.appendChild(nm);
   b.onclick=function(){
@@ -803,7 +811,7 @@ function buildPadColors(cur){
  var box=$("padColors");box.innerHTML="";
  PADCOLS.forEach(function(c){
   var b=document.createElement("button");
-  b.style.cssText="width:34px;height:34px;border-radius:9px;padding:0;min-height:34px;background:"+c+(c===cur?";outline:3px solid #15203a":"");
+  b.style.cssText="width:34px;height:34px;border-radius:9px;padding:0;min-height:34px;background:"+c+(c===cur?";outline:3px solid #15203a":"");b.title=COLOUR_NAMES[c];b.setAttribute("aria-label",COLOUR_NAMES[c]);
   b.onclick=function(){buildPadColors.sel=c;buildPadColors(c);};
   box.appendChild(b);
  });

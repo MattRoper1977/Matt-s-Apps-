@@ -206,7 +206,7 @@
     <canvas id="board" class="layer"></canvas>
     <canvas id="fx" class="layer"></canvas>
     <canvas id="confetti"></canvas>
-    <textarea id="txt" spellcheck="false"></textarea>
+    <textarea id="txt" aria-label="Text on the board" spellcheck="false"></textarea>
     <div id="lockTag">🔒 Board locked</div>
 
     <!-- Timer -->
@@ -239,7 +239,7 @@
           <button class="chip" id="pTier">+ Tier</button>
           <button class="chip" id="pEdit">Edit list</button>
         </div>
-        <textarea id="roster" placeholder="One name per line"></textarea>
+        <textarea id="roster" aria-label="Class list, one name per line" placeholder="One name per line"></textarea>
       </div>
     </div>
 
@@ -270,8 +270,8 @@
 </div>
 
 <div id="printArea"></div>
-<input type="file" id="fileImg" accept="image/*" style="display:none">
-<input type="file" id="fileOpen" accept="application/json,.json" style="display:none">
+<input type="file" id="fileImg" aria-label="Choose a picture" accept="image/*" style="display:none">
+<input type="file" id="fileOpen" aria-label="Choose a saved board" accept="application/json,.json" style="display:none">
 <div id="toast"></div>
 
 <script>

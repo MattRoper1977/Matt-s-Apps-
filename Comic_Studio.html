@@ -354,6 +354,8 @@ function applyLayout(key){
  render();persist();
 }
 var PALETTE=["#dbeafe","#fde68a","#bbf7d0","#fbcfe8","#e9d5ff","#fed7aa","#c7d2fe","#fecaca","#cffafe","#f5f5f4","#15203a","#fef08a"];
+/* the same colours in words, for screen readers and tooltips */
+var COLOUR_NAMES={"#dbeafe":"Pale blue","#fde68a":"Yellow","#bbf7d0":"Pale green","#fbcfe8":"Pale pink","#e9d5ff":"Pale purple","#fed7aa":"Pale orange","#c7d2fe":"Lavender","#fecaca":"Pale red","#cffafe":"Pale aqua","#f5f5f4":"Off white","#15203a":"Navy","#fef08a":"Lemon"};
 
 /* ===================== rendering ===================== */
 function render(){
@@ -560,7 +562,7 @@ function openColour(){
  if(!ensurePanel())return;
  var box=$("swatchList");box.innerHTML="";
  PALETTE.forEach(function(col){
-  var b=document.createElement("button");b.className="sw";b.style.background=col;
+  var b=document.createElement("button");b.className="sw";b.style.background=col;b.title=COLOUR_NAMES[col];b.setAttribute("aria-label",COLOUR_NAMES[col]);
   b.onclick=function(){var pan=panelById(selPanel);pan.bg={type:"colour",value:col};$("colourModal").classList.remove("open");render();persist();};
   box.appendChild(b);
  });

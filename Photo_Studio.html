@@ -129,10 +129,10 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
     </div>
     <div class="sec hidden" id="photoSec">
       <h4>Photo</h4>
-      <div class="row"><span class="lbl">Bright</span><input type="range" id="briR" min="-100" max="100" value="0"><span class="valbox" id="briV">0</span></div>
-      <div class="row"><span class="lbl">Contrast</span><input type="range" id="conR" min="-100" max="100" value="0"><span class="valbox" id="conV">0</span></div>
-      <div class="row"><span class="lbl">Colour</span><input type="range" id="satR" min="-100" max="100" value="0"><span class="valbox" id="satV">0</span></div>
-      <div class="row"><span class="lbl">Warmth</span><input type="range" id="warmR" min="-100" max="100" value="0"><span class="valbox" id="warmV">0</span></div>
+      <div class="row"><span class="lbl">Bright</span><input type="range" id="briR" aria-label="Brightness" min="-100" max="100" value="0"><span class="valbox" id="briV">0</span></div>
+      <div class="row"><span class="lbl">Contrast</span><input type="range" id="conR" aria-label="Contrast" min="-100" max="100" value="0"><span class="valbox" id="conV">0</span></div>
+      <div class="row"><span class="lbl">Colour</span><input type="range" id="satR" aria-label="Colour strength" min="-100" max="100" value="0"><span class="valbox" id="satV">0</span></div>
+      <div class="row"><span class="lbl">Warmth</span><input type="range" id="warmR" aria-label="Warmth" min="-100" max="100" value="0"><span class="valbox" id="warmV">0</span></div>
       <div class="sub">Filter</div>
       <div class="chips" id="filterChips"></div>
       <div class="sub">Shape &amp; cut</div>
@@ -156,7 +156,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
     </div>
     <div class="sec hidden" id="brushSec">
       <h4>Brush</h4>
-      <div class="row"><span class="lbl">Size</span><input type="range" id="sizeR" min="1" max="120" value="14"><span class="valbox" id="sizeV">14</span></div>
+      <div class="row"><span class="lbl">Size</span><input type="range" id="sizeR" aria-label="Size" min="1" max="120" value="14"><span class="valbox" id="sizeV">14</span></div>
     </div>
     <div class="sec hidden" id="objSec">
       <h4>Arrange</h4>
@@ -176,7 +176,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
           <button data-bg="transparent">Clear</button>
         </div>
       </div>
-      <div class="row hidden" id="bgColorRow"><span class="lbl">Colour</span><input type="color" id="bgColor" value="#ffffff" style="width:46px;height:34px;border:0;border-radius:8px;padding:0"></div>
+      <div class="row hidden" id="bgColorRow"><span class="lbl">Colour</span><input type="color" id="bgColor" aria-label="Background colour" value="#ffffff" style="width:46px;height:34px;border:0;border-radius:8px;padding:0"></div>
       <div class="layops">
         <button id="addPhotoB" class="wide">🖼 Add photo</button>
         <button id="newCanvasB" class="wide">✦ New</button>
@@ -232,7 +232,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="photoFile" accept="image/*" multiple hidden>
+<input type="file" id="photoFile" aria-label="Choose a photo" accept="image/*" multiple hidden>
 
 <script id="app">
 "use strict";
@@ -279,6 +279,8 @@ function $(id){return document.getElementById(id);}
 var DPR=Math.min(window.devicePixelRatio||1,2),BK=1600;
 var SIZES=[["Square",1080,1080],["Portrait",1080,1440],["Landscape",1440,1080],["Wide",1600,900]];
 var SWATCH=["#000000","#ffffff","#7f8c9b","#e23d4b","#ff7a00","#ffd166","#3ec5a0","#1f9d55","#4ea8ff","#2456c7","#6d5cf5","#b14ad9","#d9488b","#ff6fae","#8b5a2b","#f2c8a0"];
+/* the same colours in words, for screen readers and tooltips */
+var COLOUR_NAMES={"#000000":"Black","#ffffff":"White","#7f8c9b":"Grey","#e23d4b":"Red","#ff7a00":"Orange","#ffd166":"Yellow","#3ec5a0":"Mint green","#1f9d55":"Green","#4ea8ff":"Sky blue","#2456c7":"Dark blue","#6d5cf5":"Violet","#b14ad9":"Purple","#d9488b":"Dark pink","#ff6fae":"Pink","#8b5a2b":"Brown","#f2c8a0":"Peach"};
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
 var _id=0;function uid(){return"O"+(++_id);}
@@ -791,7 +793,7 @@ function setColor(hex){
 }
 function buildSwatches(){
  var box=$("swatches");box.innerHTML="";
- SWATCH.forEach(function(c){var b=document.createElement("button");b.className="sw";b.dataset.c=c;b.style.background=c;b.title=c;b.onclick=function(){setColor(c);};box.appendChild(b);});
+ SWATCH.forEach(function(c){var b=document.createElement("button");b.className="sw";b.dataset.c=c;b.style.background=c;b.title=COLOUR_NAMES[c];b.setAttribute("aria-label",COLOUR_NAMES[c]);b.onclick=function(){setColor(c);};box.appendChild(b);});
 }
 function buildFilterChips(){
  var box=$("filterChips");box.innerHTML="";
