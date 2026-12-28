@@ -102,6 +102,8 @@ try{
             :[...document.querySelectorAll('.mbm-primary-links a[aria-current="page"]')].map(anchor=>anchor.getAttribute('href')),
           menu:box(q(educationNavigation?'.mbm-unified-menu>summary':'#menu')),
           nav:box(q(educationNavigation?'#mbm-navigation-panel':'#nav')),
+          desktop:box(q('.mbm-unified-nav')),
+          desktopActive:[...document.querySelectorAll('.mbm-unified-nav a[aria-current]')].map(a=>[a.getAttribute('href'),a.getAttribute('aria-current')]),
           quick:box(q('.mbm-unified-quick')),
           quickActive:[...document.querySelectorAll('.mbm-unified-quick a[aria-current]')].map(anchor=>[anchor.getAttribute('href'),anchor.getAttribute('aria-current')]),
           themeButtons:document.querySelectorAll('[data-mbm-theme-slot] .mbm-sw').length,
@@ -129,6 +131,8 @@ try{
         check(metrics.headerCount===1,`${kind} ${width}: expected exactly one published Education header`);
         check(metrics.menu.visible&&metrics.menu.width>=44&&metrics.menu.height>=44,`${kind} ${width}: published menu target below 44px`);
         check(!metrics.nav.visible,`${kind} ${width}: published menu should begin closed`);
+        check(!metrics.desktop.missing&&metrics.desktop.visible===(width>=960),`${kind} ${width}: published desktop navigation visibility`);
+        check(JSON.stringify(metrics.desktopActive)===JSON.stringify(expectedActive),`${kind} ${width}: incorrect desktop navigation ${JSON.stringify(metrics.desktopActive)}`);
         if(!metrics.quick.missing){
           check(metrics.quick.visible===(width>1000),`${kind} ${width}: published quick navigation visibility`);
           check(JSON.stringify(metrics.quickActive)===JSON.stringify(expectedActive),`${kind} ${width}: incorrect published quick navigation ${JSON.stringify(metrics.quickActive)}`);
@@ -137,7 +141,7 @@ try{
         await summary.click();
         check(await page.locator('.mbm-unified-menu').evaluate(element=>element.open),`${kind} ${width}: native menu did not open`);
         check(await page.locator('#mbm-navigation-panel').isVisible(),`${kind} ${width}: published menu panel is not visible`);
-        const targets=await page.locator('#mbm-navigation-panel a:visible, #mbm-navigation-panel summary:visible').evaluateAll(elements=>elements.map(element=>({text:element.textContent.trim(),height:element.getBoundingClientRect().height})));
+        const targets=await page.locator('#mbm-navigation-panel a:visible, #mbm-navigation-panel summary:visible, #mbm-navigation-panel button:visible').evaluateAll(elements=>elements.map(element=>({text:element.textContent.trim(),height:element.getBoundingClientRect().height})));
         check(targets.length>0,`${kind} ${width}: published menu has no targets`);
         for(const target of targets)check(target.height>=44,`${kind} ${width}: published navigation target '${target.text}' is ${target.height}px tall`);
         await page.keyboard.press('Escape');
@@ -161,11 +165,33 @@ try{
         check(metrics.nav.visible,`${kind} ${width}: desktop navigation should be visible`);
       }
 
-      if(width===390&&metrics.themeButtons>0){
+      if(width===390&&(educationNavigation||metrics.themeButtons>0)){
         if(educationNavigation){
-          await page.locator('.mbm-unified-menu>summary').click();
-          await page.locator('.mbm-menu-display>summary').click();
-          check(await page.locator('.mbm-menu-display').evaluate(element=>element.open),`${kind}: published Display disclosure did not open`);
+          // The pre-deploy matrix also opens the currently published hub.
+          // Only its exact previous bytes can use nested Display. Live proof always requires Aa.
+          const previous=!cacheBust&&crypto.createHash('sha256').update(await response.body()).digest('hex')===
+            '68d110f0d37aaec8d877220a9f3be0ac123547cb5998dca53a9c65cf7259b5ca';
+          if(previous){
+            await page.locator('.mbm-unified-menu>summary').click();
+            await page.locator('.mbm-menu-display>summary').click();
+            check(await page.locator('.mbm-menu-display').evaluate(element=>element.open),`${kind}: published Display disclosure did not open`);
+          }else{
+            const aa=page.locator('.mbm-unified-display>summary[aria-label="Display options"]');
+            const panel=page.locator('#mbm-display-panel');
+            const target=await aa.boundingBox();
+            check(target&&target.width>=44&&target.height>=44,`${kind}: published Aa target below 44px`);
+            check(!(await panel.isVisible()),`${kind}: Display should begin closed`);
+            await aa.click();
+            check(await panel.isVisible(),`${kind}: Aa did not open Display`);
+            await page.keyboard.press('Escape');
+            check(!(await panel.isVisible())&&await aa.evaluate(el=>el===document.activeElement),`${kind}: Escape must close Display and focus Aa`);
+            await page.locator('.mbm-unified-menu>summary').click();
+            await page.locator('#mbm-navigation-panel .mbm-menu-display-open').click();
+            check(!(await page.locator('#mbm-navigation-panel').isVisible()),`${kind}: Display must close Menu`);
+            check(await panel.isVisible()&&await aa.evaluate(el=>el.parentElement.open&&el===document.activeElement),`${kind}: Menu must open Display and focus Aa`);
+          }
+          const themes=await page.locator('[data-mbm-theme-slot] .mbm-sw:visible').evaluateAll(buttons=>buttons.map(b=>b.dataset.t).sort());
+          check(themes.join(',')==='blue,cream,dark,highlumen,light,pink',`${kind}: expected all six visible reading themes, got ${themes}`);
         }else{
         await page.locator('#menu').click();
         await page.locator('.mbm-nav-more>summary').click();
