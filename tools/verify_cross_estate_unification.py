@@ -3717,7 +3717,7 @@ PUBLICATION_CALLER_SHA256_BY_KIND = {
 # Re-cut 2026-12-04 (Stage & Sightline Studio rename): the Apps repository moves its own publisher pin 59f2448f -> b22f78f1, the merge of Site #882. Digest derived with sha256 over the edited caller file, never typed.
 # Re-cut 2026-12-04 (Apps hub section mark): the Apps repository moves its own publisher pin b22f78f1 -> 077cc5d5, the merge of Site #888. Digest derived with sha256 over the edited caller, never transcribed.
 # Re-cut 2026-12-05 (Apps hub row re-measured): the Apps repository moves its own publisher pin 077cc5d5 -> af680975, the merge of Site #892. Digest derived with sha256 over the edited caller, never transcribed.
-    "apps": "39031561be8d316a54afe2953abca1932183acbdcb48cae262e9dbfd008efc52"
+    "apps": "3800839734e34f495ddf3611db0a8c5ef05fe91a3b3acd0403c1121e9684e599"
 }
 PUBLICATION_GATE_WORKFLOW_PATH = ".github/workflows/mbm-cross-estate-unification.yml"
 
@@ -3743,7 +3743,7 @@ LUNDYLOOP_CI_PINS = {
     # 80d125a5 publishes with): lessons "" fa2735a9, subject.html d6ad63b0, apps "" 68d110f0, each the CURRENT half of its
     # pair, each reproduced by a local build at af680975 and equal to the live page the same hour. Digest taken from the
     # edited file, never typed.
-    "tools/sw2/check_tokens_inert.cjs": "2e2e3b51fe6f908076f4c43ebff0b4a4387b77cb87ff05a6a710c474a4b302f7",
+    "tools/sw2/check_tokens_inert.cjs": "ef624c21cbb83a5cd5d23a1e83f832f15de4f1a8ff7527d851ba438570736861",
     ".github/workflows/verify-lundyloop-professional-os.yml": "db2f0404944884869d84349a68b80858f81af8dbfb7eb64ddec71151f7928256",
     "tools/lundyloop/verify_live_bytes.py": "a27f791633260e7e2d8ba7ca2abe5a35db105b9ccbf96d26205628dcc1e636ad",
     "tools/lundyloop/test_live_bytes.py": "972ca2ae06da44722bfd011fda03a361c6011c699f95bb6ce78bca95b71f2e77"
