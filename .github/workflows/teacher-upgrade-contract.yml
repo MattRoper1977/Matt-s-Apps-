@@ -1,0 +1,33 @@
+name: Teacher upgrade contract
+
+# Run on demand against the selected checkout. Never install a studio snapshot.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check current sources and reject broken fixtures
+        run: |
+          python tools/teacher_upgrade/verify_teacher_upgrade.py
+          python tools/teacher_upgrade/test_verify_teacher_upgrade.py
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.62.0
+          python -m playwright install --with-deps chromium
+      - name: Test synthetic sharing, evidence and backup restore
+        run: python tools/teacher_upgrade/browser_smoke.py
