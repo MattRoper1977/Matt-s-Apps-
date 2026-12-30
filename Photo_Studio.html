@@ -3,12 +3,12 @@
 <head>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMTYxRDNEIi8+PHBhdGggZD0iTTI2IDc2IEwyNiAzMCBMNTAgNTUgTDc0IDMwIEw3NCA3NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFMkQ0IiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Photo Studio — Made by Matt</title>
 <style>
-:root{--ink:#15203a;--acc:#d9488b;--accSoft:#fbe0ee;--stage:#ece9ee;--panel:#ffffff;--line:#d8dde6;--shadow:0 6px 18px rgba(21,32,58,.16)}
+:root{--ink:#15203a;--acc:#c5427e;--accSoft:#fbe0ee;--stage:#ece9ee;--panel:#ffffff;--line:#d8dde6;--shadow:0 6px 18px rgba(21,32,58,.16)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden;touch-action:none}
+html,body{height:100%;margin:0;overflow:hidden;touch-action:pinch-zoom}
 body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--stage);display:flex;flex-direction:column;height:100vh;height:100dvh}
 button{font-family:inherit;cursor:pointer;border:0;border-radius:11px;background:#fff;color:var(--ink);font-weight:600;font-size:14px;min-height:40px;padding:0 12px}
 button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
@@ -19,7 +19,7 @@ input[type=range]{accent-color:var(--acc);width:100%;height:30px}
 #brand{display:flex;align-items:center;gap:9px;margin-right:4px}
 #brand svg{width:30px;height:30px;flex:0 0 auto}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px;letter-spacing:.3px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px;letter-spacing:.3px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;min-width:42px}
@@ -32,7 +32,7 @@ input[type=range]{accent-color:var(--acc);width:100%;height:30px}
 .tool svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tool.on{background:var(--acc);color:#fff}
 #stage{flex:1;min-width:0;position:relative;overflow:hidden;background:var(--stage)}
-#disp{position:absolute;left:0;top:0;display:block;touch-action:none}
+#disp{position:absolute;left:0;top:0;display:block;touch-action:pinch-zoom}
 #cursor{position:absolute;border:2px solid rgba(21,32,58,.55);border-radius:50%;pointer-events:none;display:none;z-index:5;mix-blend-mode:difference}
 #emptyHint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none}
 #emptyHint button{pointer-events:auto;border:3px dashed var(--acc);background:rgba(255,255,255,.9);border-radius:18px;padding:22px 28px;font-size:17px;font-weight:800;color:var(--acc);box-shadow:var(--shadow)}
@@ -103,7 +103,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
       <circle cx="19" cy="21" r="7.5" fill="#fff"/><circle cx="19" cy="21" r="4.2" fill="#15203a"/>
       <circle cx="30" cy="14.5" r="1.9" fill="#ffd166"/>
     </svg>
-    <div class="wm"><b>Photo Studio</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Photo Studio</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="undoB" title="Undo" aria-label="Undo" disabled>↩<span class="lbl2"> Undo</span></button>
@@ -114,7 +114,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
   <button id="panelToggle" title="Tools panel" aria-label="Open tools panel">☰</button>
 </header>
 
-<div id="body">
+<div id="body" role="main">
   <nav id="rail" aria-label="Tools"></nav>
   <div id="stage">
     <canvas id="disp"></canvas>
@@ -129,10 +129,10 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
     </div>
     <div class="sec hidden" id="photoSec">
       <h4>Photo</h4>
-      <div class="row"><span class="lbl">Bright</span><input type="range" id="briR" min="-100" max="100" value="0"><span class="valbox" id="briV">0</span></div>
-      <div class="row"><span class="lbl">Contrast</span><input type="range" id="conR" min="-100" max="100" value="0"><span class="valbox" id="conV">0</span></div>
-      <div class="row"><span class="lbl">Colour</span><input type="range" id="satR" min="-100" max="100" value="0"><span class="valbox" id="satV">0</span></div>
-      <div class="row"><span class="lbl">Warmth</span><input type="range" id="warmR" min="-100" max="100" value="0"><span class="valbox" id="warmV">0</span></div>
+      <div class="row"><span class="lbl">Bright</span><input type="range" id="briR" aria-label="Brightness" min="-100" max="100" value="0"><span class="valbox" id="briV">0</span></div>
+      <div class="row"><span class="lbl">Contrast</span><input type="range" id="conR" aria-label="Contrast" min="-100" max="100" value="0"><span class="valbox" id="conV">0</span></div>
+      <div class="row"><span class="lbl">Colour</span><input type="range" id="satR" aria-label="Colour strength" min="-100" max="100" value="0"><span class="valbox" id="satV">0</span></div>
+      <div class="row"><span class="lbl">Warmth</span><input type="range" id="warmR" aria-label="Warmth" min="-100" max="100" value="0"><span class="valbox" id="warmV">0</span></div>
       <div class="sub">Filter</div>
       <div class="chips" id="filterChips"></div>
       <div class="sub">Shape &amp; cut</div>
@@ -156,7 +156,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
     </div>
     <div class="sec hidden" id="brushSec">
       <h4>Brush</h4>
-      <div class="row"><span class="lbl">Size</span><input type="range" id="sizeR" min="1" max="120" value="14"><span class="valbox" id="sizeV">14</span></div>
+      <div class="row"><span class="lbl">Size</span><input type="range" id="sizeR" aria-label="Size" min="1" max="120" value="14"><span class="valbox" id="sizeV">14</span></div>
     </div>
     <div class="sec hidden" id="objSec">
       <h4>Arrange</h4>
@@ -176,7 +176,7 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
           <button data-bg="transparent">Clear</button>
         </div>
       </div>
-      <div class="row hidden" id="bgColorRow"><span class="lbl">Colour</span><input type="color" id="bgColor" value="#ffffff" style="width:46px;height:34px;border:0;border-radius:8px;padding:0"></div>
+      <div class="row hidden" id="bgColorRow"><span class="lbl">Colour</span><input type="color" id="bgColor" aria-label="Background colour" value="#ffffff" style="width:46px;height:34px;border:0;border-radius:8px;padding:0"></div>
       <div class="layops">
         <button id="addPhotoB" class="wide">🖼 Add photo</button>
         <button id="newCanvasB" class="wide">✦ New</button>
@@ -232,15 +232,55 @@ body.calm *{animation-duration:.01s!important;transition:none!important}
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="photoFile" accept="image/*" multiple hidden>
+<input type="file" id="photoFile" aria-label="Choose a photo" accept="image/*" multiple hidden>
 
 <script id="app">
 "use strict";
+/* mbm-save-state:v1 BEGIN
+   Source: tools/save_state_block.js. Copied into each tool by
+   tools/verify_storage_safety.py --write, and checked byte for byte on every
+   pull request. Edit the source, never a copy.
+
+   A save must never fail in silence. Each time a save works, a small chip says
+   where the work is kept, in plain words: in this browser only. It goes again
+   after a few seconds, so nothing new sits on a board that pupils are looking
+   at. When a save fails, or the browser will not keep anything at all, a card
+   says so and stays until a save works again. It can be hidden; the chip then
+   keeps saying "Not saved" and brings the card back when pressed. Both sit
+   above the page controls along the bottom edge (back, quick find, teacher
+   panel). This block stores nothing. Its probe key is removed in the same step.
+
+   ok(true) is the quiet form for pages that save many times a minute on a
+   board pupils are watching: it clears a failure when a save works again and
+   otherwise shows nothing. pref() is for a setting, such as a calm or dark
+   mode, that the browser would not keep: a short plain line and no alarm,
+   because no work is at risk. */
+var mbmSave=(function(){
+var chip=null,bar=null,retry=null,bad=false,hid=false,last="",timer=0,SHOW_MS=6000;
+var ADVICE=" Keep this page open, and copy or print what you need before you close it.";
+var BLOCKED="This browser is not letting this page keep anything. Work here will be lost when the page closes.";
+function css(){if(document.getElementById("mbmSaveCss"))return;var s=document.createElement("style");s.id="mbmSaveCss";s.textContent="#mbmSaveChip{position:fixed;right:12px;bottom:var(--mbm-save-chip-bottom,64px);z-index:60;background:#1b2140;color:#fff;font:700 14px/1.2 system-ui,-apple-system,'Segoe UI',sans-serif;padding:7px 11px;border-radius:999px;pointer-events:none;opacity:.94;max-width:calc(100vw - 24px);box-sizing:border-box}#mbmSaveChip.bad{background:#7a1f1f;pointer-events:auto;cursor:pointer;opacity:1;min-height:44px;padding:7px 14px;display:flex;align-items:center}#mbmSaveBar{position:fixed;left:12px;right:12px;bottom:var(--mbm-save-chip-bottom,64px);z-index:95;max-width:760px;margin:0 auto;box-sizing:border-box;background:#7a1f1f;color:#fff;font:700 16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;padding:12px 14px;border-radius:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;box-shadow:0 8px 28px rgba(0,0,0,.4)}#mbmSaveBar[hidden],#mbmSaveChip[hidden]{display:none}#mbmSaveBar span{flex:1 1 260px}#mbmSaveBar button{font:inherit;background:#fff;color:#5c1414;border:0;border-radius:10px;padding:9px 14px;min-height:44px;cursor:pointer}#mbmSaveBar button:focus-visible,#mbmSaveChip:focus-visible{outline:3px solid #ffd166;outline-offset:2px}@media print{#mbmSaveChip,#mbmSaveBar{display:none!important}}";document.head.appendChild(s)}
+function hhmm(){var d=new Date();return("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)}
+/* "ok" the browser keeps things; "full" it holds things but has no room for more;
+   "blocked" it keeps nothing (private window, locked-down setting, storage off). */
+function state(){var n=0;try{n=localStorage.length}catch(e){return"blocked"}try{localStorage.setItem("mbm.save.probe","1");localStorage.removeItem("mbm.save.probe");return"ok"}catch(e){return n>0?"full":"blocked"}}
+function reopen(){if(!bad)return;hid=false;if(bar){bar.hidden=false;var b=bar.querySelector("button");if(b)b.focus()}if(chip)chip.hidden=true}
+function setChip(text,isBad){css();if(!chip){chip=document.createElement("div");chip.id="mbmSaveChip";chip.addEventListener("click",reopen);chip.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();reopen()}});document.body.appendChild(chip)}if(chip.textContent!==text)chip.textContent=text;chip.className=isBad?"bad":"";if(isBad){chip.setAttribute("role","button");chip.tabIndex=0}else{chip.removeAttribute("role");chip.removeAttribute("tabindex")}chip.hidden=false}
+function setBar(text){css();if(!bar){bar=document.createElement("div");bar.id="mbmSaveBar";bar.setAttribute("role","alert");var s=document.createElement("span"),again=document.createElement("button"),hide=document.createElement("button");again.type="button";again.textContent="Try again";again.addEventListener("click",function(){if(retry)retry()});hide.type="button";hide.textContent="Hide";hide.addEventListener("click",function(){hid=true;bar.hidden=true;setChip("Not saved",true);chip.focus()});bar.appendChild(s);bar.appendChild(again);bar.appendChild(hide);document.body.appendChild(bar)}if(last!==text){last=text;bar.firstChild.textContent=text}if(hid)setChip("Not saved",true);else{bar.hidden=false;if(chip)chip.hidden=true}}
+function ok(quiet){if(quiet===true&&!bad)return;if(bad){bad=false;hid=false;last="";if(bar)bar.hidden=true}setChip("Saved in this browser only · "+hhmm(),false);clearTimeout(timer);timer=setTimeout(function(){if(!bad&&chip)chip.hidden=true},SHOW_MS)}
+function fail(again){bad=true;clearTimeout(timer);if(again===true)hid=false;setBar((again===true?"Still not saved. ":"Not saved. ")+(state()==="blocked"?BLOCKED:"There is not enough room left in this browser's storage for this site.")+ADVICE)}
+function pref(){if(bad)return;setChip("This browser will not remember that setting",false);chip.setAttribute("role","status");clearTimeout(timer);timer=setTimeout(function(){if(!bad&&chip)chip.hidden=true},SHOW_MS)}
+function start(save){retry=function(){try{save(true)}catch(e){fail(true)}};if(state()==="blocked"){bad=true;var go=function(){setBar(BLOCKED+ADVICE)};if(document.body)go();else document.addEventListener("DOMContentLoaded",go)}}
+return{ok:ok,fail:fail,start:start,state:state,pref:pref}
+})();
+/* mbm-save-state:v1 END */
 /* ===================== Photo Studio engine ===================== */
 function $(id){return document.getElementById(id);}
 var DPR=Math.min(window.devicePixelRatio||1,2),BK=1600;
 var SIZES=[["Square",1080,1080],["Portrait",1080,1440],["Landscape",1440,1080],["Wide",1600,900]];
 var SWATCH=["#000000","#ffffff","#7f8c9b","#e23d4b","#ff7a00","#ffd166","#3ec5a0","#1f9d55","#4ea8ff","#2456c7","#6d5cf5","#b14ad9","#d9488b","#ff6fae","#8b5a2b","#f2c8a0"];
+/* the same colours in words, for screen readers and tooltips */
+var COLOUR_NAMES={"#000000":"Black","#ffffff":"White","#7f8c9b":"Grey","#e23d4b":"Red","#ff7a00":"Orange","#ffd166":"Yellow","#3ec5a0":"Mint green","#1f9d55":"Green","#4ea8ff":"Sky blue","#2456c7":"Dark blue","#6d5cf5":"Violet","#b14ad9":"Purple","#d9488b":"Dark pink","#ff6fae":"Pink","#8b5a2b":"Brown","#f2c8a0":"Peach"};
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function hexToRgb(h){h=h.replace('#','');if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];return[parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
 var _id=0;function uid(){return"O"+(++_id);}
@@ -753,7 +793,7 @@ function setColor(hex){
 }
 function buildSwatches(){
  var box=$("swatches");box.innerHTML="";
- SWATCH.forEach(function(c){var b=document.createElement("button");b.className="sw";b.dataset.c=c;b.style.background=c;b.title=c;b.onclick=function(){setColor(c);};box.appendChild(b);});
+ SWATCH.forEach(function(c){var b=document.createElement("button");b.className="sw";b.dataset.c=c;b.style.background=c;b.title=COLOUR_NAMES[c];b.setAttribute("aria-label",COLOUR_NAMES[c]);b.onclick=function(){setColor(c);};box.appendChild(b);});
 }
 function buildFilterChips(){
  var box=$("filterChips");box.innerHTML="";
@@ -924,7 +964,7 @@ function init(){
  $("textArea").addEventListener("keydown",function(e){if(e.key==="Escape"){e.stopPropagation();$("textWrap").style.display="none";T.open=false;T.obj=null;}});
  $("undoB").onclick=doUndo;$("redoB").onclick=doRedo;
  $("exportB").onclick=function(){commitText();$("expModal").classList.add("open");};
- $("calmB").onclick=function(){var on=!document.body.classList.contains("calm");document.body.classList.toggle("calm",on);$("calmB").textContent=on?"☀️":"🌙";try{localStorage.setItem("photostudio_calm",on?"1":"0");}catch(e){}render();};
+ $("calmB").onclick=function(){var on=!document.body.classList.contains("calm");document.body.classList.toggle("calm",on);$("calmB").textContent=on?"☀️":"🌙";try{localStorage.setItem("photostudio_calm",on?"1":"0");}catch(e){mbmSave.pref();}render();};
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
  $("panelToggle").onclick=function(){document.body.classList.toggle("panelopen");};

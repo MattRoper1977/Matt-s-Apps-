@@ -1,9 +1,6 @@
 name: Teacher upgrade contract
 
-# Manual only. This workflow is deliberately NOT wired to push or pull_request:
-# it is an on-demand regression harness for the retained QA pack, not a gate on
-# everyday commits. Run it from the Actions tab when the teacher workflow layer,
-# Data Manager Studio or the QA pack itself is touched.
+# Run on demand against the selected checkout. Never install a studio snapshot.
 on:
   workflow_dispatch:
 
@@ -16,28 +13,21 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install Playwright
+      - name: Check current sources and reject broken fixtures
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install playwright
+          python tools/teacher_upgrade/verify_teacher_upgrade.py
+          python tools/teacher_upgrade/test_verify_teacher_upgrade.py
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.62.0
           python -m playwright install --with-deps chromium
-      - name: Run contract and browser checks
-        working-directory: qa/teacher-upgrade
-        run: python tools/run_all_checks.py --browser
-      - name: Verify applied checkout
-        run: python qa/teacher-upgrade/tools/verify_teacher_upgrade.py .
-      - name: Upload measured reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: teacher-upgrade-reports
-          path: |
-            qa/teacher-upgrade/reports/*.json
-            qa/teacher-upgrade/reports/*.png
-          if-no-files-found: warn
+      - name: Test synthetic sharing, evidence and backup restore
+        run: python tools/teacher_upgrade/browser_smoke.py

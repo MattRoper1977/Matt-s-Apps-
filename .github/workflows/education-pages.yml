@@ -1,0 +1,58 @@
+name: Education Pages publication
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publication:
+    # Pinned 2026-09-07 reviewed Glitch handoff and all-file admission publisher (Site PR #292); this workflow reads
+    # this repository's current source commit and never edits source content.
+    # SW2-T5R1: registry-only carrier; publisher code and companion source pins unchanged.
+    # SW2 Part T candidate: scoped owner chrome; companion inputs and workflow logic unchanged.
+    # Part T completion approved 2026-09-13: current owner palette/chrome and exact rollback admissions.
+    # Companion inputs and workflow logic remain unchanged; release follows verified Site root assets.
+    # Section 26: same source pins; only this owner hub gets shared public links and SVG icons.
+    # Advanced 2026-09-16 (CX2 served-defect amendment D-2) d7e2cba6 -> 08d74766:
+    # This repository deploys its OWN education-apps tree, and it was still publishing the
+    # pre-EDU-D3 header: at d7e2cba6 none of the eight domain-split/sw2 navigation templates
+    # carries the Learn - Build - Explore tagline, and on the new carrier all eight do. Source
+    # pins and workflow logic are unchanged; only the builder moves.
+    # Moved 2026-10-08, with the PURE CARRIER that closes the names fix (rulings fv-2, fv-4 and fm-6; fv-4): the Apps publisher pin
+    # 08d74766 -> d250bfea5b15fbe215d3775dd7cd884de8350f4e, the squash merge of Site #459 -- window W2 (EQUAL), which
+    # discharged the five EQUAL pins onto Lessons main 033a33db (#688) and Apps main f998c185 (#195). SHA read with
+    # git rev-parse on the Site checkout, never typed.
+    # Moved 2026-10-22 (ruling ty, ty-2, option A of the BF STOP): the Apps publisher pin d250bfea ->
+    # cfc92e845b109459c6f384603f254ecdd26b6035, the squash merge of Site #478 -- the builder Lessons already publishes with,
+    # so one builder and one admission registry cover both estates (the Apps index menu follows the adult-surfaces
+    # record: 0/0/1). SHA read with git rev-parse on the Site checkout, never typed.
+    # Moved 2026-11-01, the carrier of Merge Letters A1-A6 (LD28 standing step): the Apps publisher pin cfc92e84 ->
+    # e25aa76a2e1411f85239d310222bc868d2a0c665, the squash merge of Site #533 (following #525, #529, #528, #531, #527, #532) -- advances
+    # the Apps builder pin to match Lessons so one builder and one admission registry cover both estates. SHA read with git rev-parse, never typed.
+    # Moved 2026-11-14: the Apps publisher pin e25aa76a -> 2f12d3cfd02fa29ad4a698f43cc5916e3ab7574d, the merge of Site #642 (security hardening and transition admission pairs for Lessons #854 and Apps #243). SHA read with git rev-parse, never typed.
+    # Moved 2026-11-22 (names flight N1-Apps, ruling thread): the Apps publisher pin 2f12d3cf -> 0ca70533d2dfd9f0bec3f20cfd7da75772ce3e66, the merge of Site #733,
+    # which admits the Apps front page this flight changes; measured with the served digest census, it moves no other Apps-tree row. SHA read with git rev-parse, never typed.
+    # Moved 2026-11-23 (education no-games copy, ruling thread, owner's word 10:07Z): the Apps publisher pin 0ca70533 ->
+    # 63ae0fa016c8cbe8ae9ee34ff77eb6f357a858ac, the merge of Site #750 (no Play row in the menu; education-apps/index.html re-admitted).
+    # Moved 2026-11-24 (sixth lesson swap carrier move, ruling thread): the Apps publisher pin 63ae0fa0 ->
+    # 2ab15141918b55a07ffc84352e24679e24ae50d8, the merge of Site #777 (the Site's Lessons carrier and Apps pins moved to the mains). SHA read with git rev-parse, never typed.
+    # Moved 2026-11-24 (Apps BASE v4, ruling thread 06:32Z): the Apps publisher pin 2ab15141 ->
+    # e88fc6de5791403c028d254453e83aa03baff642, the merge of Site #778 (admits this Apps card title and the five Site files that carry it). SHA read with git rev-parse, never typed.
+    # Moved 2026-11-24 (Apps card wording version 2, ruling thread): the Apps publisher pin e88fc6de ->
+    # 6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873, the merge of Site #779 (admits this card wording and the five Site files that carry it). SHA read with git rev-parse, never typed.
+    # Moved 2026-11-28 (Data Manager Studio trial page): the Apps publisher pin c4ccd814 ->
+    # 6447fbe4cf503005ffc3a9bfb8c1b9d251cbb873, the squash merge of Site #831 (admits Data_Manager_Studio_Trial.html and 4 preview PNGs).
+    # Moved 2026-11-29 (Data Manager Studio trial LF digest): the Apps publisher pin 6447fbe4 ->
+    # 75821fc6c7b6b6937b0d13649c686dd8174dafb9, the squash merge of Site #833 (admits LF sha256 for Data_Manager_Studio_Trial.html).
+    # Moved 2026-11-29 (Data Manager Studio Phase 1 licence route): the Apps publisher pin 75821fc6 ->
+    # a594d8d36d19b7191cf221e24739132a2975b284, the squash merge of Site #838 (admits Data_Manager_Studio_Licence.html, shared CSS/JS, and updated trial assets).
+    # Moved 2026-11-30 (PDF Studio fix and Data Manager backups): the pin a594d8d3 -> 59f2448fbad25cf41b20e4686d80ff8efaeffc1b, the merge of Site #855 (admits Apps main 967b0608: PDF Studio, Classroom Toolkit, Whiteboard, Data Manager Studio).
+    # Moved 2026-12-04 (Stage & Sightline Studio rename): the pin 59f2448f -> b22f78f1e38c4b9ec950484869038f4106949e14, the merge of Site #882 (admits StageSightlineStudio.html, the forwarder at ChoreoStudio.html, apps.json, index.html and teacher-workflow.js at their renamed digests).
+    # Moved 2026-12-04 (Apps hub section mark): the pin b22f78f1 -> 077cc5d5429cbb6a6c8ba12aa9be18a065467f4c, the merge of Site #888 (on the Apps hub the shared menu marks Tools aria-current="true"; admits education-apps/index.html at its new digest).
+    # Moved 2026-12-05 (Apps hub row re-measured): the pin 077cc5d5 -> af680975bfb8dbb719472bb783935947b8f69c6e, the merge of Site #892 (admits education-apps/index.html at the digest built over Apps main b81816fc).
+    uses: MattRoper1977/mattroper1977.github.io/.github/workflows/education-publication.yml@734fba3e02a9f6f66feda993953c6a1b3bd0f0e0
+    with:
+      builder_ref: 734fba3e02a9f6f66feda993953c6a1b3bd0f0e0

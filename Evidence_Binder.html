@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Evidence Binder — Made by Matt</title>
 <style>
-:root{--ink:#15203a;--acc:#b4892c;--accSoft:#f6ecd4;--stage:#f1f2f5;--line:#d8dde6;--good:#16a34a;--shadow:0 5px 16px rgba(21,32,58,.13)}
+:root{--ink:#15203a;--acc:#916e23;--accSoft:#f6ecd4;--stage:#f1f2f5;--line:#d8dde6;--good:#16a34a;--shadow:0 5px 16px rgba(21,32,58,.13)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--stage);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
@@ -19,12 +19,12 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;min-width:42px;box-shadow:none}
 #tabs{display:flex;gap:4px;padding:8px 10px 0;flex:0 0 auto;overflow-x:auto}
-#tabs button{flex:1;min-height:42px;font-size:12.5px;border-radius:12px 12px 0 0;background:#dde3ea;box-shadow:none;color:#5b6678;white-space:nowrap;min-width:84px}
+#tabs button{flex:1;min-height:42px;font-size:12.5px;border-radius:12px 12px 0 0;background:#dde3ea;box-shadow:none;color:#4e586a;white-space:nowrap;min-width:84px}
 #tabs button.on{background:#fff;color:var(--ink);font-weight:800}
 #main{flex:1;min-height:0;overflow-y:auto;background:#fff;padding:14px;padding-bottom:30px}
 .wrap{max-width:840px;margin:0 auto;display:flex;flex-direction:column;gap:13px}
@@ -88,7 +88,7 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
       <path d="M16 17l3 3 6-7" fill="none" stroke="#16a34a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="M16 26h9" stroke="#b4892c" stroke-width="2.6" stroke-linecap="round"/>
     </svg>
-    <div class="wm"><b>Evidence Binder</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Evidence Binder</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="helpB" title="Help" aria-label="Help">?</button>
@@ -100,7 +100,7 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
   <button id="tabPort">📄 Portfolios</button>
   <button id="tabSetup">⚙ Setup</button>
 </div>
-<div id="main">
+<div id="main" role="main">
 
  <div class="wrap" id="secCap">
   <div class="card">
@@ -115,13 +115,13 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
    <h3>Tag <span id="pendCount"></span></h3>
    <div id="pendStrip"></div>
    <label class="lbl" style="display:block;margin-top:8px">Unit</label>
-   <select id="unitSel"></select>
+   <select id="unitSel" aria-label="Unit"></select>
    <label class="lbl" style="display:block;margin-top:10px">Outcomes shown in this work</label>
    <div class="chips" id="outChips"></div>
    <label class="lbl" style="display:block;margin-top:10px">Pupils</label>
    <div class="chips" id="pupChips"></div>
    <label class="lbl" style="display:block;margin-top:10px">Note (optional)</label>
-   <input type="text" id="noteIn" maxlength="140" placeholder="e.g. plotted the bearing unaided">
+   <input type="text" id="noteIn" aria-label="Note (optional)" maxlength="140" placeholder="e.g. plotted the bearing unaided">
    <div class="acts">
     <button id="tagCancel">Cancel</button>
     <button class="primary" id="tagSave">Save evidence ✓</button>
@@ -133,9 +133,9 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
   <div class="card">
    <h3>Find evidence</h3>
    <div class="row">
-    <select id="fUnit" style="flex:1;min-width:130px"></select>
-    <select id="fPupil" style="flex:1;min-width:130px"></select>
-    <select id="fOut" style="flex:1;min-width:110px"></select>
+    <select id="fUnit" aria-label="Show unit" style="flex:1;min-width:130px"></select>
+    <select id="fPupil" aria-label="Show pupil" style="flex:1;min-width:130px"></select>
+    <select id="fOut" aria-label="Show outcome" style="flex:1;min-width:110px"></select>
    </div>
   </div>
   <div id="grid"></div>
@@ -145,7 +145,7 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
  <div class="wrap hidden" id="secCov">
   <div class="card">
    <h3>Outcome coverage</h3>
-   <select id="covUnit"></select>
+   <select id="covUnit" aria-label="Unit"></select>
    <div style="overflow-x:auto;margin-top:11px"><table id="covTable"></table></div>
    <div class="note">Numbers = pieces of evidence. Tap a green cell to see them. Red = nothing yet.</div>
   </div>
@@ -155,7 +155,7 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
   <div class="card">
    <h3>Generate portfolios</h3>
    <label class="lbl" style="display:block">Unit</label>
-   <select id="portUnit"></select>
+   <select id="portUnit" aria-label="Unit"></select>
    <label class="lbl" style="display:block;margin-top:10px">Pupils</label>
    <div class="chips" id="portPups"></div>
    <div class="row" style="margin-top:8px"><button id="portAllB" class="chip">Select all with evidence</button></div>
@@ -167,13 +167,13 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
  <div class="wrap hidden" id="secSetup">
   <div class="card">
    <h3>Units &amp; outcomes</h3>
-   <select id="suUnit"></select>
+   <select id="suUnit" aria-label="Unit"></select>
    <div class="row" style="margin-top:9px">
-    <input type="text" id="suName" placeholder="Unit name" style="flex:2;min-width:150px">
-    <input type="text" id="suCode" placeholder="AQA code" style="flex:1;min-width:90px">
+    <input type="text" id="suName" aria-label="Unit name" placeholder="Unit name" style="flex:2;min-width:150px">
+    <input type="text" id="suCode" aria-label="Unit code" placeholder="AQA code" style="flex:1;min-width:90px">
    </div>
    <label class="lbl" style="display:block;margin-top:10px">Outcomes (one per line — paste from the unit spec)</label>
-   <textarea id="suOuts" rows="6"></textarea>
+   <textarea id="suOuts" aria-label="Outcomes, one per line" rows="6"></textarea>
    <div class="acts">
     <button id="suNewB">＋ New unit</button>
     <button id="suDelB" class="warn">Delete unit</button>
@@ -183,14 +183,14 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
   <div class="card">
    <h3>Pupils</h3>
    <label class="lbl" style="display:block">Class list (one name per line)</label>
-   <textarea id="suPups" rows="6"></textarea>
+   <textarea id="suPups" aria-label="Class list, one name per line" rows="6"></textarea>
    <div class="acts"><button class="primary" id="suPupSaveB">Save pupils</button></div>
    <div class="note">Removing a name keeps their existing evidence but hides them from new tagging.</div>
   </div>
   <div class="card">
    <h3>Teacher &amp; school</h3>
-   <input type="text" id="suTeacher" placeholder="Teacher name (appears on portfolios)">
-   <input type="text" id="suSchool" style="margin-top:8px" placeholder="School name">
+   <input type="text" id="suTeacher" aria-label="Teacher name" placeholder="Teacher name (appears on portfolios)">
+   <input type="text" id="suSchool" aria-label="School name" style="margin-top:8px" placeholder="School name">
    <div class="acts"><button class="primary" id="suMetaSaveB">Save</button></div>
   </div>
   <div class="card">
@@ -198,6 +198,14 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
    <div class="row">
     <button id="bakB" class="big gold">💾 Backup binder (.zip)</button>
     <button id="restB" class="big">📂 Restore from backup</button>
+   </div>
+   <div class="acts" style="margin-top:10px">
+    <button type="button" id="wipeDeviceB" class="warn">Delete all data on this device</button>
+   </div>
+   <div class="acts hidden" id="wipeDeviceBar" style="margin-top:8px">
+    <span class="note" style="color:#b91c1c;font-weight:700">Delete all units, pupils and evidence photos from this browser?</span>
+    <button type="button" id="wipeDeviceYes" class="warn">Confirm delete all data</button>
+    <button type="button" id="wipeDeviceNo">Cancel</button>
    </div>
    <div class="note" id="storeNote">Everything lives in this browser on this device. Back up weekly and after big capture sessions — the .zip holds every photo and tag and restores the lot.</div>
   </div>
@@ -211,7 +219,7 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
     <img id="evImg" alt="Evidence photo">
     <div class="note" id="evMeta"></div>
     <label>Note</label>
-    <input type="text" id="evNote" maxlength="140">
+    <input type="text" id="evNote" aria-label="Note" maxlength="140">
     <label>Outcomes</label>
     <div class="chips" id="evOuts"></div>
     <label>Pupils</label>
@@ -241,9 +249,9 @@ input[type=text],textarea,select{font-family:inherit;font-size:15px;border:2px s
 
 <div id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
 <div id="toast" role="status"></div>
-<input type="file" id="camFile" accept="image/*" capture="environment" multiple hidden>
-<input type="file" id="picFile" accept="image/*" multiple hidden>
-<input type="file" id="zipFile" accept=".zip" hidden>
+<input type="file" id="camFile" aria-label="Take a photo" accept="image/*" capture="environment" multiple hidden>
+<input type="file" id="picFile" aria-label="Choose photos" accept="image/*" multiple hidden>
+<input type="file" id="zipFile" aria-label="Choose a backup file" accept=".zip" hidden>
 
 <script id="app">
 "use strict";
@@ -473,6 +481,7 @@ function canvasJpeg(c){
 /* ===================== IndexedDB ===================== */
 var DBP=null;
 function db(){
+ if(window.name==="mbm_wiped_evbinder")window.name="";
  if(DBP)return DBP;
  DBP=new Promise(function(res){
   try{
@@ -980,12 +989,29 @@ function init(){
  $("bakB").onclick=doBackup;
  $("restB").onclick=function(){$("zipFile").click();};
  $("zipFile").addEventListener("change",function(){if(this.files.length)doRestore(this.files[0]);this.value="";});
+ $("wipeDeviceB").onclick=function(){$("wipeDeviceBar").classList.remove("hidden");$("wipeDeviceYes").focus();};
+ $("wipeDeviceNo").onclick=function(){$("wipeDeviceBar").classList.add("hidden");$("wipeDeviceB").focus();};
+ $("wipeDeviceYes").onclick=async function(){
+  URLS.forEach(function(u){URL.revokeObjectURL(u);});URLS.clear();
+  PEND.forEach(function(p){if(p.thumbUrl)URL.revokeObjectURL(p.thumbUrl);});PEND=[];
+  META={units:[],pupils:[],teacher:"",school:""};ITEMS=[];
+  try{localStorage.clear();}catch(e){}
+  try{sessionStorage.clear();}catch(e){}
+  try{if(window.caches&&typeof caches.keys==="function"){var ks=await caches.keys();await Promise.all(ks.map(function(k){return caches.delete(k);}));}}catch(e){}
+  if(DBP){try{var d=await DBP;if(d)d.close();}catch(e){}DBP=null;}
+  var dbs=new Set(["evbinder"]);
+  try{if(indexedDB.databases){var list=await indexedDB.databases();list.forEach(function(x){if(x&&x.name)dbs.add(x.name);});}}catch(e){}
+  for(var n of dbs){await new Promise(function(r){try{var rq=indexedDB.deleteDatabase(n);rq.onsuccess=rq.onerror=rq.onblocked=function(){r();};}catch(e){r();}});}
+  window.name="mbm_wiped_evbinder";
+  location.reload();
+ };
  $("evClose").onclick=closeEv;
  $("evSaveB").onclick=saveEv;
  $("evDelB").onclick=delEv;
  $("helpB").onclick=function(){$("helpModal").classList.add("open");};
  $("helpClose").onclick=function(){$("helpModal").classList.remove("open");};
  ["evModal","helpModal"].forEach(function(id){$(id).addEventListener("click",function(e){if(e.target===this){if(id==="evModal")closeEv();else this.classList.remove("open");}});});
+ if(window.name==="mbm_wiped_evbinder"){renderSetup();renderTagCard();return;}
  /* load persisted data */
  metaLoad().then(function(m){
   if(m)META=m;

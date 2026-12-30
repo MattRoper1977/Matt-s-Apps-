@@ -3,10 +3,10 @@
 <head>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjMTYxRDNEIi8+PHBhdGggZD0iTTI2IDc2IEwyNiAzMCBMNTAgNTUgTDc0IDMwIEw3NCA3NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRThFMkQ0IiBzdHJva2Utd2lkdGg9IjEzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48L3N2Zz4=">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Exit Ticket &amp; Quick Marks — Made by Matt</title>
 <style>
-:root{--ink:#15203a;--acc:#0891b2;--accSoft:#cdeef4;--stage:#eef2f4;--panel:#fff;--line:#d8dde6;--mut:#5b6678;--good:#16a34a;--mid:#f0a226;--low:#e2554f;--shadow:0 6px 18px rgba(21,32,58,.13)}
+:root{--ink:#15203a;--acc:#077e9b;--accSoft:#cdeef4;--stage:#eef2f4;--panel:#fff;--line:#d8dde6;--mut:#5b6678;--good:#16a34a;--mid:#f0a226;--low:#e2554f;--shadow:0 6px 18px rgba(21,32,58,.13)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--stage);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
@@ -18,7 +18,7 @@ button:disabled{opacity:.4;cursor:default}
 #brand{display:flex;align-items:center;gap:9px}
 #brand svg{width:30px;height:30px}
 #brand .wm{display:flex;flex-direction:column;line-height:1.04}
-#brand .wm b{font-size:16px}
+#brand .wm h1{margin:0;font-weight:700;font-size:16px}
 #brand .wm span{font-size:9px;letter-spacing:2.2px;opacity:.72;font-weight:700}
 #top .sp{flex:1}
 #top button{background:rgba(255,255,255,.13);color:#fff;box-shadow:none}
@@ -42,7 +42,8 @@ input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:
 .tallyBtn .ct{position:absolute;top:10px;right:16px;font-size:clamp(24px,6vw,40px);font-weight:900;background:rgba(255,255,255,.25);min-width:46px;padding:2px 12px;border-radius:999px}
 .tallyBtn:active{transform:scale(.98)}
 .tb-good{background:#2fa86a}.tb-mid{background:#e6a52e}.tb-low{background:#d8584f}
-.tb-a{background:#2563eb}.tb-b{background:#7c3aed}.tb-c{background:#0891b2}.tb-d{background:#d9488b}
+  .tb-good,.tb-mid,.tb-low,[class*="tb-n"]{color:#0b1220}
+.tb-a{background:#2563eb}.tb-b{background:#7c3aed}.tb-c{background:#077e9b}.tb-d{background:#c5427e}
 .tb-n0{background:#d8584f}.tb-n1{background:#e57a44}.tb-n2{background:#e6a52e}.tb-n3{background:#a8b020}.tb-n4{background:#5fae4a}.tb-n5{background:#2fa86a}
 /* results */
 #resultBars{display:flex;flex-direction:column;gap:10px}
@@ -80,18 +81,18 @@ input[type=text],textarea{width:100%;border:2px solid var(--line);border-radius:
       <rect x="6" y="8" width="28" height="24" rx="3" fill="#0891b2"/>
       <rect x="11" y="22" width="4" height="6" fill="#fff"/><rect x="18" y="18" width="4" height="10" fill="#fff"/><rect x="25" y="13" width="4" height="15" fill="#fff"/>
     </svg>
-    <div class="wm"><b>Exit Ticket &amp; Quick Marks</b><span>MADE BY MATT</span></div>
+    <div class="wm"><h1>Exit Ticket &amp; Quick Marks</h1><span>MADE BY MATT</span></div>
   </div>
   <div class="sp"></div>
   <button id="fsB" title="Full screen">⛶</button>
   <button id="helpB" aria-label="Help">?</button>
 </header>
-<div id="main">
+<div id="main" role="main">
 
  <div class="wrap" id="setupView">
   <div class="card">
    <h3>1 · Your question (optional)</h3>
-   <input type="text" id="questionIn" placeholder="e.g. How well do you understand today's topic?">
+   <input type="text" id="questionIn" aria-label="Your question (optional)" placeholder="e.g. How well do you understand today's topic?">
   </div>
   <div class="card">
    <h3>2 · How will they answer?</h3>

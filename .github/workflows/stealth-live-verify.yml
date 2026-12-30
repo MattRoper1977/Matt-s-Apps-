@@ -1,0 +1,86 @@
+name: Stealth Science served-bytes + origin drive
+# Read-only live check. The publisher can add navigation and resource metadata.
+# Compare the live page with the reviewed Pages output for the exact same main
+# commit. Also compare each raw source with Git and require a real 404 control.
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: 'Space-separated repo files to prove served, e.g. "orbit-vector-diagnostic.html apps.json"'
+        required: false
+        default: 'orbit-vector-diagnostic.html enzyme-reactor-overdrive.html mbm-master-hub.html apps.json index.html'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - name: Check out the main revision under test
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Retrieve the reviewed output for that commit
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          revision=$(git rev-parse HEAD)
+          run=$(gh run list --workflow education-pages.yml --branch main --commit "$revision" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [[ ! "$run" =~ ^[0-9]+$ ]]; then
+            echo "::error::No successful main publication for $revision"
+            exit 1
+          fi
+          echo "Using reviewed publication $run for $revision"
+          gh run download "$run" --name education-apps-review --dir "$RUNNER_TEMP/review"
+      - name: Check exact source and public bytes, then a missing-page control
+        shell: bash
+        env:
+          SAMPLE: ${{ inputs.paths || 'orbit-vector-diagnostic.html enzyme-reactor-overdrive.html mbm-master-hub.html apps.json index.html' }}
+        run: |
+          set -euo pipefail
+          base="https://madebymatt.uk/Matt-s-Apps-"
+          read -r -a files <<< "$SAMPLE"
+          (( ${#files[@]} > 0 ))
+          fail=0
+          tmp=$(mktemp)
+          trap 'rm -f "$tmp"' EXIT
+          for f in "${files[@]}"; do
+            if [[ ! "$f" =~ ^[a-zA-Z0-9_./-]+$ || "$f" == /* || "$f" == *..* || ! -f "$f" || ! -f "$RUNNER_TEMP/review/$f" ]]; then
+              echo "::error::Unknown sample path"
+              exit 1
+            fi
+            source=$(git show "HEAD:$f" | sha256sum | cut -d' ' -f1)
+            [[ "$source" == "$(sha256sum -- "$f" | cut -d' ' -f1)" ]]
+            expected=$(sha256sum -- "$RUNNER_TEMP/review/$f" | cut -d' ' -f1)
+            code=$(curl -sS -o "$tmp" -w '%{http_code}' --retry 3 --max-time 30 -H 'Cache-Control: no-cache' "$base/$f?mbm=$GITHUB_RUN_ID")
+            served=$(sha256sum "$tmp" | cut -d' ' -f1)
+            echo "$f source=$source publication=$expected HTTP=$code live=$served"
+            if [[ "$code" != 200 || "$served" != "$expected" ]]; then
+              echo "::error::Publication mismatch for $f"
+              fail=1
+            fi
+          done
+          control=$(curl -sS -o /dev/null -w '%{http_code}' --retry 3 --max-time 30 "$base/this-file-does-not-exist-$GITHUB_RUN_ID.html")
+          [[ "$control" == 404 ]] || { echo "::error::Missing page returned $control"; exit 1; }
+          exit "$fail"
+
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+
+      - name: Install Playwright Chromium
+        shell: bash
+        run: |
+          npm i --no-save --no-package-lock playwright@1.54.2
+          npx playwright install --with-deps chromium
+
+      - name: Drive the pages on the real origin
+        shell: bash
+        run: |
+          set -euo pipefail
+          node tools/stealth_live_drive.mjs --base https://madebymatt.uk/Matt-s-Apps-/
